@@ -19,17 +19,18 @@
  * 1) src/app/(admin)/layout.tsx 가 왼쪽 자리(<aside>)에 <AdminSidebar /> 를 놓습니다.
  * 2) 이 함수가 실행되며 아래 adminMenuItems 배열(메뉴 15개 목록)을 읽습니다.
  * 3) .map() 으로 배열의 항목 하나마다 AdminSidebarLink(메뉴 한 줄 부품)를 하나씩, 총 15개 그립니다.
- * 4) ★ 변경: 각 AdminSidebarLink 가 스스로 "지금 이 메뉴의 화면인가?"를 판단해서 강조 여부를 정합니다.
+ * 4) 각 AdminSidebarLink 가 스스로 "지금 이 메뉴의 화면인가?"를 판단해서 강조 여부를 정합니다.
  * 5) 사용자가 메뉴를 누르면 Next.js의 Link 가 새로고침 없이 그 주소로 이동합니다.
  *    → 바뀐 주소의 page.tsx 만 새로 그려지고, 틀(layout)과 이 사이드바는 그대로 유지됩니다.
  *
  * [연결점]
  * - 가져다 쓰는 것:
  *     "next/link" 의 Link (로고를 눌렀을 때 /admin 으로 이동)
- *     ★ 변경: AdminSidebarLink (src/features/admin/components/molecules/AdminSidebarLink.tsx — 메뉴 한 줄 + 강조)
+ *     AdminSidebarLink (src/features/admin/components/molecules/AdminSidebarLink.tsx — 메뉴 한 줄 + 강조)
  * - 이 파일을 부르는 것: src/app/(admin)/layout.tsx
- * - 메뉴 이름·주소의 출처: 팀장님 온보딩 가이드 3장 표 (Figma 관리자 와이어프레임 기준, 주소는 "예정")
- *   → Figma 대시보드 화면의 왼쪽 메뉴와 글자가 다르면 Figma 기준으로 고칩니다. (확인 필요)
+ * - ★ 변경: 메뉴 이름·순서의 기준 = Figma "2. 대시보드 · 서비스 운영 현황" 화면의 왼쪽 메뉴 (2026-11-26 대조 완료)
+ *     (가이드 3장 표와는 "권한 관리 ↔ 시스템 관리" 순서가 달라서 Figma 를 따랐습니다)
+ *   주소(href)는 팀장님 온보딩 가이드 3장 표의 "예정" 주소입니다. 화면을 만들 때 Issue에서 확정합니다.
  * - 본보기로 삼은 팀 코드: src/shared/components/layout/SiteHeader.tsx 의 navItems 배열 + .map() 방식
  * - 쓰는 디자인 이름: font-display, text-xl, font-bold, text-primary (globals.css)
  *
@@ -39,17 +40,17 @@
  *
  * [Server Component]
  * - 이 파일에는 'use client' 가 없습니다. 메뉴 목록을 그리기만 하기 때문입니다.
- * - ★ 변경: "지금 주소 확인"이 필요한 부분은 작은 부품 AdminSidebarLink 에만 'use client' 를 붙였습니다.
+ * - "지금 주소 확인"이 필요한 부분은 작은 부품 AdminSidebarLink 에만 'use client' 를 붙였습니다.
  *   (Server Component 안에서 Client Component 를 불러 쓰는 것은 괜찮습니다. 반대는 주의가 필요합니다)
  * ─────────────────────────────────────────────────────────────
  */
 
 // Next.js가 주는 링크 부품입니다. 여기서는 로고를 눌렀을 때 /admin 으로 이동하는 데 씁니다.
 import Link from "next/link";
-// ★ 변경: 메뉴 한 줄 부품(지금 보고 있는 메뉴 강조 기능 포함)을 가져옵니다.
+// 메뉴 한 줄 부품(지금 보고 있는 메뉴 강조 기능 포함)을 가져옵니다.
 import { AdminSidebarLink } from "@/features/admin/components/molecules/AdminSidebarLink";
 
-// 관리자 메뉴 목록 (순서 = 화면에 보이는 순서)
+// 관리자 메뉴 목록 (순서 = 화면에 보이는 순서 = Figma 대시보드 화면 왼쪽 메뉴 순서)
 // label: 화면에 보이는 메뉴 이름, href: 누르면 이동할 주소
 // 이 배열 하나만 고치면 메뉴가 바뀝니다. (메뉴 추가·삭제·순서 변경을 한곳에서)
 const adminMenuItems = [
@@ -65,8 +66,9 @@ const adminMenuItems = [
   { label: "정책 관리", href: "/admin/policies" },
   { label: "알림 관리", href: "/admin/notifications" },
   { label: "약관 관리", href: "/admin/terms" },
-  { label: "시스템 관리", href: "/admin/system" },
+  // ★ 변경: Figma 순서에 맞춰 "권한 관리"를 "시스템 관리"보다 위로 올렸습니다.
   { label: "권한 관리", href: "/admin/permissions" },
+  { label: "시스템 관리", href: "/admin/system" },
   { label: "커뮤니티 관리", href: "/admin/community" },
 ];
 
@@ -91,8 +93,7 @@ export function AdminSidebar() {
       <nav aria-label="관리자 메뉴">
         {/* ul: 순서 없는 목록, flex flex-col gap-1: 메뉴를 세로로, 사이 간격 4px */}
         <ul className="flex flex-col gap-1">
-          {/* .map(): 배열의 항목 15개를 하나씩 꺼내, 항목마다 메뉴 한 줄을 하나씩 만듭니다 */}
-          {/* ★ 변경: 예전에는 여기서 <li> + <Link> 를 직접 그렸지만, 이제 AdminSidebarLink 에게 맡깁니다 */}
+          {/* .map(): 배열의 항목 15개를 하나씩 꺼내, 항목마다 메뉴 한 줄(AdminSidebarLink)을 하나씩 만듭니다 */}
           {/* key: React가 15개 줄을 서로 구분하는 이름표 (겹치지 않는 주소를 씀). 없으면 경고가 납니다 */}
           {/* href, label: 메뉴 한 줄 부품에 "어디로 갈지, 뭐라고 쓸지"를 넘겨줍니다 */}
           {adminMenuItems.map((item) => (
