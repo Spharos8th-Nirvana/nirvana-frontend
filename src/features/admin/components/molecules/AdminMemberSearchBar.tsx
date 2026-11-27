@@ -6,8 +6,8 @@
  *
  * [이 파일은 무엇인가]
  * - 회원을 찾을 때 쓰는 검색줄입니다. (검색어 칸 + 선택칸 3개 + 검색 버튼)
- * - Issue #17 에서는 "모양만" 만듭니다. 골라도, 눌러도 아직 아무 일도 일어나지 않는 것이 정상입니다.
- *   실제로 표가 걸러지는 동작은 이후 Issue에서 만듭니다. (Issue #17 범위 밖)
+ * - 지금은 "모양만" 만듭니다. 골라도, 눌러도 아직 아무 일도 일어나지 않는 것이 정상입니다.
+ *   실제로 표가 걸러지는 동작은 이후 Issue에서 만듭니다.
  *
  * [왜 molecules 인가]
  * - 입력칸·선택칸·버튼 같은 작은 요소를 "검색"이라는 하나의 역할로 묶은 부품이라 molecules 에 둡니다.
@@ -17,7 +17,7 @@
  * - 각 칸 위에 작은 이름표(label)가 있습니다.
  *
  * [작동 순서]
- * 1) 페이지(members/page.tsx)가 이 부품을 화면 위쪽에 놓습니다. — 다음 단계
+ * 1) 페이지(members/page.tsx)가 이 부품을 화면 위쪽에 놓습니다.
  * 2) 아래 선택칸 목록(...Options 배열)을 .map() 으로 <option> 들로 만들어 보여 줍니다.
  * 3) 지금은 고르거나 눌러도 결과가 바뀌지 않습니다. (모양만)
  *
@@ -25,7 +25,7 @@
  * - 가져다 쓰는 것 (팀 공용 부품 — 쓰기만 하고 고치지 않음, admin README 규칙 5):
  *     SelectField (src/shared/components/ui/SelectField.tsx — 화살표가 안쪽에 있는 팀 표준 선택칸)
  *     Button (src/shared/components/ui/Button.tsx — 라임색 주요 버튼, 화면에서 가장 중요한 행동 하나에만)
- * - 선택칸의 값: Figma 메모 글자 (types/admin-member.ts 와 같은 값). DB 설계(DDL) 받은 뒤 확정 (확인 필요)
+ * - 선택칸의 값: Figma 글자 (types/admin-member.ts 와 같은 값). DB 설계(DDL) 받은 뒤 확정 (확인 필요)
  * - 쓰는 디자인 이름: bg-surface, border-border, rounded-xl, text-label-13, text-muted, text-ink, focus:border-primary
  *
  * [Server Component]
@@ -41,11 +41,14 @@ import Button from "@/shared/components/ui/Button";
 
 // 선택칸에 넣을 목록들. "전체"는 "고르지 않음"을 뜻합니다.
 // value: 컴퓨터가 쓰는 값 (빈 글자 "" = 전체), label: 화면에 보이는 글자
+// ★ 변경: 계정 상태에 "탈퇴 대기", "탈퇴" 를 추가했습니다. (표의 계정 상태 5가지와 맞춤, Issue #18)
 const statusOptions = [
   { value: "", label: "전체" },
   { value: "정상", label: "정상" },
   { value: "비활성", label: "비활성" },
   { value: "이용 제한", label: "이용 제한" },
+  { value: "탈퇴 대기", label: "탈퇴 대기" },
+  { value: "탈퇴", label: "탈퇴" },
 ];
 
 const memberTypeOptions = [

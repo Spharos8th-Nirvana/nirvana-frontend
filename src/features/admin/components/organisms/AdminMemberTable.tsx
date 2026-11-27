@@ -7,31 +7,39 @@
  * [이 파일은 무엇인가]
  * - 회원 여러 명을 표(table)로 보여 주는 큰 부품입니다.
  * - 위: "회원 목록" 제목 / 가운데: 표 / 아래: 총 건수 + 페이지 번호 + "20개씩" 선택
- * - [상세] [상태 변경] 버튼, 페이지 번호, "20개씩" 은 Issue #17 에서는 "모양만" 입니다. (동작은 이후 Issue)
+ * - ★ 변경: 줄 오른쪽 버튼을 누르면 "이 회원을 골랐다"고 위(묶음 부품)에 알려 줍니다. (Issue #18)
+ * - [상세] 버튼, 페이지 번호, "20개씩" 은 아직 "모양만" 입니다. (동작은 이후 Issue)
  *
  * [왜 organisms 인가]
  * - 제목·표·페이지 영역이 모여 "회원 목록"이라는 독립된 큰 덩어리를 이루기 때문입니다. (Atomic Design)
  *
  * [작동 순서]
- * 1) 페이지(members/page.tsx)가 임시 데이터 adminMembers 를 members 라는 이름으로 넘겨줍니다. — 다음 단계
- *      <AdminMemberTable members={adminMembers} />
+ * 1) 묶음 부품(templates/AdminMembersTemplate.tsx)이 3가지를 넘겨줍니다. — 5번 단계
+ *      members: 회원 목록 / selectedMemberId: 지금 고른 회원 번호 / onSelectMember: "골랐어요" 알리는 함수
  * 2) members.map() 으로 회원 한 명마다 표의 한 줄(<tr>)을 만듭니다.
  * 3) 회원 유형·계정 상태는 값에 따라 이름표(배지) 색을 다르게 고릅니다.
  *      진한 색(눈에 띄게): 회원 유형 "사찰", 계정 상태 "이용 제한"  — Figma 와 같음
  *      테두리만: 그 밖의 값
- * 4) 아래에 members.length(회원 수)로 "총 N건"을 보여 줍니다.
+ * 4) ★ 변경: 버튼 글자는 상태에 따라 다릅니다 (Figma 와 같음)
+ *      "정상" 회원 → [이용 제한]    그 밖의 회원 → [상태 변경]
+ * 5) ★ 변경: 그 버튼을 누르면 onSelectMember(그 회원) 을 불러 위에 알립니다.
+ *      → 위(묶음 부품)가 기억해 두고, 오른쪽 "이용 제한 / 해제" 칸에 그 회원을 보여 줍니다.
+ * 6) ★ 변경: 지금 고른 회원의 줄은 연한 배경으로 표시합니다.
  *
  * [연결점]
  * - 가져다 쓰는 것:
  *     AdminMember 타입 (src/features/admin/types/admin-member.ts — 회원 한 명의 모양)
  *     SelectField (src/shared/components/ui/SelectField.tsx — 팀 공용 선택칸, 쓰기만 함)
- * - 이 부품을 부르는 것: src/app/(admin)/admin/members/page.tsx — 다음 단계
+ * - ★ 변경: 이 부품을 부르는 것: src/features/admin/components/templates/AdminMembersTemplate.tsx (5번 단계)
+ *   (예전에는 page.tsx 가 직접 불렀습니다)
  * - 데이터 출처: src/features/admin/data/admin-members.ts (임시 데이터, API 생기면 교체)
  * - 쓰는 디자인 이름: bg-surface, bg-subtle, border-border, text-ink, text-muted, bg-primary, text-white,
  *   text-label-12, text-label-13, text-label-14, text-body-15 (globals.css)
  *
- * [Server Component]
- * - 'use client' 가 없습니다. 받은 데이터를 표로 그리기만 하고, 아직 클릭 동작이 없기 때문입니다.
+ * [Server / Client]
+ * - 이 파일에는 'use client' 가 없습니다.
+ * - ★ 변경: 하지만 onSelectMember 같은 "함수"를 받기 때문에, 반드시 Client Component(묶음 부품) 안에서만 씁니다.
+ *   (서버에서 브라우저로는 함수를 넘겨줄 수 없어서, 서버 page.tsx 가 직접 부를 수 없습니다)
  * ─────────────────────────────────────────────────────────────
  */
 
@@ -41,9 +49,14 @@ import type { AdminMember } from "@/features/admin/types/admin-member";
 import SelectField from "@/shared/components/ui/SelectField";
 
 // 이 부품이 받는 값(props)의 모양
-// members: 표에 보여 줄 회원 목록 (AdminMember 모양의 것들이 여러 개 = AdminMember[])
+// members: 표에 보여 줄 회원 목록
+// ★ 변경: selectedMemberId: 지금 고른 회원 번호 (아무도 안 골랐으면 null)
+// ★ 변경: onSelectMember: 버튼을 누르면 부를 함수. (member: AdminMember) => void 는
+//         "회원 한 명을 받아서, 무언가를 하고, 돌려주는 값은 없는(void) 함수"라는 뜻
 type AdminMemberTableProps = Readonly<{
   members: AdminMember[];
+  selectedMemberId: string | null;
+  onSelectMember: (member: AdminMember) => void;
 }>;
 
 // 표 맨 위 칸 이름들 (순서 = 화면에 보이는 순서, Figma 와 같음)
@@ -62,9 +75,13 @@ const badgeNormalClassName = `${badgeBaseClassName} border border-border text-in
 const smallButtonClassName =
   "rounded-md border border-border px-3 py-1.5 text-label-12 whitespace-nowrap text-ink hover:bg-subtle";
 
-// 이름 붙여 내보내기: 페이지에서 import { AdminMemberTable } 로 가져다 씁니다.
-// ({ members }: AdminMemberTableProps): 페이지가 넘겨준 회원 목록을 members 라는 이름으로 받습니다.
-export function AdminMemberTable({ members }: AdminMemberTableProps) {
+// 이름 붙여 내보내기: 묶음 부품에서 import { AdminMemberTable } 로 가져다 씁니다.
+// ★ 변경: members 와 함께 selectedMemberId, onSelectMember 도 받습니다.
+export function AdminMemberTable({
+  members,
+  selectedMemberId,
+  onSelectMember,
+}: AdminMemberTableProps) {
   return (
     // 흰 카드 상자 (검색줄과 같은 모양): 테두리, 둥근 모서리, 안쪽 여백 20px
     // section: "내용 덩어리 하나"라는 뜻의 태그
@@ -104,50 +121,66 @@ export function AdminMemberTable({ members }: AdminMemberTableProps) {
           {/* tbody: 표의 몸통(회원 줄들) */}
           <tbody>
             {/* members.map(): 회원 한 명마다 줄(tr) 하나 */}
-            {/* key={member.id}: 회원마다 다른 번호를 이름표로 */}
-            {/* border-b: 줄 아래에 경계선 */}
-            {members.map((member) => (
-              <tr key={member.id} className="border-b border-border">
-                {/* td: 표의 칸 하나. px-3 py-3: 칸 안쪽 여백 */}
-                <td className="px-3 py-3">{member.email}</td>
-                <td className="px-3 py-3 font-bold">{member.name}</td>
-                <td className="px-3 py-3">
-                  {/* 회원 유형 배지: "사찰"이면 진하게, 아니면 테두리만 */}
-                  {/* 조건 ? A : B → 참이면 A, 거짓이면 B */}
-                  <span
-                    className={
-                      member.memberType === "사찰" ? badgeStrongClassName : badgeNormalClassName
-                    }
-                  >
-                    {member.memberType}
-                  </span>
-                </td>
-                <td className="px-3 py-3">{member.joinMethod}</td>
-                <td className="px-3 py-3 whitespace-nowrap">{member.joinedAt}</td>
-                <td className="px-3 py-3">
-                  {/* 계정 상태 배지: "이용 제한"이면 진하게, 아니면 테두리만 */}
-                  <span
-                    className={
-                      member.status === "이용 제한" ? badgeStrongClassName : badgeNormalClassName
-                    }
-                  >
-                    {member.status}
-                  </span>
-                </td>
-                <td className="px-3 py-3">
-                  {/* 버튼 두 개를 가로로, 사이 간격 8px */}
-                  <div className="flex gap-2">
-                    {/* type="button": 눌러도 아무 일도 일어나지 않게 (모양만, 이후 Issue에서 동작 추가) */}
-                    <button type="button" className={smallButtonClassName}>
-                      상세
-                    </button>
-                    <button type="button" className={smallButtonClassName}>
-                      상태 변경
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+            {members.map((member) => {
+              // ★ 변경: 이 줄이 "지금 고른 회원"인지 (참/거짓)
+              const isSelected = member.id === selectedMemberId;
+              // ★ 변경: 버튼 글자 — 정상 회원은 "이용 제한", 그 밖은 "상태 변경" (Figma 와 같음)
+              const actionLabel = member.status === "정상" ? "이용 제한" : "상태 변경";
+
+              return (
+                // key={member.id}: 회원마다 다른 번호를 이름표로
+                // border-b: 줄 아래에 경계선
+                // ★ 변경: 고른 줄이면 bg-subtle(연한 배경)
+                <tr
+                  key={member.id}
+                  className={`border-b border-border ${isSelected ? "bg-subtle" : ""}`}
+                >
+                  {/* td: 표의 칸 하나. px-3 py-3: 칸 안쪽 여백 */}
+                  <td className="px-3 py-3">{member.email}</td>
+                  <td className="px-3 py-3 font-bold">{member.name}</td>
+                  <td className="px-3 py-3">
+                    {/* 회원 유형 배지: "사찰"이면 진하게, 아니면 테두리만 */}
+                    <span
+                      className={
+                        member.memberType === "사찰" ? badgeStrongClassName : badgeNormalClassName
+                      }
+                    >
+                      {member.memberType}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3">{member.joinMethod}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{member.joinedAt}</td>
+                  <td className="px-3 py-3">
+                    {/* 계정 상태 배지: "이용 제한"이면 진하게, 아니면 테두리만 */}
+                    <span
+                      className={
+                        member.status === "이용 제한" ? badgeStrongClassName : badgeNormalClassName
+                      }
+                    >
+                      {member.status}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3">
+                    {/* 버튼 두 개를 가로로, 사이 간격 8px */}
+                    <div className="flex gap-2">
+                      {/* [상세]: 아직 모양만 (상세 화면은 이후 Issue) */}
+                      <button type="button" className={smallButtonClassName}>
+                        상세
+                      </button>
+                      {/* ★ 변경: 글자는 상태에 따라 다르고(actionLabel), 누르면 이 회원을 위에 알림 */}
+                      {/* onClick={() => onSelectMember(member)}: "누르면 onSelectMember 에 이 회원을 넣어 불러라" */}
+                      <button
+                        type="button"
+                        onClick={() => onSelectMember(member)}
+                        className={smallButtonClassName}
+                      >
+                        {actionLabel}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
