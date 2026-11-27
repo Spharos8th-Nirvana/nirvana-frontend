@@ -30,8 +30,8 @@
  * - 가져다 쓰는 것: "react" 패키지의 ReactNode 타입 (children 의 모양 설명용)
  * - 이 파일을 부르는 것: Next.js (관리자 주소로 들어오면 자동으로 부름)
  * - 이 파일이 감싸는 것: src/app/(admin)/ 아래의 모든 page.tsx
- * - ★ 변경: 사이드바 = AdminSidebar 사용 중
- *     (src/features/admin/components/organisms/AdminSidebar.tsx — 로고 + 메뉴 15개)
+ * - 사이드바 = AdminSidebar 사용 중
+ *     ★ 변경: (src/features/admin/components/organisms/AdminSidebar.tsx — 로고 + 메뉴 14개)
  * - 쓰는 디자인 이름: bg-background, bg-surface, border-border (src/app/globals.css)
  * - 본보기로 삼은 팀 코드: src/app/(user)/layout.tsx (같은 모양으로 작성)
  *
@@ -43,7 +43,7 @@
 // "react" 패키지에서 ReactNode 라는 "모양(타입)"만 가져옵니다.
 // ReactNode = "화면에 그릴 수 있는 것 아무거나"(태그, 글자, 다른 컴포넌트 등)라는 뜻입니다.
 import type { ReactNode } from "react";
-// ★ 변경: 3번 파일에서 만든 관리자 사이드바를 가져옵니다. (@ = src 폴더를 뜻하는 팀 약속)
+// 관리자 사이드바를 가져옵니다. (@ = src 폴더를 뜻하는 팀 약속)
 import { AdminSidebar } from "@/features/admin/components/organisms/AdminSidebar";
 
 // 이 레이아웃이 받는 값(props)의 모양을 미리 정해 둡니다.
@@ -70,7 +70,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* bg-surface: 팀이 정한 카드(흰색) 배경 */}
       {/* p-6: 안쪽 여백 24px */}
       <aside className="w-64 shrink-0 border-r border-border bg-surface p-6">
-        {/* ★ 변경: 임시 안내 글을 지우고, 진짜 사이드바(로고 + 메뉴 15개)를 놓습니다. */}
+        {/* ★ 변경: 진짜 사이드바(로고 + 메뉴 14개)를 놓습니다. */}
         <AdminSidebar />
       </aside>
 
