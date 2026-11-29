@@ -24,4 +24,9 @@ export type MyPost = {
   viewCount: number;
   likeCount: number;
   commentCount: number;
+  /**
+   * 본문 HTML (패널 미리보기용).
+   * 임시: 목록 응답에는 본문이 없을 수 있어요. API 연결 후에는 패널을 열 때 글 상세 API로 받습니다.
+   */
+  content: string;
 };
