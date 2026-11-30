@@ -1,0 +1,191 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ * 파일: src/features/admin/components/organisms/AdminNoticeTable.tsx
+ * 화면: 관리자 공지 관리 (/admin/notices) 의 "공지 목록" 표
+ * ─────────────────────────────────────────────────────────────
+ *
+ * [이 파일은 무엇인가]
+ * - 공지를 표로 보여 주고, 줄마다 [상단 고정] / [고정 해제] 를 누르면 "이 공지 고정 바꿔 주세요!" 하고 위(묶음 부품)에 알립니다.
+ *   고정 여부를 직접 기억하지 않습니다. (기억은 templates/AdminNoticesTemplate.tsx 한 곳)
+ *
+ * [화면 배치 — Figma "9. 공지 관리"]
+ * - 제목 "공지 목록", 오른쪽 위 [+ 공지 작성]
+ * - 칸: 고정(배지 또는 -) / 제목 / 게시 상태(배지) / 고정 종료일 / 작성일 / 관리([고정 해제]·[상단 고정] + [수정])
+ * - 게시 상태 배지: 게시·예약·임시저장 = 테두리, 숨김 = 진하게 (Figma)
+ * - 표 아래: 총 N건, 페이지 번호, 20개씩 (모양만)
+ *
+ * [모양만인 것]
+ * - [+ 공지 작성], [수정]: 작성·수정은 넓은 별도 페이지(새 탭, Figma 9-1)에서 함 → 그 화면은 다음 Issue. 지금은 눌리지 않게(disabled)
+ *
+ * [작동 순서]
+ * 1) 묶음 부품이 공지 목록(고정이 앞)과 "고정을 바꾸면 부를 함수"를 넘겨줍니다.
+ * 2) .map() 으로 줄을 그림. 고정 종료일: 고정 아니면 "-", 고정인데 날짜 없으면 "계속"
+ * 3) [상단 고정]/[고정 해제] → onTogglePin(그 공지)
+ *
+ * [연결점]
+ * - 가져다 쓰는 것: AdminNotice 타입, 이름표·숨김 글자 (types/admin-notice.ts), SelectField (팀 공용)
+ * - 이 부품을 부르는 곳: templates/AdminNoticesTemplate.tsx
+ * - 본보기: organisms/AdminProgramTable.tsx (#40 — 표 안 버튼으로 값 바꾸기)
+ *
+ * [Server / Client]
+ * - 'use client' 는 없지만, onTogglePin(함수)을 받아서 Client Component(묶음 부품) 안에서만 씁니다.
+ * ─────────────────────────────────────────────────────────────
+ */
+
+// 공지 모양
+import type { AdminNotice } from "@/features/admin/types/admin-notice";
+// 게시 상태 이름표, 숨김 글자
+import {
+  ADMIN_NOTICE_HIDDEN_LABEL,
+  adminNoticeStatusLabels,
+} from "@/features/admin/types/admin-notice";
+// 팀 공용 선택칸 ("20개씩")
+import SelectField from "@/shared/components/ui/SelectField";
+
+// 받는 값: 공지 목록 / 고정을 바꾸면 부를 함수
+type AdminNoticeTableProps = Readonly<{
+  notices: AdminNotice[];
+  onTogglePin: (notice: AdminNotice) => void;
+}>;
+
+// 표 칸 이름 (Figma 순서)
+const columnTitles = ["고정", "제목", "게시 상태", "고정 종료일", "작성일", "관리"];
+
+// 배지 공통 모양 / 진한 배지 / 테두리 배지
+const badgeBaseClassName =
+  "inline-block rounded-full px-2.5 py-0.5 text-label-12 whitespace-nowrap";
+const badgeStrongClassName = `${badgeBaseClassName} bg-primary text-white`;
+const badgeNormalClassName = `${badgeBaseClassName} border border-border text-ink`;
+
+// 표 안 작은 버튼 모양 (disabled 면 흐리게)
+const smallButtonClassName =
+  "rounded-md border border-border px-3 py-1.5 text-label-12 whitespace-nowrap text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40";
+
+// 이름 붙여 내보내기
+export function AdminNoticeTable({ notices, onTogglePin }: AdminNoticeTableProps) {
+  return (
+    // 흰 카드 상자 + 영역 이름
+    <section
+      aria-labelledby="admin-notice-table-title"
+      className="rounded-xl border border-border bg-surface p-5"
+    >
+      {/* 제목 줄: 왼쪽 "공지 목록", 오른쪽 [+ 공지 작성] */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="admin-notice-table-title" className="text-body-15 font-bold text-ink">
+          공지 목록
+        </h2>
+        {/* 모양만 — 작성 화면(새 탭)은 다음 Issue */}
+        <button
+          type="button"
+          disabled
+          title="공지 작성 화면은 다음 Issue 에서 만듭니다"
+          className="rounded-md bg-primary px-4 py-2 text-label-13 font-bold text-white disabled:opacity-60"
+        >
+          + 공지 작성
+        </button>
+      </div>
+
+      {/* 넘치면 표만 옆으로 스크롤 */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-label-14 text-ink">
+          <thead className="bg-subtle">
+            <tr>
+              {columnTitles.map((title) => (
+                <th
+                  key={title}
+                  scope="col"
+                  className="px-3 py-3 text-label-13 font-bold whitespace-nowrap"
+                >
+                  {title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {notices.map((notice) => (
+              <tr key={notice.id} className="border-b border-border">
+                {/* 고정: 고정이면 진한 "고정" 배지, 아니면 "-" */}
+                <td className="px-3 py-3">
+                  {notice.pinned ? <span className={badgeStrongClassName}>고정</span> : "-"}
+                </td>
+                {/* 제목 (넓게) */}
+                <td className="min-w-48 px-3 py-3">{notice.title}</td>
+                {/* 게시 상태: 숨김이면 진하게 "숨김", 아니면 상태 이름표 (테두리) */}
+                <td className="px-3 py-3">
+                  <span className={notice.hidden ? badgeStrongClassName : badgeNormalClassName}>
+                    {notice.hidden
+                      ? ADMIN_NOTICE_HIDDEN_LABEL
+                      : adminNoticeStatusLabels[notice.status]}
+                  </span>
+                </td>
+                {/* 고정 종료일: 고정 아니면 "-", 고정인데 날짜 없으면 "계속" (DDL pinnedUntil NULL = 계속 고정) */}
+                <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+                  {notice.pinned ? (notice.pinnedUntil ?? "계속") : "-"}
+                </td>
+                {/* 작성일 */}
+                <td className="px-3 py-3 whitespace-nowrap tabular-nums">{notice.createdAt}</td>
+                {/* 관리 버튼 두 개 */}
+                <td className="px-3 py-3">
+                  <div className="flex gap-2">
+                    {/* 고정이면 [고정 해제], 아니면 [상단 고정] — 누르면 위에 알림 */}
+                    <button
+                      type="button"
+                      onClick={() => onTogglePin(notice)}
+                      className={smallButtonClassName}
+                    >
+                      {notice.pinned ? "고정 해제" : "상단 고정"}
+                    </button>
+                    {/* [수정]: 모양만 (수정 화면은 다음 Issue) */}
+                    <button
+                      type="button"
+                      disabled
+                      title="공지 수정 화면은 다음 Issue 에서 만듭니다"
+                      className={smallButtonClassName}
+                    >
+                      수정
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* ── 표 아래: 총 건수 / 페이지 번호 / 20개씩 (모양만) ── */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-label-13 text-muted">총 {notices.length}건</p>
+        <nav aria-label="공지 목록 페이지" className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled
+            aria-label="이전 페이지"
+            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
+          >
+            &lt;
+          </button>
+          <button
+            type="button"
+            aria-current="page"
+            className="size-8 rounded-md bg-primary text-label-13 font-bold text-white"
+          >
+            1
+          </button>
+          <button
+            type="button"
+            disabled
+            aria-label="다음 페이지"
+            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
+          >
+            &gt;
+          </button>
+        </nav>
+        <SelectField aria-label="한 쪽에 보여 줄 공지 수" defaultValue="20" wrapperClassName="w-28">
+          <option value="20">20개씩</option>
+          <option value="50">50개씩</option>
+          <option value="100">100개씩</option>
+        </SelectField>
+      </div>
+    </section>
+  );
+}

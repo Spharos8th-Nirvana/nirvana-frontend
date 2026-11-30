@@ -1,0 +1,97 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ * 파일: src/features/admin/components/molecules/AdminNoticeSearchBar.tsx
+ * 화면: 관리자 공지 관리 (/admin/notices) 맨 위 "검색줄"
+ * ─────────────────────────────────────────────────────────────
+ *
+ * [이 파일은 무엇인가]
+ * - 공지를 찾는 검색줄입니다: 검색(제목) / 게시 상태 ▼ / 상단 고정 ▼ / [검색]
+ * - "모양만"입니다. 골라도 표가 바뀌지 않는 것이 정상입니다. (API 확정 후 별도 Issue)
+ *
+ * [화면 배치 — Figma "9. 공지 관리"]
+ * - Figma 는 "상단 고정" 칸에 입력칸이 없고 빨간 동그라미가 있음 → 다른 칸과 같은 선택칸(전체 / 고정 / 고정 안 함)으로 채움 (판단)
+ * - 게시 상태 선택지: 게시 · 예약 · 임시저장 (DDL status) + 숨김 (DDL hidden)
+ *
+ * [연결점]
+ * - 가져다 쓰는 것: SelectField, Button (팀 공용, 쓰기만), adminNoticeStatusLabels · 숨김 글자 (types/admin-notice.ts)
+ * - 이 부품을 부르는 곳: src/app/(admin)/admin/notices/page.tsx
+ * - 본보기: molecules/AdminReportSearchBar.tsx (#46)
+ *
+ * [Server Component]
+ * - 'use client' 없음.
+ * ─────────────────────────────────────────────────────────────
+ */
+
+// 팀 공용 선택칸·버튼
+import SelectField from "@/shared/components/ui/SelectField";
+import Button from "@/shared/components/ui/Button";
+// 게시 상태 이름표, 숨김 글자
+import {
+  ADMIN_NOTICE_HIDDEN_LABEL,
+  adminNoticeStatusLabels,
+} from "@/features/admin/types/admin-notice";
+
+// 선택칸 2개 (Figma 순서). 선택지 value 는 API 확정 전 임시
+const selectFields = [
+  {
+    id: "admin-notice-status",
+    label: "게시 상태",
+    // 전체 + DDL status 3가지 + 숨김
+    options: [
+      { value: "", label: "전체" },
+      ...Object.entries(adminNoticeStatusLabels).map(([value, label]) => ({ value, label })),
+      { value: "HIDDEN", label: ADMIN_NOTICE_HIDDEN_LABEL },
+    ],
+  },
+  {
+    id: "admin-notice-pinned",
+    label: "상단 고정",
+    // 전체 / 고정 / 고정 안 함
+    options: [
+      { value: "", label: "전체" },
+      { value: "PINNED", label: "고정" },
+      { value: "NOT_PINNED", label: "고정 안 함" },
+    ],
+  },
+];
+
+// 이름 붙여 내보내기
+export function AdminNoticeSearchBar() {
+  return (
+    // 흰 카드 상자: 가로로, 좁으면 다음 줄로, 아래쪽 맞춤, 사이 16px
+    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
+      {/* ── 검색 입력칸 ── 남는 너비를 가장 많이, 최소 176px */}
+      <div className="flex min-w-44 flex-1 flex-col gap-2">
+        <label htmlFor="admin-notice-keyword" className="text-label-13 text-muted">
+          검색
+        </label>
+        <input
+          id="admin-notice-keyword"
+          type="search"
+          placeholder="공지 제목"
+          className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
+        />
+      </div>
+
+      {/* ── 선택칸 2개 ── 각 176px */}
+      {selectFields.map((field) => (
+        <div key={field.id} className="flex w-44 flex-col gap-2">
+          <label htmlFor={field.id} className="text-label-13 text-muted">
+            {field.label}
+          </label>
+          {/* 처음에는 "전체" */}
+          <SelectField id={field.id} defaultValue="">
+            {field.options.map((option) => (
+              <option key={option.label} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      ))}
+
+      {/* ── 검색 버튼 ── 모양만 */}
+      <Button className="h-12 py-0">검색</Button>
+    </div>
+  );
+}
