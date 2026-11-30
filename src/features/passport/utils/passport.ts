@@ -10,15 +10,63 @@ import type {
   PassportTemple,
 } from "@/features/passport/types/passport";
 
-/** 지역 버튼 순서와 이름 */
-export const passportRegions: { id: PassportRegionGroup; label: string }[] = [
-  { id: "capital", label: "수도권" },
-  { id: "gangwon", label: "강원" },
-  { id: "chung", label: "충청" },
-  { id: "jeolla", label: "전라" },
-  { id: "gbuk", label: "경북" },
-  { id: "gnam", label: "경남" },
-  { id: "jeju", label: "제주" },
+/** 지역 순서와 이름. 노트의 지역 쪽 머리말(영문·한자·한 줄 소개)도 함께 둡니다. */
+export const passportRegions: {
+  id: PassportRegionGroup;
+  label: string;
+  englishName: string;
+  hanja: string;
+  description: string;
+}[] = [
+  {
+    id: "capital",
+    label: "수도권",
+    englishName: "SUDOGWON",
+    hanja: "首都圈",
+    description: "도심 가까이에서 만나는 고요",
+  },
+  {
+    id: "gangwon",
+    label: "강원",
+    englishName: "GANGWON",
+    hanja: "江原",
+    description: "오대산 전나무 숲길의 절",
+  },
+  {
+    id: "chung",
+    label: "충청",
+    englishName: "CHUNGCHEONG",
+    hanja: "忠淸",
+    description: "속리산과 덕숭산의 오래된 절",
+  },
+  {
+    id: "jeolla",
+    label: "전라",
+    englishName: "JEOLLA",
+    hanja: "全羅",
+    description: "지리산과 조계산의 큰 절",
+  },
+  {
+    id: "gbuk",
+    label: "경북",
+    englishName: "GYEONGBUK",
+    hanja: "慶北",
+    description: "천 년 고도와 소백산의 절",
+  },
+  {
+    id: "gnam",
+    label: "경남",
+    englishName: "GYEONGNAM",
+    hanja: "慶南",
+    description: "가야산과 영축산의 큰 절",
+  },
+  {
+    id: "jeju",
+    label: "제주",
+    englishName: "JEJU",
+    hanja: "濟州",
+    description: "한라산 기슭의 절",
+  },
 ];
 
 /** 시·도 코드(regions.code) → 화면 지역 묶음. 광역시는 가까운 도와 같은 묶음입니다. */
@@ -169,4 +217,66 @@ export function toMapPercent(
   const left = zoom.x + zoom.scale * x;
   const top = zoom.y + zoom.scale * y;
   return { left: `${(left / MAP_WIDTH) * 100}%`, top: `${(top / MAP_HEIGHT) * 100}%` };
+}
+
+/** 받은 날짜를 한국 시간 기준 "2026.10.20" 모양으로 (받은 시각은 UTC + Z로 옵니다) */
+export function formatStampDate(issuedAt: string): string {
+  const parts = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(issuedAt));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+
+  return `${part("year")}.${part("month")}.${part("day")}`;
+}
+
+/** 노트 쪽 순서: 첫 장(전체) + 7개 지역 */
+export const passportPages: (PassportRegionGroup | null)[] = [
+  null,
+  ...passportRegions.map((item) => item.id),
+];
+
+/** 노트 한 칸 (받은 스탬프 또는 아직 받지 않은 사찰) */
+export type PassportNoteItem = {
+  templeUuid: string;
+  templeName: string;
+  imageUrl: string | null;
+  /** 받은 날짜 ("2026.10.20"). 받지 않았으면 null */
+  collectedDate: string | null;
+  clue: string | null;
+};
+
+/** 노트 한 쪽에 보일 칸들. region이 null이면 전체. 받은 곳을 먼저, 받은 순서대로 */
+export function getNoteItems(
+  passport: MyPassport,
+  region: PassportRegionGroup | null,
+): PassportNoteItem[] {
+  const stampByTemple = new Map(passport.stamps.map((stamp) => [stamp.templeUuid, stamp]));
+  const temples = passport.temples.filter(
+    (temple) => region === null || getRegionGroup(temple.regionCode) === region,
+  );
+
+  const rows = temples.map((temple) => {
+    const stamp = stampByTemple.get(temple.templeUuid);
+    const item: PassportNoteItem = {
+      templeUuid: temple.templeUuid,
+      templeName: temple.name,
+      imageUrl: stamp?.thumbnailUrl ?? temple.stampImageUrl,
+      collectedDate: stamp ? formatStampDate(stamp.issuedAt) : null,
+      clue: temple.clue,
+    };
+    return { item, issuedAt: stamp?.issuedAt ?? null };
+  });
+
+  return rows
+    .toSorted((a, b) => {
+      if (a.issuedAt && b.issuedAt) return a.issuedAt.localeCompare(b.issuedAt);
+      if (a.issuedAt) return -1;
+      if (b.issuedAt) return 1;
+      return 0;
+    })
+    .map((row) => row.item);
 }
