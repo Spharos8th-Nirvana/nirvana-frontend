@@ -19,14 +19,12 @@ export default function PassportTemplate({ passport }: PassportTemplateProps) {
     <section>
       <h2 className="text-xl font-bold text-ink">패스포트</h2>
 
-      <div className="mt-6 grid items-start gap-10 xl:grid-cols-2">
+      {/* 넓은 화면: 지도 종이와 노트를 같은 너비·같은 높이로 나란히 */}
+      <div className="mt-6 grid gap-10 xl:grid-cols-2">
         <PassportMap passport={passport} region={region} onRegionChange={setRegion} />
 
         {/* 한지 노트 자리 (다음 Issue에서 만듭니다) */}
-        <div
-          aria-hidden="true"
-          className="hidden aspect-[500/620] border border-dashed border-border xl:block"
-        />
+        <div aria-hidden="true" className="hidden border border-dashed border-border xl:block" />
       </div>
     </section>
   );

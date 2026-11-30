@@ -1,4 +1,9 @@
-import { MAP_HEIGHT, MAP_WIDTH, regionMapAreas } from "@/features/passport/data/korea-map";
+import {
+  MAP_HEIGHT,
+  MAINLAND,
+  MAP_WIDTH,
+  regionMapAreas,
+} from "@/features/passport/data/korea-map";
 import type {
   MyPassport,
   PassportRegionGroup,
@@ -84,19 +89,27 @@ export function getRegionShade(count: number, maxCount: number): string | null {
   return regionShadeColors[Math.min(level, regionShadeColors.length) - 1];
 }
 
-/**
- * 위도·경도 → 지도 좌표.
- * 경계 지도에 맞춰 백령도·울릉도·제주도 위치로 맞춘 간단한 계산입니다. 사찰 점을 찍는 정도로만 씁니다.
- */
-export function toMapPoint(latitude: number, longitude: number): { x: number; y: number } {
-  return {
-    x: 11 + 64.83 * (longitude - 124.69),
-    y: 60 + 79.7 * (37.96 - latitude),
-  };
+/** 짙은 색(2단계 이상)인지. 그 위에 올리는 점은 밝은 색으로 바꿉니다. */
+export function isDarkShade(shade: string | null): boolean {
+  if (!shade) return false;
+  return regionShadeColors.indexOf(shade as (typeof regionShadeColors)[number]) >= 1;
+}
+
+/** 본토 좌표 → 화면 좌표 (본토를 키우고 옮긴 위치) */
+export function toScreenPoint(x: number, y: number): { x: number; y: number } {
+  return { x: MAINLAND.x + MAINLAND.scale * x, y: MAINLAND.y + MAINLAND.scale * y };
 }
 
 /**
- * 확대한 지도에 찍을 사찰 점. 가까운 사찰끼리 이름이 겹치지 않게
+ * 위도·경도 → 화면 좌표.
+ * 경계 지도에 맞춰 백령도·울릉도·제주도 위치로 맞춘 간단한 계산입니다. 사찰 점을 찍는 정도로만 씁니다.
+ */
+export function toMapPoint(latitude: number, longitude: number): { x: number; y: number } {
+  return toScreenPoint(11 + 64.83 * (longitude - 124.69), 60 + 79.7 * (37.96 - latitude));
+}
+
+/**
+ * 확대한 지도에 찍을 사찰 점 (화면 좌표). 가까운 사찰끼리 이름이 겹치지 않게
  * 동쪽 사찰부터 이름을 오른쪽에 두고, 바로 옆에 다른 사찰이 있으면 왼쪽에 둡니다.
  */
 export function getTempleMarkers(
@@ -126,7 +139,7 @@ export function getTempleMarkers(
   return markers;
 }
 
-/** 지역을 고르면 확대할 크기와 위치 (지도 좌표). 전체 지도는 확대하지 않습니다. */
+/** 지역을 고르면 확대할 크기와 위치 (화면 좌표). 전체 지도는 확대하지 않습니다. */
 export function getMapZoom(region: PassportRegionGroup | null): {
   scale: number;
   x: number;
@@ -134,17 +147,26 @@ export function getMapZoom(region: PassportRegionGroup | null): {
 } {
   if (!region) return { scale: 1, x: 0, y: 0 };
 
-  const [centerX, centerY, width, height] = regionMapAreas[region].box;
+  const [boxX, boxY, boxWidth, boxHeight] = regionMapAreas[region].box;
+  const center = toScreenPoint(boxX, boxY);
+  const width = boxWidth * MAINLAND.scale;
+  const height = boxHeight * MAINLAND.scale;
   const scale = Math.min(3.4, Math.min(MAP_WIDTH / width, MAP_HEIGHT / height) * 0.82);
 
   return {
     scale,
-    x: MAP_WIDTH / 2 - scale * centerX,
-    y: MAP_HEIGHT / 2 - scale * centerY,
+    x: MAP_WIDTH / 2 - scale * center.x,
+    y: MAP_HEIGHT / 2 - scale * center.y,
   };
 }
 
-/** 지도 좌표 → 지도 상자 안의 % 위치 (글자·동그라미를 올릴 때) */
-export function toMapPercent(x: number, y: number): { left: string; top: string } {
-  return { left: `${(x / MAP_WIDTH) * 100}%`, top: `${(y / MAP_HEIGHT) * 100}%` };
+/** 화면 좌표 → 지도 상자 안의 % 위치 (글자·동그라미를 올릴 때). zoom은 getMapZoom 결과 */
+export function toMapPercent(
+  x: number,
+  y: number,
+  zoom: { scale: number; x: number; y: number },
+): { left: string; top: string } {
+  const left = zoom.x + zoom.scale * x;
+  const top = zoom.y + zoom.scale * y;
+  return { left: `${(left / MAP_WIDTH) * 100}%`, top: `${(top / MAP_HEIGHT) * 100}%` };
 }
