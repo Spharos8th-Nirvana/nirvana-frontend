@@ -29,6 +29,7 @@
  * [연결점]
  * - 가져다 쓰는 것:
  *     AdminOperatorTabs (src/features/admin/components/molecules/AdminOperatorTabs.tsx — 탭 줄, 파일 3)
+ *       ★ 변경 (Issue #37): current="applications" 를 넘겨 이 페이지가 [운영자 신청] 탭임을 알려 줌
  *     AdminOperatorApplicationSearchBar (src/features/admin/components/molecules/AdminOperatorApplicationSearchBar.tsx — 검색줄, 파일 4)
  *     AdminOperatorsTemplate (src/features/admin/components/templates/AdminOperatorsTemplate.tsx — 표 + 검토 칸, 파일 7)
  *     adminOperatorApplications (src/features/admin/data/admin-operator-applications.ts — 임시 신청 6건, 파일 2. API 생기면 교체)
@@ -68,8 +69,9 @@ export default function AdminOperatorsPage() {
       {/* 페이지 큰 제목 (회원 관리와 같은 크기·굵기·색, Figma 글자 "운영자 및 사찰 관리") */}
       <h1 className="text-display-30 font-bold text-ink">운영자 및 사찰 관리</h1>
 
-      {/* 탭 줄: [운영자 신청](지금 탭) [등록 사찰](글자만) */}
-      <AdminOperatorTabs />
+      {/* ★ 변경 (Issue #37): 탭 줄이 진짜 링크가 되어, "지금 탭"을 페이지가 알려 줍니다 */}
+      {/* current="applications": 이 페이지는 [운영자 신청] 탭 → 진한 글자 + 밑줄. [등록 사찰]을 누르면 /admin/operators/temples 로 이동 */}
+      <AdminOperatorTabs current="applications" />
 
       {/* 검색줄 (모양만) */}
       <AdminOperatorApplicationSearchBar />
