@@ -1,0 +1,40 @@
+/** 지도와 노트에서 쓰는 7개 지역 묶음. DB의 시·도 코드(regions.code)를 화면에서 이 묶음으로 모읍니다. */
+export type PassportRegionGroup =
+  "capital" | "gangwon" | "chung" | "jeolla" | "gbuk" | "gnam" | "jeju";
+
+/**
+ * 받은 스탬프 한 장. DB nirvana_passport_query.stampCards 모양을 따릅니다.
+ * 응답 모양은 API 연결 때 다시 확인합니다.
+ */
+export type StampCard = {
+  stampUuid: string;
+  templeUuid: string;
+  templeName: string;
+  /** 발급 당시 도안 이름 */
+  templateName: string;
+  /** 도안 이미지. 없으면 null */
+  thumbnailUrl: string | null;
+  /** 스탬프를 받은 예약. 없으면 null */
+  bookingUuid: string | null;
+  /** 받은 순간. UTC + 오프셋(Z) 형식 (팀 시간 기준) */
+  issuedAt: string;
+};
+
+/**
+ * 패스포트에 보이는 사찰 한 곳 (받지 않은 사찰 포함).
+ * DB catalog_query.temples의 일부. stampCards에는 지역이 없어서 사찰 정보와 함께 받는다고 봅니다. [백엔드 확인]
+ */
+export type PassportTemple = {
+  templeUuid: string;
+  name: string;
+  /** 시·도 코드 (regions.code) */
+  regionCode: string;
+  latitude: number | null;
+  longitude: number | null;
+};
+
+/** 내 패스포트: 받은 스탬프 + 전체 사찰 목록 */
+export type MyPassport = {
+  stamps: StampCard[];
+  temples: PassportTemple[];
+};
