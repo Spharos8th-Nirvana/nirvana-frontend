@@ -7,7 +7,7 @@
  * [이 파일은 무엇인가]
  * - 사이드바 메뉴 한 줄(링크 하나)을 그리는 작은 부품입니다.
  * - 지금 보고 있는 화면의 메뉴라면 진한 색으로 "강조"하고, 아니면 보통 색으로 그립니다.
- * - AdminSidebar 가 이 부품을 메뉴 개수만큼(15번) 불러서 씁니다.
+ * - AdminSidebar 가 이 부품을 메뉴 개수만큼(14번) 불러서 씁니다.
  *
  * [왜 따로 만들었나 — 'use client' 를 최소로]
  * - "지금 주소가 무엇인지"는 브라우저에서만 정확히 알 수 있어서 'use client' 가 필요합니다.
@@ -33,9 +33,6 @@
  * - 가져다 쓰는 것: "next/link" 의 Link (페이지 이동), "next/navigation" 의 usePathname (지금 주소 읽기)
  * - 이 파일을 부르는 것: src/features/admin/components/organisms/AdminSidebar.tsx
  * - 쓰는 디자인 이름: bg-primary, text-white, font-bold, text-ink-nav, hover:bg-subtle, hover:text-ink, text-label-14
- *
- * [주의 — 링크 글자색]
- * - 팀 globals.css 의 a { color: inherit; } 때문에, 글자색은 링크가 아닌 <li> 에 줍니다. (링크가 물려받음)
  *
  * [Client Component]
  * - 맨 위 'use client' = "이 부품은 브라우저에서도 실행된다"는 표시입니다.
@@ -70,7 +67,7 @@ export function AdminSidebarLink({ href, label }: AdminSidebarLinkProps) {
     href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    // li: 목록의 한 줄(메뉴 하나). 글자색은 여기에 주고, 안의 링크가 물려받습니다.
+    // li: 목록의 한 줄(메뉴 하나). 메뉴 배경과 글자색은 이 줄에 둡니다.
     // rounded-md: 모서리 둥글게, text-label-14: 14px 글자
     // isActive ? A : B → "지금 여기면 A, 아니면 B"를 고르는 문법(삼항 연산자)입니다.
     //   A(강조): bg-primary 팀 딥그린 배경 + text-white 흰 글자 + font-bold 굵게

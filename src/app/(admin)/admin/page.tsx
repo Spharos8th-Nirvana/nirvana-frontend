@@ -21,7 +21,7 @@
  * 2) Next.js 서버가 이 파일을 찾아 AdminDashboardPage 함수를 실행합니다.
  * 3) 함수가 돌려준 화면(HTML)을 바깥 레이아웃들이 감싼 뒤 브라우저로 보냅니다.
  *      src/app/layout.tsx (루트: html·body·글꼴)
- *        └ src/app/(admin)/layout.tsx (관리자 틀·사이드바 — 다음 단계에서 만들 예정)
+ *        └ src/app/(admin)/layout.tsx (관리자 틀·사이드바)
  *            └ 이 파일의 화면 (대시보드 제목)
  * 4) 브라우저 탭 제목은 아래 metadata 로 정해집니다.
  *
