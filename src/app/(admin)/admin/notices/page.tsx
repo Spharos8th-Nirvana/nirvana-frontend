@@ -7,7 +7,7 @@
  * [이 파일은 무엇인가]
  * - 관리자가 /admin/notices 에 들어왔을 때 보는 "공지 관리" 목록 페이지입니다.
  * - "조립만" 합니다: 제목 + 검색줄(AdminNoticeSearchBar) + 공지 목록 묶음(AdminNoticesTemplate) + 규칙 안내
- * - 공지는 관리자만 작성합니다. 작성·수정 화면(새 탭, Figma 9-1)은 다음 Issue 에서 만듭니다.
+ * - 공지는 관리자만 작성합니다. ★ 변경: 작성·수정 화면(새 탭, Figma 9-1)이 생겨서, 목록 표의 [+ 공지 작성]·[수정]이 그 화면(/admin/notices/new, /admin/notices/<id>/edit)을 새 탭으로 엽니다. (이 파일은 바뀐 것 없이 설명만 고침)
  *
  * [주소가 정해지는 원리]
  *     src/app/(admin)/admin/notices/page.tsx  →  /admin/notices

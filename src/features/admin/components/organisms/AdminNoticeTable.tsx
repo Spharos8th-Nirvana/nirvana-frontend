@@ -14,8 +14,11 @@
  * - 게시 상태 배지: 게시·예약·임시저장 = 테두리, 숨김 = 진하게 (Figma)
  * - 표 아래: 총 N건, 페이지 번호, 20개씩 (모양만)
  *
- * [모양만인 것]
- * - [+ 공지 작성], [수정]: 작성·수정은 넓은 별도 페이지(새 탭, Figma 9-1)에서 함 → 그 화면은 다음 Issue. 지금은 눌리지 않게(disabled)
+ * [★ 변경 — 공지 작성·수정 화면 추가] 두 버튼이 이제 눌립니다
+ * - [+ 공지 작성]: 눌리지 않던(disabled) 버튼 → 새 탭에서 /admin/notices/new (공지 작성) 를 여는 링크
+ * - [수정]: 눌리지 않던(disabled) 버튼 → 새 탭에서 /admin/notices/<그 공지 id>/edit (공지 수정) 를 여는 링크
+ * - 새 탭인 이유: Figma 그림 이름이 "9-1. 공지 작성·수정 (새 탭)" 이기 때문입니다. (판단 — 같은 탭에서 열지는 팀 확인 필요)
+ * - 링크는 글자색을 직접 받지 못해서(팀 globals.css 의 `a { color: inherit }`), 색은 바깥 <div>/<span> 이 주고 링크는 물려받습니다.
  *
  * [작동 순서]
  * 1) 묶음 부품이 공지 목록(고정이 앞)과 "고정을 바꾸면 부를 함수"를 넘겨줍니다.
@@ -23,7 +26,7 @@
  * 3) [상단 고정]/[고정 해제] → onTogglePin(그 공지)
  *
  * [연결점]
- * - 가져다 쓰는 것: AdminNotice 타입, 이름표·숨김 글자 (types/admin-notice.ts), SelectField (팀 공용)
+ * - 가져다 쓰는 것: AdminNotice 타입, 이름표·숨김 글자 (types/admin-notice.ts), SelectField (팀 공용), Link (★ 변경: 새로 씀)
  * - 이 부품을 부르는 곳: templates/AdminNoticesTemplate.tsx
  * - 본보기: organisms/AdminProgramTable.tsx (#40 — 표 안 버튼으로 값 바꾸기)
  *
@@ -32,6 +35,8 @@
  * ─────────────────────────────────────────────────────────────
  */
 
+// ★ 변경: 화면 이동 링크 (Next.js 공용) — [+ 공지 작성]·[수정]에 씀
+import Link from "next/link";
 // 공지 모양
 import type { AdminNotice } from "@/features/admin/types/admin-notice";
 // 게시 상태 이름표, 숨김 글자
@@ -74,15 +79,19 @@ export function AdminNoticeTable({ notices, onTogglePin }: AdminNoticeTableProps
         <h2 id="admin-notice-table-title" className="text-body-15 font-bold text-ink">
           공지 목록
         </h2>
-        {/* 모양만 — 작성 화면(새 탭)은 다음 Issue */}
-        <button
-          type="button"
-          disabled
-          title="공지 작성 화면은 다음 Issue 에서 만듭니다"
-          className="rounded-md bg-primary px-4 py-2 text-label-13 font-bold text-white disabled:opacity-60"
-        >
-          + 공지 작성
-        </button>
+        {/* ★ 변경: 눌리지 않던 버튼 → 새 탭에서 공지 작성 화면을 여는 링크 */}
+        {/* 바깥 div 가 배경·글자색(흰색)을 주고, Link 는 색을 물려받으며 누르는 면을 꽉 채움 */}
+        {/* target="_blank": 새 탭, rel="noopener noreferrer": 새 탭이 이 탭을 조종하지 못하게 하는 안전 설정 */}
+        <div className="rounded-md bg-primary text-white hover:bg-primary-hover">
+          <Link
+            href="/admin/notices/new"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block px-4 py-2 text-label-13 font-bold"
+          >
+            + 공지 작성
+          </Link>
+        </div>
       </div>
 
       {/* 넘치면 표만 옆으로 스크롤 */}
@@ -135,15 +144,18 @@ export function AdminNoticeTable({ notices, onTogglePin }: AdminNoticeTableProps
                     >
                       {notice.pinned ? "고정 해제" : "상단 고정"}
                     </button>
-                    {/* [수정]: 모양만 (수정 화면은 다음 Issue) */}
-                    <button
-                      type="button"
-                      disabled
-                      title="공지 수정 화면은 다음 Issue 에서 만듭니다"
-                      className={smallButtonClassName}
-                    >
-                      수정
-                    </button>
+                    {/* ★ 변경: 눌리지 않던 [수정] 버튼 → 새 탭에서 이 공지의 수정 화면을 여는 링크 (주소에 공지 id 가 들어감) */}
+                    {/* 바깥 span 이 테두리·글자색을 주고 Link 는 물려받음 */}
+                    <span className="rounded-md border border-border text-ink hover:bg-subtle">
+                      <Link
+                        href={`/admin/notices/${notice.id}/edit`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block px-3 py-1.5 text-label-12 whitespace-nowrap"
+                      >
+                        수정
+                      </Link>
+                    </span>
                   </div>
                 </td>
               </tr>

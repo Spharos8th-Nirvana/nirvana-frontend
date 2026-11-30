@@ -56,6 +56,11 @@ export type AdminNotice = {
   scheduledAt?: string;
   /** 작성일. "2026.11.30" 처럼 화면 글자 그대로 (임시). DDL posts.createdAt */
   createdAt: string;
+  /**
+   * ★ 변경 (공지 작성·수정 화면 추가): 공지 내용. [수정]을 눌렀을 때 내용 칸에 처음 채워 줄 글. DDL posts.content
+   * - 목록 표는 쓰지 않는 값이라 없어도 됩니다 (?). DDL 은 정제된 HTML 이지만 지금은 보통 글자 (types/admin-notice-form.ts 참고)
+   */
+  content?: string;
 };
 
 /** 게시 상태 → 화면 글자 (Figma 배지 "게시", "예약", "임시저장") */
