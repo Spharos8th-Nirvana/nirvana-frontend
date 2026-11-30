@@ -74,6 +74,7 @@ export function SiteHeader() {
 
   return (
     <header
+      data-site-header
       className={`fixed inset-x-0 top-0 z-50 w-full border-b transition-all duration-1000 ease-in-out ${
         isHeaderVisible ? "translate-y-0" : "-translate-y-full"
       } ${headerTone}`}
