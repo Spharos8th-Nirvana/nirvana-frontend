@@ -3,6 +3,7 @@ import type { MyPassport } from "@/features/passport/types/passport";
 /**
  * 패스포트 임시 데이터 (로그인 임시 계정). API 연결 후 삭제합니다.
  * 사찰 위치는 실제 위도·경도에 가깝게 넣었습니다. uuid는 임시 이름입니다.
+ * 스탬프 그림은 시안용 임시 그림 5장(public/images/passport)을 돌려 씁니다. 진짜 이미지가 나오면 바꿉니다.
  */
 export const myPassport: MyPassport = {
   stamps: [
@@ -11,7 +12,7 @@ export const myPassport: MyPassport = {
       templeUuid: "temple-songgwangsa",
       templeName: "송광사",
       templateName: "우화각과 삼청교",
-      thumbnailUrl: null,
+      thumbnailUrl: "/images/passport/bridge.webp",
       bookingUuid: "booking-0101",
       issuedAt: "2026-05-10T03:20:00Z",
     },
@@ -20,7 +21,7 @@ export const myPassport: MyPassport = {
       templeUuid: "temple-woljeongsa",
       templeName: "월정사",
       templateName: "전나무 숲길",
-      thumbnailUrl: null,
+      thumbnailUrl: "/images/passport/plum.webp",
       bookingUuid: "booking-0102",
       issuedAt: "2026-06-22T01:05:00Z",
     },
@@ -29,7 +30,7 @@ export const myPassport: MyPassport = {
       templeUuid: "temple-seonamsa",
       templeName: "선암사",
       templateName: "승선교",
-      thumbnailUrl: null,
+      thumbnailUrl: "/images/passport/bridge.webp",
       bookingUuid: "booking-0103",
       issuedAt: "2026-07-18T06:40:00Z",
     },
@@ -38,7 +39,7 @@ export const myPassport: MyPassport = {
       templeUuid: "temple-bulguksa",
       templeName: "불국사",
       templateName: "석가여래좌상",
-      thumbnailUrl: null,
+      thumbnailUrl: "/images/passport/buddha.webp",
       bookingUuid: "booking-0104",
       issuedAt: "2026-08-03T02:30:00Z",
     },
@@ -47,7 +48,7 @@ export const myPassport: MyPassport = {
       templeUuid: "temple-beomeosa",
       templeName: "범어사",
       templateName: "일주문",
-      thumbnailUrl: null,
+      thumbnailUrl: "/images/passport/gakhwangjeon.webp",
       bookingUuid: "booking-0105",
       issuedAt: "2026-08-29T04:15:00Z",
     },
@@ -56,7 +57,7 @@ export const myPassport: MyPassport = {
       templeUuid: "temple-haeinsa",
       templeName: "해인사",
       templateName: "장경판전",
-      thumbnailUrl: null,
+      thumbnailUrl: "/images/passport/hall.webp",
       bookingUuid: "booking-0106",
       issuedAt: "2026-09-14T00:50:00Z",
     },
@@ -65,7 +66,7 @@ export const myPassport: MyPassport = {
       templeUuid: "temple-hwaeomsa",
       templeName: "화엄사",
       templateName: "각황전",
-      thumbnailUrl: null,
+      thumbnailUrl: "/images/passport/gakhwangjeon.webp",
       bookingUuid: "booking-0107",
       issuedAt: "2026-10-20T05:10:00Z",
     },
@@ -74,7 +75,7 @@ export const myPassport: MyPassport = {
       templeUuid: "temple-daeheungsa",
       templeName: "대흥사",
       templateName: "두륜산 천년수",
-      thumbnailUrl: null,
+      thumbnailUrl: "/images/passport/plum.webp",
       bookingUuid: "booking-0108",
       issuedAt: "2026-11-02T02:00:00Z",
     },
@@ -86,6 +87,8 @@ export const myPassport: MyPassport = {
       regionCode: "11",
       latitude: 37.515,
       longitude: 127.0573,
+      stampImageUrl: "/images/passport/hall.webp",
+      clue: "빌딩 숲 한가운데",
     },
     {
       templeUuid: "temple-yongjusa",
@@ -93,6 +96,8 @@ export const myPassport: MyPassport = {
       regionCode: "41",
       latitude: 37.2097,
       longitude: 127.0047,
+      stampImageUrl: "/images/passport/gakhwangjeon.webp",
+      clue: "아버지를 그리던 임금의 절",
     },
     {
       templeUuid: "temple-woljeongsa",
@@ -100,6 +105,8 @@ export const myPassport: MyPassport = {
       regionCode: "51",
       latitude: 37.7317,
       longitude: 128.5925,
+      stampImageUrl: "/images/passport/plum.webp",
+      clue: null,
     },
     {
       templeUuid: "temple-sudeoksa",
@@ -107,6 +114,8 @@ export const myPassport: MyPassport = {
       regionCode: "44",
       latitude: 36.661,
       longitude: 126.623,
+      stampImageUrl: "/images/passport/hall.webp",
+      clue: "덕숭산 기슭",
     },
     {
       templeUuid: "temple-beopjusa",
@@ -114,6 +123,8 @@ export const myPassport: MyPassport = {
       regionCode: "43",
       latitude: 36.5422,
       longitude: 127.8331,
+      stampImageUrl: "/images/passport/buddha.webp",
+      clue: "속리산의 큰 미륵불",
     },
     {
       templeUuid: "temple-buseoksa",
@@ -121,6 +132,8 @@ export const myPassport: MyPassport = {
       regionCode: "47",
       latitude: 36.9986,
       longitude: 128.6869,
+      stampImageUrl: "/images/passport/hall.webp",
+      clue: "떠 있는 돌",
     },
     {
       templeUuid: "temple-bulguksa",
@@ -128,6 +141,8 @@ export const myPassport: MyPassport = {
       regionCode: "47",
       latitude: 35.79,
       longitude: 129.332,
+      stampImageUrl: "/images/passport/buddha.webp",
+      clue: null,
     },
     {
       templeUuid: "temple-haeinsa",
@@ -135,6 +150,8 @@ export const myPassport: MyPassport = {
       regionCode: "48",
       latitude: 35.8011,
       longitude: 128.0981,
+      stampImageUrl: "/images/passport/hall.webp",
+      clue: null,
     },
     {
       templeUuid: "temple-tongdosa",
@@ -142,6 +159,8 @@ export const myPassport: MyPassport = {
       regionCode: "48",
       latitude: 35.4876,
       longitude: 129.0636,
+      stampImageUrl: "/images/passport/gakhwangjeon.webp",
+      clue: "부처님 사리를 모신 절",
     },
     {
       templeUuid: "temple-beomeosa",
@@ -149,6 +168,8 @@ export const myPassport: MyPassport = {
       regionCode: "26",
       latitude: 35.2833,
       longitude: 129.0686,
+      stampImageUrl: "/images/passport/gakhwangjeon.webp",
+      clue: null,
     },
     {
       templeUuid: "temple-hwaeomsa",
@@ -156,6 +177,8 @@ export const myPassport: MyPassport = {
       regionCode: "46",
       latitude: 35.2559,
       longitude: 127.4985,
+      stampImageUrl: "/images/passport/gakhwangjeon.webp",
+      clue: null,
     },
     {
       templeUuid: "temple-songgwangsa",
@@ -163,6 +186,8 @@ export const myPassport: MyPassport = {
       regionCode: "46",
       latitude: 35.0024,
       longitude: 127.277,
+      stampImageUrl: "/images/passport/bridge.webp",
+      clue: null,
     },
     {
       templeUuid: "temple-seonamsa",
@@ -170,6 +195,8 @@ export const myPassport: MyPassport = {
       regionCode: "46",
       latitude: 35.0053,
       longitude: 127.3308,
+      stampImageUrl: "/images/passport/bridge.webp",
+      clue: null,
     },
     {
       templeUuid: "temple-daeheungsa",
@@ -177,6 +204,8 @@ export const myPassport: MyPassport = {
       regionCode: "46",
       latitude: 34.476,
       longitude: 126.6178,
+      stampImageUrl: "/images/passport/plum.webp",
+      clue: null,
     },
     {
       templeUuid: "temple-gwaneumsa",
@@ -184,6 +213,8 @@ export const myPassport: MyPassport = {
       regionCode: "50",
       latitude: 33.4237,
       longitude: 126.555,
+      stampImageUrl: "/images/passport/plum.webp",
+      clue: "한라산 기슭",
     },
   ],
 };

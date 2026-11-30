@@ -31,6 +31,10 @@ export type PassportTemple = {
   regionCode: string;
   latitude: number | null;
   longitude: number | null;
+  /** 이 사찰의 지금 스탬프 도안 그림. 받지 않은 곳은 회색 윤곽으로 보여 줍니다. 없으면 null [백엔드 확인] */
+  stampImageUrl: string | null;
+  /** 아직 받지 않은 곳에 보여 줄 단서 한 줄. DB에 칸이 없어 임시입니다. 없으면 null [기획·백엔드 확인] */
+  clue: string | null;
 };
 
 /** 내 패스포트: 받은 스탬프 + 전체 사찰 목록 */
