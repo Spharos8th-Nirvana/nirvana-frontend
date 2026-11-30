@@ -100,8 +100,11 @@
  */
 @custom-variant over-hero (body:has([data-page-hero]) &);
 
-/* hero가 없는 페이지는 고정 헤더(h-16)에 본문이 가리지 않도록 여백을 둡니다. */
-body:not(:has([data-page-hero])) {
+/*
+ * 사용자 헤더(data-site-header)가 있고 hero가 없는 페이지는 고정 헤더(h-16)에 본문이 가리지 않도록 여백을 둡니다.
+ * 헤더가 없는 관리자·사찰 운영자 화면에는 여백을 두지 않습니다.
+ */
+body:has([data-site-header]):not(:has([data-page-hero])) {
   padding-top: 4rem;
 }
 
