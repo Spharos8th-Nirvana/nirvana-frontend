@@ -1,0 +1,150 @@
+import { MAP_HEIGHT, MAP_WIDTH, regionMapAreas } from "@/features/passport/data/korea-map";
+import type {
+  MyPassport,
+  PassportRegionGroup,
+  PassportTemple,
+} from "@/features/passport/types/passport";
+
+/** 지역 버튼 순서와 이름 */
+export const passportRegions: { id: PassportRegionGroup; label: string }[] = [
+  { id: "capital", label: "수도권" },
+  { id: "gangwon", label: "강원" },
+  { id: "chung", label: "충청" },
+  { id: "jeolla", label: "전라" },
+  { id: "gbuk", label: "경북" },
+  { id: "gnam", label: "경남" },
+  { id: "jeju", label: "제주" },
+];
+
+/** 시·도 코드(regions.code) → 화면 지역 묶음. 광역시는 가까운 도와 같은 묶음입니다. */
+const regionCodeGroups: Record<string, PassportRegionGroup> = {
+  "11": "capital", // 서울
+  "28": "capital", // 인천
+  "41": "capital", // 경기
+  "51": "gangwon", // 강원
+  "30": "chung", // 대전
+  "36": "chung", // 세종
+  "43": "chung", // 충북
+  "44": "chung", // 충남
+  "29": "jeolla", // 광주
+  "46": "jeolla", // 전남
+  "52": "jeolla", // 전북
+  "27": "gbuk", // 대구
+  "47": "gbuk", // 경북
+  "26": "gnam", // 부산
+  "31": "gnam", // 울산
+  "48": "gnam", // 경남
+  "50": "jeju", // 제주
+};
+
+export function getRegionGroup(regionCode: string): PassportRegionGroup | null {
+  return regionCodeGroups[regionCode] ?? null;
+}
+
+export function getRegionLabel(region: PassportRegionGroup): string {
+  return passportRegions.find((item) => item.id === region)?.label ?? "";
+}
+
+/** 받은 스탬프의 사찰 목록 (사찰 정보에 있는 곳만) */
+export function getVisitedTemples(passport: MyPassport): PassportTemple[] {
+  const stampedTempleUuids = new Set(passport.stamps.map((stamp) => stamp.templeUuid));
+  return passport.temples.filter((temple) => stampedTempleUuids.has(temple.templeUuid));
+}
+
+/** 지역별 모은 스탬프 수 */
+export function countStampsByRegion(passport: MyPassport): Record<PassportRegionGroup, number> {
+  const counts: Record<PassportRegionGroup, number> = {
+    capital: 0,
+    gangwon: 0,
+    chung: 0,
+    jeolla: 0,
+    gbuk: 0,
+    gnam: 0,
+    jeju: 0,
+  };
+
+  for (const temple of getVisitedTemples(passport)) {
+    const region = getRegionGroup(temple.regionCode);
+    if (region) counts[region] += 1;
+  }
+
+  return counts;
+}
+
+/**
+ * 지역 색 4단계 (옅음 → 짙음). 가장 많이 모은 지역이 가장 짙고, 나머지는 그 지역과 비교해 정합니다.
+ * 디자인 초안(2026-11-30) 값입니다.
+ */
+export const regionShadeColors = ["#d3a599", "#c5887b", "#b66b5c", "#a84e3e"] as const;
+
+/** 모은 수에 맞는 색. 한 곳도 안 갔으면 null */
+export function getRegionShade(count: number, maxCount: number): string | null {
+  if (count <= 0 || maxCount <= 0) return null;
+  const level = Math.ceil((count / maxCount) * regionShadeColors.length);
+  return regionShadeColors[Math.min(level, regionShadeColors.length) - 1];
+}
+
+/**
+ * 위도·경도 → 지도 좌표.
+ * 경계 지도에 맞춰 백령도·울릉도·제주도 위치로 맞춘 간단한 계산입니다. 사찰 점을 찍는 정도로만 씁니다.
+ */
+export function toMapPoint(latitude: number, longitude: number): { x: number; y: number } {
+  return {
+    x: 11 + 64.83 * (longitude - 124.69),
+    y: 60 + 79.7 * (37.96 - latitude),
+  };
+}
+
+/**
+ * 확대한 지도에 찍을 사찰 점. 가까운 사찰끼리 이름이 겹치지 않게
+ * 동쪽 사찰부터 이름을 오른쪽에 두고, 바로 옆에 다른 사찰이 있으면 왼쪽에 둡니다.
+ */
+export function getTempleMarkers(
+  temples: PassportTemple[],
+  scale: number,
+): { templeUuid: string; name: string; x: number; y: number; labelSide: "left" | "right" }[] {
+  const markers: ReturnType<typeof getTempleMarkers> = [];
+  const sortedTemples = temples
+    .filter((temple) => temple.latitude !== null && temple.longitude !== null)
+    .toSorted((a, b) => (b.longitude ?? 0) - (a.longitude ?? 0));
+
+  for (const temple of sortedTemples) {
+    const point = toMapPoint(temple.latitude ?? 0, temple.longitude ?? 0);
+    const isCrowded = markers.some(
+      (marker) =>
+        marker.labelSide === "right" &&
+        Math.hypot(marker.x - point.x, marker.y - point.y) * scale < 36,
+    );
+    markers.push({
+      templeUuid: temple.templeUuid,
+      name: temple.name,
+      ...point,
+      labelSide: isCrowded ? "left" : "right",
+    });
+  }
+
+  return markers;
+}
+
+/** 지역을 고르면 확대할 크기와 위치 (지도 좌표). 전체 지도는 확대하지 않습니다. */
+export function getMapZoom(region: PassportRegionGroup | null): {
+  scale: number;
+  x: number;
+  y: number;
+} {
+  if (!region) return { scale: 1, x: 0, y: 0 };
+
+  const [centerX, centerY, width, height] = regionMapAreas[region].box;
+  const scale = Math.min(3.4, Math.min(MAP_WIDTH / width, MAP_HEIGHT / height) * 0.82);
+
+  return {
+    scale,
+    x: MAP_WIDTH / 2 - scale * centerX,
+    y: MAP_HEIGHT / 2 - scale * centerY,
+  };
+}
+
+/** 지도 좌표 → 지도 상자 안의 % 위치 (글자·동그라미를 올릴 때) */
+export function toMapPercent(x: number, y: number): { left: string; top: string } {
+  return { left: `${(x / MAP_WIDTH) * 100}%`, top: `${(y / MAP_HEIGHT) * 100}%` };
+}
