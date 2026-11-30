@@ -33,6 +33,7 @@
  * - 사이드바 = AdminSidebar 사용 중
  *     ★ 변경: (src/features/admin/components/organisms/AdminSidebar.tsx — 로고 + 메뉴 14개)
  * - 쓰는 디자인 이름: bg-background, bg-surface, border-border (src/app/globals.css)
+ * - ★ 변경 (Issue #38): 오른쪽 내용 칸에 min-w-0 — 좁은 화면에서 페이지 전체가 옆으로 넘치던 문제 수정 (아래 주석 참고)
  * - 본보기로 삼은 팀 코드: src/app/(user)/layout.tsx (같은 모양으로 작성)
  *
  * [Server Component]
@@ -76,8 +77,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* ── 오른쪽: 페이지 내용 자리 ──────────────────────── */}
       {/* flex-1: 사이드바를 뺀 나머지 너비를 모두 차지 */}
+      {/* ★ 변경 (Issue #38): min-w-0 추가 — 이 칸이 안의 넓은 표 크기만큼 늘어나지 않게 함 */}
+      {/*   flex 안의 칸은 원래 "안의 내용보다 좁아지지 않으려는" 성질(최소 너비 = 내용 너비)이 있어서, */}
+      {/*   좁은 화면에서 넓은 표가 이 칸을 밀어 페이지 전체에 가로 스크롤이 생겼습니다. (700px 화면 → 페이지 1010px) */}
+      {/*   min-w-0 = "필요하면 0까지 줄어들어도 된다" → 칸은 화면 폭에 맞고, 넓은 표는 표 안(overflow-x-auto)에서만 옆으로 스크롤 */}
       {/* div 를 쓰는 이유: 각 page.tsx 가 이미 <main> 을 갖고 있어서, 여기서 main 을 또 쓰면 겹치기 때문 */}
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         {/* children: Next.js가 넣어 주는 실제 페이지 내용 (지금은 "대시보드" 제목) */}
         {children}
       </div>

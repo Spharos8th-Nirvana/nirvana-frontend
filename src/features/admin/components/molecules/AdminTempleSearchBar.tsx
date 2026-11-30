@@ -38,6 +38,8 @@
  * - 본보기로 삼은 코드: src/features/admin/components/molecules/AdminOperatorApplicationSearchBar.tsx (#20 검색줄 — 같은 모양·크기)
  * - 쓰는 디자인 이름(globals.css): bg-surface, bg-white, border-border, rounded-xl, rounded-md, text-label-13, text-muted, text-ink, focus:border-primary
  *
+ * - ★ 변경 (Issue #38): 1440px 화면에서 두 줄로 접히던 검색줄을 한 줄로 맞추려고 검색칸 최소 너비와 선택칸 3개 너비를 줄임
+ *
  * [Server Component]
  * - 'use client' 가 없습니다. 지금은 클릭·입력에 반응하는 코드가 없어서 서버에서 그려도 됩니다.
  * - 나중에 검색 동작을 붙일 때 Client Component 로 바꿀지 다시 정합니다.
@@ -97,8 +99,11 @@ export function AdminTempleSearchBar() {
     // gap-4: 칸 사이 16px, rounded-xl: 모서리 둥글게, border: 테두리, p-5: 안쪽 여백 20px
     <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
       {/* ── 검색어 칸 ── */}
-      {/* flex-1: 남는 너비를 이 칸이 가장 많이 차지, min-w-60: 최소 240px */}
-      <div className="flex min-w-60 flex-1 flex-col gap-2">
+      {/* flex-1: 남는 너비를 이 칸이 가장 많이 차지 */}
+      {/* ★ 변경 (Issue #38): 최소 너비 min-w-60(240px) → min-w-44(176px) */}
+      {/*   칸 6개의 최소 너비 합(약 1160px)이 1440px 화면의 카드 안쪽 폭(약 1060px)보다 커서 두 줄로 접혔습니다. */}
+      {/*   검색칸·선택칸을 조금씩 줄여 합을 약 1000px 로 맞춰 Figma 처럼 한 줄에 놓이게 함 (좁은 화면에서는 지금처럼 다음 줄로) */}
+      <div className="flex min-w-44 flex-1 flex-col gap-2">
         {/* label: 칸 이름표 (Figma 글자 "검색"). htmlFor 와 아래 input 의 id 가 같아야 서로 연결됩니다 */}
         <label htmlFor="admin-temple-keyword" className="text-label-13 text-muted">
           검색
@@ -114,8 +119,8 @@ export function AdminTempleSearchBar() {
       </div>
 
       {/* ── 지역 선택칸 ── */}
-      {/* w-36: 너비 144px (시·도 이름이 짧아서 다른 선택칸보다 조금 좁게) */}
-      <div className="flex w-36 flex-col gap-2">
+      {/* ★ 변경 (Issue #38): w-36(144px) → w-28(112px). 시·도 이름이 두 글자라 좁아도 "전체"·"서울" 등이 다 보임 */}
+      <div className="flex w-28 flex-col gap-2">
         {/* 칸 이름표 (Figma 글자 "지역") */}
         <label htmlFor="admin-temple-region" className="text-label-13 text-muted">
           지역
@@ -133,8 +138,8 @@ export function AdminTempleSearchBar() {
       </div>
 
       {/* ── 운영 상태 선택칸 ── */}
-      {/* w-40: 너비 160px */}
-      <div className="flex w-40 flex-col gap-2">
+      {/* ★ 변경 (Issue #38): w-40(160px) → w-32(128px). 가장 긴 선택지 "운영 중"·"비활성"도 다 보임 */}
+      <div className="flex w-32 flex-col gap-2">
         {/* 칸 이름표 (Figma 글자 "운영 상태") */}
         <label htmlFor="admin-temple-status" className="text-label-13 text-muted">
           운영 상태
@@ -150,7 +155,8 @@ export function AdminTempleSearchBar() {
       </div>
 
       {/* ── 정렬 선택칸 ── */}
-      <div className="flex w-40 flex-col gap-2">
+      {/* ★ 변경 (Issue #38): w-40(160px) → w-32(128px). "최신 등록순"이 화살표와 겹치지 않는 폭 */}
+      <div className="flex w-32 flex-col gap-2">
         {/* 칸 이름표 (Figma 글자 "정렬") */}
         <label htmlFor="admin-temple-sort" className="text-label-13 text-muted">
           정렬

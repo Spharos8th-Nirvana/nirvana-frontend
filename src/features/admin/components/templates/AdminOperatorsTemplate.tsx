@@ -89,7 +89,9 @@ export function AdminOperatorsTemplate({ applications }: AdminOperatorsTemplateP
     // 작은 화면에서는 위아래로 쌓음 (grid = 바둑판 배치)
     // minmax(0,1fr): 표 칸이 남는 너비를 모두 쓰되, 표가 넓어도 오른쪽 칸을 밀어내지 않게 (표는 안에서 옆 스크롤)
     // gap-6: 사이 간격 24px, items-start: 두 칸의 위쪽을 맞춤 (오른쪽 칸이 표 높이만큼 늘어나지 않게)
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+    // ★ 변경 (Issue #38): grid-cols-[minmax(0,1fr)] 추가 — 작은 화면(위아래로 쌓일 때)의 한 칸도 "필요하면 0까지 줄어들 수 있게"
+    //   이게 없으면 칸이 안의 넓은 표만큼 늘어나 700px 화면에서 페이지가 923px 로 넘쳤습니다. 이제 표는 표 안에서만 옆 스크롤
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       {/* 왼쪽: 신청 표. 신청 목록, 고른 번호, "고르면 부를 함수"를 넘겨줌 */}
       <AdminOperatorApplicationTable
         applications={applications}

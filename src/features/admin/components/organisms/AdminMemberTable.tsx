@@ -9,6 +9,7 @@
  * - 위: "회원 목록" 제목 / 가운데: 표 / 아래: 총 건수 + 페이지 번호 + "20개씩" 선택
  * - ★ 변경: 줄 오른쪽 버튼을 누르면 "이 회원을 골랐다"고 위(묶음 부품)에 알려 줍니다. (Issue #18)
  * - [상세] 버튼, 페이지 번호, "20개씩" 은 아직 "모양만" 입니다. (동작은 이후 Issue)
+ * - ★ 변경 (Issue #38): 이메일·이름·가입 방식 칸을 줄바꿈하지 않게 함 — 이름이 한 글자씩 세로로 쌓이던 문제 수정
  *
  * [왜 organisms 인가]
  * - 제목·표·페이지 영역이 모여 "회원 목록"이라는 독립된 큰 덩어리를 이루기 때문입니다. (Atomic Design)
@@ -136,8 +137,11 @@ export function AdminMemberTable({
                   className={`border-b border-border ${isSelected ? "bg-subtle" : ""}`}
                 >
                   {/* td: 표의 칸 하나. px-3 py-3: 칸 안쪽 여백 */}
-                  <td className="px-3 py-3">{member.email}</td>
-                  <td className="px-3 py-3 font-bold">{member.name}</td>
+                  {/* ★ 변경 (Issue #38): 이메일·이름·가입 방식 칸에 whitespace-nowrap(줄바꿈 안 함) 추가 */}
+                  {/*   오른쪽 "이용 제한 / 해제" 칸이 생기며 표가 좁아지자, 이름 칸이 48px 까지 줄어 "김/하/늘"처럼 한 글자씩 줄바꿈됐습니다. */}
+                  {/*   이제 글자는 한 줄로 두고, 표가 카드보다 넓어지면 표 안(overflow-x-auto)에서만 옆으로 스크롤됩니다. */}
+                  <td className="px-3 py-3 whitespace-nowrap">{member.email}</td>
+                  <td className="px-3 py-3 font-bold whitespace-nowrap">{member.name}</td>
                   <td className="px-3 py-3">
                     {/* 회원 유형 배지: "사찰"이면 진하게, 아니면 테두리만 */}
                     <span
@@ -148,7 +152,8 @@ export function AdminMemberTable({
                       {member.memberType}
                     </span>
                   </td>
-                  <td className="px-3 py-3">{member.joinMethod}</td>
+                  {/* ★ 변경 (Issue #38): 가입 방식도 한 줄로 */}
+                  <td className="px-3 py-3 whitespace-nowrap">{member.joinMethod}</td>
                   <td className="px-3 py-3 whitespace-nowrap">{member.joinedAt}</td>
                   <td className="px-3 py-3">
                     {/* 계정 상태 배지: "이용 제한"이면 진하게, 아니면 테두리만 */}
