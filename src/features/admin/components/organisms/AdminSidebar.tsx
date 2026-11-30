@@ -35,10 +35,6 @@
  * - 본보기로 삼은 팀 코드: src/shared/components/layout/SiteHeader.tsx 의 navItems 배열 + .map() 방식
  * - 쓰는 디자인 이름: font-display, text-xl, font-bold, text-primary (globals.css)
  *
- * [주의 — 링크 글자색]
- * - 팀 globals.css 에 a { color: inherit; } 규칙이 있어서, 링크(<a>)에 직접 준 글자색은 무시됩니다.
- * - 그래서 글자색은 링크를 감싼 상자(<div>, <li>)에 주고, 링크는 그 색을 물려받게 했습니다.
- *
  * [Server Component]
  * - 이 파일에는 'use client' 가 없습니다. 메뉴 목록을 그리기만 하기 때문입니다.
  * - "지금 주소 확인"이 필요한 부분은 작은 부품 AdminSidebarLink 에만 'use client' 를 붙였습니다.
@@ -81,7 +77,7 @@ export function AdminSidebar() {
     // gap-8: 로고와 메뉴 사이 간격 32px
     <div className="flex flex-col gap-8">
       {/* ── 로고 ── 누르면 관리자 첫 화면(/admin)으로 이동 */}
-      {/* <div> 에 색을 주고 링크가 물려받게 함 (위 [주의] 참고) */}
+      {/* 로고 글자색·글꼴 */}
       {/* font-display: 팀이 정한 영문 제목 글꼴, text-xl: 20px, font-bold: 굵게, text-primary: 팀 딥그린 */}
       <div className="font-display text-xl font-bold text-primary">
         <Link href="/admin">NIRVANA ADMIN</Link>
