@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
  */
 const myPageMenus = [
   { label: "예약 내역", href: "/mypage", ready: true },
-  { label: "패스포트", href: "/mypage/passport", ready: false },
+  { label: "패스포트", href: "/mypage/passport", ready: true },
   { label: "즐겨찾기", href: "/mypage/favorites", ready: true },
   { label: "후기 관리", href: "/mypage/reviews", ready: true },
   { label: "게시글", href: "/mypage/posts", ready: true },
