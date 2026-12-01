@@ -142,10 +142,16 @@ export function AdminMemberTable({
                   className={`border-b border-border ${isSelected ? "bg-subtle" : ""}`}
                 >
                   {/* td: 표의 칸 하나. px-2.5 py-3: 칸 안쪽 여백 */}
-                  {/* ★ 변경 (Issue #38): 이메일·이름·가입 방식 칸에 whitespace-nowrap(줄바꿈 안 함) 추가 */}
+                  {/* ★ 변경 (Issue #38): 이름·가입 방식 칸은 줄바꿈하지 않음 */}
                   {/*   오른쪽 "이용 제한 / 해제" 칸이 생기며 표가 좁아지자, 이름 칸이 48px 까지 줄어 "김/하/늘"처럼 한 글자씩 줄바꿈됐습니다. */}
-                  {/*   이제 글자는 한 줄로 두고, 표가 카드보다 넓어지면 표 안(overflow-x-auto)에서만 옆으로 스크롤됩니다. */}
-                  <td className="px-2.5 py-3 whitespace-nowrap">{member.email}</td>
+                  {/* ★ 변경 (2026-12-01): 이메일 칸만 남는 너비를 쓰고, 1366px 에서 표 안이 729/660 으로 넘치면 말줄임. */}
+                  {/*   1440px 에서는 칸이 주소보다 넓어 글자가 다 보입니다. title 에 전체 주소를 두어 마우스를 올리면 볼 수 있습니다. */}
+                  {/*   #52 에서 칸 여백 px-3 → px-2.5 로 1440px 를 맞춘 것과 같이, 이번에도 표 안 스크롤만 줄입니다. */}
+                  <td className="w-full max-w-0 px-2.5 py-3">
+                    <span className="block truncate" title={member.email}>
+                      {member.email}
+                    </span>
+                  </td>
                   <td className="px-2.5 py-3 font-bold whitespace-nowrap">{member.name}</td>
                   <td className="px-2.5 py-3">
                     {/* 회원 유형 배지: "사찰"이면 진하게, 아니면 테두리만 */}

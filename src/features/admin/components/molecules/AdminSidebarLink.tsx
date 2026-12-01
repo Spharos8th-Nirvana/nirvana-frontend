@@ -34,6 +34,11 @@
  * - 이 파일을 부르는 것: src/features/admin/components/organisms/AdminSidebar.tsx
  * - 쓰는 디자인 이름: bg-primary, text-white, font-bold, text-ink-nav, hover:bg-subtle, hover:text-ink, text-label-14
  *
+ * [값의 출처]
+ * - ★ 변경 (2026-12-01): 규칙 8-2 에 빠졌던 값의 출처를 채움. 코드 줄은 그대로.
+ * - 메뉴 글자와 주소는 AdminSidebar 가 넘깁니다. DDL 데이터는 없습니다.
+ * - 강조 색(bg-primary)과 보통 글자색(text-ink-nav)은 팀 디자인 이름입니다. Figma 선 그림의 검은 배경이 아닙니다. (사이드바 색은 팀 확인 중)
+ *
  * [Client Component]
  * - 맨 위 'use client' = "이 부품은 브라우저에서도 실행된다"는 표시입니다.
  * - usePathname 같은 "use…" 로 시작하는 훅(hook)은 Client Component 에서만 쓸 수 있습니다.
