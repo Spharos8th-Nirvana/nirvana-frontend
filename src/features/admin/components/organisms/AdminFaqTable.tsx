@@ -12,7 +12,13 @@
  * - 칸: 질문 / 상단 고정(고정 배지 또는 -) / 작성일 / 게시 상태(배지) / 관리([수정] + [숨김] 또는 [게시])
  * - 게시 상태 배지: 게시 = 테두리, 숨김 = 진하게 (Figma)
  * - 위쪽 목록에만 오른쪽 위 [+ FAQ 등록] (showCreate)
- * - [+ FAQ 등록]·[수정] 은 작성·수정 화면(Figma 11-1, 새 탭)이 다음 Issue 라 지금은 눌리지 않음(disabled)
+ * - ~~[+ FAQ 등록]·[수정] 은 작성·수정 화면(Figma 11-1, 새 탭)이 다음 Issue 라 지금은 눌리지 않음(disabled)~~
+ *
+ * [★ 변경 — FAQ 등록·수정 화면 추가 (2026-12-01)] 두 버튼이 이제 눌립니다 (공지 #51 과 같은 방식)
+ * - [+ FAQ 등록]: 눌리지 않던(disabled) 버튼 → 새 탭에서 /admin/faqs/new (자주 묻는 질문 작성) 를 여는 링크
+ * - [수정]: 눌리지 않던(disabled) 버튼 → 새 탭에서 /admin/faqs/<그 FAQ id>/edit (자주 묻는 질문 수정) 를 여는 링크
+ * - 새 탭인 이유: Figma 그림 이름이 "11-1. 자주 묻는 질문 작성·수정 (새 탭)" 이기 때문입니다.
+ * - 링크의 글자색·배경은 바깥 <div>/<span> 이 주고 링크는 물려받습니다. (#51 AdminNoticeTable 과 같은 모양)
  *
  * [작동 순서]
  * 1) 묶음 부품이 제목, FAQ 목록, "숨김을 바꾸면 부를 함수", [+ FAQ 등록] 보일지 여부를 넘겨줍니다.
@@ -20,7 +26,7 @@
  * 3) 버튼 → onToggleHidden(그 FAQ)
  *
  * [연결점]
- * - 가져다 쓰는 것: AdminFaq 타입·게시 상태 글자 (types/admin-faq.ts), SelectField (팀 공용)
+ * - 가져다 쓰는 것: AdminFaq 타입·게시 상태 글자 (types/admin-faq.ts), SelectField (팀 공용), Link (★ 변경: 새로 씀)
  * - 이 부품을 부르는 곳: templates/AdminFaqsTemplate.tsx (두 번)
  * - 본보기: organisms/AdminNoticeTable.tsx (#48)
  *
@@ -29,6 +35,8 @@
  * ─────────────────────────────────────────────────────────────
  */
 
+// ★ 변경: 화면 이동 링크 (Next.js 공용) — [+ FAQ 등록]·[수정]에 씀
+import Link from "next/link";
 // FAQ 모양, 게시 상태 글자
 import { adminFaqVisibilityLabels, type AdminFaq } from "@/features/admin/types/admin-faq";
 // 팀 공용 선택칸 ("20개씩")
@@ -73,15 +81,19 @@ export function AdminFaqTable({
           {title}
         </h2>
         {showCreate && (
-          // 모양만 — 작성 화면(Figma 11-1, 새 탭)은 다음 Issue
-          <button
-            type="button"
-            disabled
-            title="FAQ 등록 화면은 다음 Issue 에서 만듭니다"
-            className="rounded-md bg-primary px-4 py-2 text-label-13 font-bold text-white disabled:opacity-60"
-          >
-            + FAQ 등록
-          </button>
+          // ★ 변경: 눌리지 않던 버튼 → 새 탭에서 FAQ 등록 화면(/admin/faqs/new)을 여는 링크
+          // 바깥 div 가 배경·글자색(흰색)을 주고, Link 는 색을 물려받으며 누르는 면을 꽉 채움
+          <div className="rounded-md bg-primary text-white hover:bg-primary-hover">
+            {/* target="_blank": 새 탭, rel="noopener noreferrer": 새 탭이 이 탭을 조종하지 못하게 하는 안전 설정 */}
+            <Link
+              href="/admin/faqs/new"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block px-4 py-2 text-label-13 font-bold"
+            >
+              + FAQ 등록
+            </Link>
+          </div>
         )}
       </div>
 
@@ -134,15 +146,18 @@ export function AdminFaqTable({
                   {/* 관리 버튼 두 개 */}
                   <td className="px-3 py-3">
                     <div className="flex gap-2">
-                      {/* [수정]: 모양만 (수정 화면은 다음 Issue) */}
-                      <button
-                        type="button"
-                        disabled
-                        title="FAQ 수정 화면은 다음 Issue 에서 만듭니다"
-                        className={smallButtonClassName}
-                      >
-                        수정
-                      </button>
+                      {/* ★ 변경: 눌리지 않던 [수정] 버튼 → 새 탭에서 이 FAQ 의 수정 화면을 여는 링크 (주소에 FAQ id 가 들어감) */}
+                      {/* 바깥 span 이 테두리·글자색을 주고 Link 는 물려받음 */}
+                      <span className="rounded-md border border-border text-ink hover:bg-subtle">
+                        <Link
+                          href={`/admin/faqs/${faq.id}/edit`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block px-3 py-1.5 text-label-12 whitespace-nowrap"
+                        >
+                          수정
+                        </Link>
+                      </span>
                       {/* 숨긴 FAQ 면 [게시], 아니면 [숨김] — 누르면 위에 알림 */}
                       <button
                         type="button"

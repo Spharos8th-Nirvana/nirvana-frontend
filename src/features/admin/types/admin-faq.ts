@@ -13,6 +13,7 @@
  * - 상단 고정: **postPins** 표 (글당 하나)
  * - 화면 글자: Figma "11. QnA 관리 (자주 묻는 질문)" — 메뉴 이름은 사이드바 "FAQ 관리"
  * - Figma 의 "QnA 답변" 탭(10·10-1)은 DDL 에 표가 없어 만들지 않음 (팀 확인 필요)
+ * - ★ 변경 (FAQ 등록·수정 화면 추가, 2026-12-01): 답변(content) 칸을 더함. [수정]을 눌렀을 때 답변 칸에 처음 채워 줄 글 (DDL posts.content)
  *
  * [작동 순서]
  * 1) 이 파일이 FAQ 한 개의 모양을 내보냅니다.
@@ -21,6 +22,7 @@
  *
  * [연결점]
  * - 이 모양을 쓸 곳: data/admin-faqs.ts, organisms/AdminFaqTable.tsx, templates/AdminFaqsTemplate.tsx
+ *   ★ 변경: templates/AdminFaqEditorTemplate.tsx (수정 화면 처음 값), types/admin-faq-form.ts (게시 상태 글자)
  * - 본보기: types/admin-notice.ts (#48 — 같은 posts·postPins 구조)
  *
  * [Server/Client Component]
@@ -40,6 +42,11 @@ export type AdminFaq = {
   createdAt: string;
   /** 숨김 여부. DDL posts.hidden — TRUE 면 "숨김 목록"에, FALSE 면 "자주 묻는 질문 목록"에 */
   hidden: boolean;
+  /**
+   * ★ 변경 (FAQ 등록·수정 화면 추가): 답변. [수정]을 눌렀을 때 답변 칸에 처음 채워 줄 글. DDL posts.content
+   * - 목록 표는 쓰지 않는 값이라 없어도 됩니다 (?). DDL 은 정제된 HTML 이지만 지금은 보통 글자 (types/admin-faq-form.ts 참고)
+   */
+  content?: string;
 };
 
 /** 게시 상태 배지 글자 (Figma: 보이는 FAQ = "게시", 숨긴 FAQ = "숨김") — DDL hidden 칸 값으로 고름 */
