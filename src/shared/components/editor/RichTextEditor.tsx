@@ -3,36 +3,43 @@
 import { useEffect, useImperativeHandle, type Ref } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import ReviewEditorToolbar, {
-  ReviewEditorLinkBar,
-} from "@/features/review/components/molecules/ReviewEditorToolbar";
-import type { ReviewEditorHandle } from "@/features/review/types/review";
+import RichTextEditorToolbar, {
+  RichTextEditorLinkBar,
+} from "@/shared/components/editor/RichTextEditorToolbar";
 
-type ReviewEditorProps = {
+/** 에디터가 바깥(입력 폼)에 열어 두는 기능. 오류가 났을 때 에디터로 포커스를 옮깁니다. */
+export type RichTextEditorHandle = {
+  focus: () => void;
+};
+
+type RichTextEditorProps = {
   id: string;
   labelId: string;
   invalid?: boolean;
   describedBy?: string;
+  /** 툴바에 "사진 넣기 (준비 중)" 자리를 보일지. 이미지를 받지 않는 곳(커뮤니티)은 숨깁니다. */
+  showImagePlaceholder?: boolean;
   onChange: (html: string) => void;
-  ref?: Ref<ReviewEditorHandle>;
+  ref?: Ref<RichTextEditorHandle>;
 };
 
 /**
- * 후기 내용 HTML 에디터 (Tiptap).
+ * 글 내용 HTML 에디터 (Tiptap). 후기 작성과 커뮤니티 글쓰기에서 함께 씁니다.
  * 쓴 내용은 HTML(editor.getHTML())로 바깥에 알립니다. 최종 HTML 정제는 Backend가 합니다.
  */
-export default function ReviewEditor({
+export default function RichTextEditor({
   id,
   labelId,
   invalid = false,
   describedBy,
+  showImagePlaceholder = false,
   onChange,
   ref,
-}: ReviewEditorProps) {
+}: RichTextEditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
-        // 후기에 필요한 서식만 남깁니다. 소제목은 한 단계(h3)만 씁니다.
+        // 글에 필요한 서식만 남깁니다. 소제목은 한 단계(h3)만 씁니다.
         heading: { levels: [3] },
         code: false,
         codeBlock: false,
@@ -88,10 +95,10 @@ export default function ReviewEditor({
     >
       {editor ? (
         <>
-          <ReviewEditorToolbar editor={editor} />
+          <RichTextEditorToolbar editor={editor} showImagePlaceholder={showImagePlaceholder} />
           <div className="relative">
             <EditorContent editor={editor} />
-            <ReviewEditorLinkBar editor={editor} />
+            <RichTextEditorLinkBar editor={editor} />
           </div>
         </>
       ) : (

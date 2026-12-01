@@ -29,11 +29,6 @@ export type CreateReviewRequest = ReviewFormValues & {
 /** not-eligible: 쓸 수 없는 예약(없음, 이미 씀) / error: 그 밖의 오류 */
 export type CreateReviewResult = { ok: true } | { ok: false; reason: "not-eligible" | "error" };
 
-/** 에디터가 바깥(입력 폼)에 열어 두는 기능. 오류가 났을 때 에디터로 포커스를 옮깁니다. */
-export type ReviewEditorHandle = {
-  focus: () => void;
-};
-
 /** 내가 쓴 후기 하나. DB posts(제목·내용·작성일) + reviewDetails(예약 연결) 기준. 사찰명·체험명을 어떻게 받을지는 API 확정 후 맞춥니다. */
 export type MyReview = {
   postUuid: string;

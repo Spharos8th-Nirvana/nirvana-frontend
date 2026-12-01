@@ -46,11 +46,17 @@ function Divider() {
   return <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border md:mx-1" />;
 }
 
-type ReviewEditorToolbarProps = {
+type RichTextEditorToolbarProps = {
   editor: Editor;
+  /** "사진 넣기 (준비 중)" 자리를 보일지 */
+  showImagePlaceholder?: boolean;
 };
 
-export default function ReviewEditorToolbar({ editor }: ReviewEditorToolbarProps) {
+/** 서식 버튼 묶음 (굵게·기울임·밑줄·소제목·목록·인용·링크) */
+export default function RichTextEditorToolbar({
+  editor,
+  showImagePlaceholder = false,
+}: RichTextEditorToolbarProps) {
   // 커서가 움직이거나 글이 바뀔 때마다 지금 적용된 서식을 다시 읽어 버튼 상태에 반영합니다.
   const active = useEditorState({
     editor,
@@ -143,11 +149,13 @@ export default function ReviewEditorToolbar({ editor }: ReviewEditorToolbarProps
         <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />
       </ToolbarButton>
       {/* 사진 넣기는 업로드 API가 정해지면 연결합니다. */}
-      <ToolbarButton label="사진 넣기 (준비 중)" disabled>
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <circle cx="9" cy="10" r="1.5" />
-        <path d="M21 16l-5-5-8 8" />
-      </ToolbarButton>
+      {showImagePlaceholder && (
+        <ToolbarButton label="사진 넣기 (준비 중)" disabled>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <circle cx="9" cy="10" r="1.5" />
+          <path d="M21 16l-5-5-8 8" />
+        </ToolbarButton>
+      )}
     </div>
   );
 }
@@ -156,7 +164,7 @@ export default function ReviewEditorToolbar({ editor }: ReviewEditorToolbarProps
  * 커서가 링크 위에 있으면 연결된 주소를 보여 주는 줄.
  * 에디터 아래쪽에 겹쳐 띄우므로(absolute) 나타나거나 사라져도 내용 칸 크기가 바뀌지 않습니다.
  */
-export function ReviewEditorLinkBar({ editor }: ReviewEditorToolbarProps) {
+export function RichTextEditorLinkBar({ editor }: { editor: Editor }) {
   const link = useEditorState({
     editor,
     selector: ({ editor: current }) => ({
