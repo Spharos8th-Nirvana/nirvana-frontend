@@ -91,9 +91,17 @@ export function AdminProgramTable({
         프로그램 목록
       </h2>
 
-      {/* 표가 넘치면 표만 옆으로 스크롤 */}
+      {/* ★ 변경 (2026-11-30): 표는 카드 너비에 맞춘다. 이름은 칸 안에서 줄바꿈하고, 배지·버튼도 칸 안에서 다음 줄로 넘어가 가로 스크롤이 없게 함 */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-label-14 text-ink">
+        <table className="w-full table-fixed text-left text-label-14 text-ink">
+          {/* ★ 변경 (2026-11-30): table-fixed + 칸 비율(28·22·14·18·18%) — 1440px 에서 표 안이 698/679 로 넘치던 것을 679/679 로 */}
+          <colgroup>
+            <col className="w-[28%]" />
+            <col className="w-[22%]" />
+            <col className="w-[14%]" />
+            <col className="w-[18%]" />
+            <col className="w-[18%]" />
+          </colgroup>
           {/* 머리줄: 연한 배경 */}
           <thead className="bg-subtle">
             <tr>
@@ -124,10 +132,10 @@ export function AdminProgramTable({
                   key={program.id}
                   className={`border-b border-border ${isSelected ? "bg-subtle" : ""}`}
                 >
-                  {/* 프로그램명: 굵게, 줄바꿈 안 함 (#18 에서 배운 것) */}
-                  <td className="px-3 py-3 font-bold whitespace-nowrap">{program.name}</td>
-                  {/* 사찰명 */}
-                  <td className="px-3 py-3 whitespace-nowrap">{program.templeName}</td>
+                  {/* 프로그램명: 굵게. ★ 변경 (2026-11-30): 줄바꿈 금지(whitespace-nowrap)를 빼서 긴 이름은 칸 안에서 줄바꿈 */}
+                  <td className="px-3 py-3 font-bold">{program.name}</td>
+                  {/* 사찰명. ★ 변경 (2026-11-30): 긴 이름은 칸 안에서 줄바꿈 */}
+                  <td className="px-3 py-3">{program.templeName}</td>
                   <td className="px-3 py-3">
                     {/* 카테고리 배지 (테두리만). OVERNIGHT → "숙박형" */}
                     <span className={badgeNormalClassName}>
@@ -136,7 +144,8 @@ export function AdminProgramTable({
                   </td>
                   <td className="px-3 py-3">
                     {/* 운영 상태 배지 + (관리자 중지면) 관리자 중지 배지를 한 줄로 */}
-                    <div className="flex items-center gap-1.5">
+                    {/* ★ 변경 (2026-11-30): flex-wrap — 배지 두 개가 칸보다 넓으면 다음 줄로 */}
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {/* 중지(SUSPENDED)면 진하게, 활성이면 테두리 (Figma) */}
                       <span
                         className={
@@ -155,7 +164,8 @@ export function AdminProgramTable({
                   </td>
                   <td className="px-3 py-3">
                     {/* 버튼 두 개를 가로로, 사이 8px */}
-                    <div className="flex gap-2">
+                    {/* ★ 변경 (2026-11-30): flex-wrap — 버튼 두 개가 칸보다 넓으면 다음 줄로 */}
+                    <div className="flex flex-wrap gap-2">
                       {/* [상세]: 모양만 (프로그램 상세 화면은 범위 밖) */}
                       <button type="button" className={smallButtonClassName}>
                         상세

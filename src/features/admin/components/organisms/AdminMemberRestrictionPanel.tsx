@@ -39,8 +39,8 @@
  * ─────────────────────────────────────────────────────────────
  */
 
-// 회원 한 명의 "모양(타입)"
-import type { AdminMember } from "@/features/admin/types/admin-member";
+// 회원 한 명의 "모양(타입)" + ★ 변경 (2026-11-30): 계정 상태가 DDL 영어 코드라 한글 이름표(adminMemberStatusLabels)도 가져옴
+import { adminMemberStatusLabels, type AdminMember } from "@/features/admin/types/admin-member";
 
 // 이 부품이 받는 값(props)의 모양
 // member: 지금 고른 회원. 아무도 안 골랐으면 null
@@ -93,7 +93,9 @@ export function AdminMemberRestrictionPanel({ member }: AdminMemberRestrictionPa
             </p>
             {/* 현재 상태 · 마지막 로그인 */}
             <p className="mt-1 text-label-12 text-muted">
-              현재 상태: {member.status} · 마지막 로그인 {member.lastLoginAt}
+              {/* ★ 변경 (2026-11-30): status 는 DDL 코드(SUSPENDED 등) → 이름표로 한글("이용 제한")로 바꿔 보여 줌 */}
+              현재 상태: {adminMemberStatusLabels[member.status]} · 마지막 로그인{" "}
+              {member.lastLoginAt}
             </p>
             {/* 탈퇴 요청일: 값이 있을 때만(탈퇴 대기 회원) 보여 줌 */}
             {/* A && B → "A가 참일 때만 B를 그린다"는 뜻 */}

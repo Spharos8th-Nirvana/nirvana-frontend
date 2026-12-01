@@ -45,7 +45,11 @@
  */
 
 // 회원 한 명의 "모양(타입)" — props 의 모양을 정할 때 씁니다.
-import type { AdminMember } from "@/features/admin/types/admin-member";
+import {
+  adminMemberJoinLabel,
+  adminMemberStatusLabels,
+  type AdminMember,
+} from "@/features/admin/types/admin-member";
 // 팀 공용 선택칸 ("20개씩" 고르는 칸)
 import SelectField from "@/shared/components/ui/SelectField";
 
@@ -62,6 +66,7 @@ type AdminMemberTableProps = Readonly<{
 
 // 표 맨 위 칸 이름들 (순서 = 화면에 보이는 순서, Figma 와 같음)
 // 마지막 빈 글자 "" 는 버튼 칸이라 제목이 없습니다.
+// ★ 변경 (2026-12-01): 칸 안 여백을 12px(px-3) → 10px(px-2.5)로 줄임 — 1440px 에서 표 안이 756/734 로 22px 넘쳐 가로 스크롤바가 보였기 때문 (칸 7개 × 양쪽 2px = 28px 줄어듦)
 const columnTitles = ["이메일", "이름", "회원 유형", "가입 방식", "가입일", "계정 상태", ""];
 
 // 동그란 이름표(배지)의 공통 모양: 둥글게(rounded-full), 좌우 여백, 작은 글자, 줄바꿈 안 함
@@ -111,7 +116,7 @@ export function AdminMemberTable({
                 <th
                   key={`${title}-${index}`}
                   scope="col"
-                  className="px-3 py-3 text-label-13 font-bold whitespace-nowrap"
+                  className="px-2.5 py-3 text-label-13 font-bold whitespace-nowrap"
                 >
                   {title}
                 </th>
@@ -126,7 +131,7 @@ export function AdminMemberTable({
               // ★ 변경: 이 줄이 "지금 고른 회원"인지 (참/거짓)
               const isSelected = member.id === selectedMemberId;
               // ★ 변경: 버튼 글자 — 정상 회원은 "이용 제한", 그 밖은 "상태 변경" (Figma 와 같음)
-              const actionLabel = member.status === "정상" ? "이용 제한" : "상태 변경";
+              const actionLabel = member.status === "ACTIVE" ? "이용 제한" : "상태 변경";
 
               return (
                 // key={member.id}: 회원마다 다른 번호를 이름표로
@@ -136,13 +141,13 @@ export function AdminMemberTable({
                   key={member.id}
                   className={`border-b border-border ${isSelected ? "bg-subtle" : ""}`}
                 >
-                  {/* td: 표의 칸 하나. px-3 py-3: 칸 안쪽 여백 */}
+                  {/* td: 표의 칸 하나. px-2.5 py-3: 칸 안쪽 여백 */}
                   {/* ★ 변경 (Issue #38): 이메일·이름·가입 방식 칸에 whitespace-nowrap(줄바꿈 안 함) 추가 */}
                   {/*   오른쪽 "이용 제한 / 해제" 칸이 생기며 표가 좁아지자, 이름 칸이 48px 까지 줄어 "김/하/늘"처럼 한 글자씩 줄바꿈됐습니다. */}
                   {/*   이제 글자는 한 줄로 두고, 표가 카드보다 넓어지면 표 안(overflow-x-auto)에서만 옆으로 스크롤됩니다. */}
-                  <td className="px-3 py-3 whitespace-nowrap">{member.email}</td>
-                  <td className="px-3 py-3 font-bold whitespace-nowrap">{member.name}</td>
-                  <td className="px-3 py-3">
+                  <td className="px-2.5 py-3 whitespace-nowrap">{member.email}</td>
+                  <td className="px-2.5 py-3 font-bold whitespace-nowrap">{member.name}</td>
+                  <td className="px-2.5 py-3">
                     {/* 회원 유형 배지: "사찰"이면 진하게, 아니면 테두리만 */}
                     <span
                       className={
@@ -153,19 +158,19 @@ export function AdminMemberTable({
                     </span>
                   </td>
                   {/* ★ 변경 (Issue #38): 가입 방식도 한 줄로 */}
-                  <td className="px-3 py-3 whitespace-nowrap">{member.joinMethod}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">{member.joinedAt}</td>
-                  <td className="px-3 py-3">
+                  <td className="px-2.5 py-3 whitespace-nowrap">{adminMemberJoinLabel(member)}</td>
+                  <td className="px-2.5 py-3 whitespace-nowrap">{member.joinedAt}</td>
+                  <td className="px-2.5 py-3">
                     {/* 계정 상태 배지: "이용 제한"이면 진하게, 아니면 테두리만 */}
                     <span
                       className={
-                        member.status === "이용 제한" ? badgeStrongClassName : badgeNormalClassName
+                        member.status === "SUSPENDED" ? badgeStrongClassName : badgeNormalClassName
                       }
                     >
-                      {member.status}
+                      {adminMemberStatusLabels[member.status]}
                     </span>
                   </td>
-                  <td className="px-3 py-3">
+                  <td className="px-2.5 py-3">
                     {/* 버튼 두 개를 가로로, 사이 간격 8px */}
                     <div className="flex gap-2">
                       {/* [상세]: 아직 모양만 (상세 화면은 이후 Issue) */}

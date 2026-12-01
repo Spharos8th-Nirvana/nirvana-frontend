@@ -35,6 +35,7 @@
  */
 
 // 팀 공용 선택칸 부품 (default export 라서 { } 없이 가져옵니다)
+import { adminMemberStatusLabels } from "@/features/admin/types/admin-member";
 import SelectField from "@/shared/components/ui/SelectField";
 // 팀 공용 라임색 버튼 부품
 import Button from "@/shared/components/ui/Button";
@@ -44,11 +45,9 @@ import Button from "@/shared/components/ui/Button";
 // ★ 변경: 계정 상태에 "탈퇴 대기", "탈퇴" 를 추가했습니다. (표의 계정 상태 5가지와 맞춤, Issue #18)
 const statusOptions = [
   { value: "", label: "전체" },
-  { value: "정상", label: "정상" },
-  { value: "비활성", label: "비활성" },
-  { value: "이용 제한", label: "이용 제한" },
-  { value: "탈퇴 대기", label: "탈퇴 대기" },
-  { value: "탈퇴", label: "탈퇴" },
+  ...(["ACTIVE", "INACTIVE", "SUSPENDED", "WITHDRAWN_PENDING", "WITHDRAWN"] as const).map(
+    (value) => ({ value, label: adminMemberStatusLabels[value] }),
+  ),
 ];
 
 const memberTypeOptions = [
@@ -59,10 +58,10 @@ const memberTypeOptions = [
 
 const joinMethodOptions = [
   { value: "", label: "전체" },
-  { value: "일반", label: "일반" },
-  { value: "카카오", label: "카카오" },
-  { value: "구글", label: "구글" },
-  { value: "네이버", label: "네이버" },
+  { value: "GENERAL", label: "일반" },
+  { value: "KAKAO", label: "카카오" },
+  { value: "GOOGLE", label: "구글" },
+  { value: "NAVER", label: "네이버" },
 ];
 
 // 이름 붙여 내보내기: 페이지에서 import { AdminMemberSearchBar } 로 가져다 씁니다.

@@ -39,6 +39,7 @@
  * - 쓰는 디자인 이름(globals.css): bg-surface, bg-white, border-border, rounded-xl, rounded-md, text-label-13, text-muted, text-ink, focus:border-primary
  *
  * - ★ 변경 (Issue #38): 1440px 화면에서 두 줄로 접히던 검색줄을 한 줄로 맞추려고 검색칸 최소 너비와 선택칸 3개 너비를 줄임
+ * - ★ 변경 (2026-11-30): 날짜 칸 기본 너비 때문에 다시 접혀, xl 이상은 한 줄로 고정하고 날짜 칸은 144px 로 둠
  *
  * [Server Component]
  * - 'use client' 가 없습니다. 지금은 클릭·입력에 반응하는 코드가 없어서 서버에서 그려도 됩니다.
@@ -94,16 +95,12 @@ const inputClassName =
 export function AdminTempleSearchBar() {
   return (
     // 흰 카드 상자 (#20 검색줄과 같은 모양)
-    // flex flex-wrap: 칸들을 가로로 나란히, 화면이 좁으면 다음 줄로 넘김
-    // items-end: 칸들의 아래쪽(입력칸·버튼)을 한 줄로 맞춤
-    // gap-4: 칸 사이 16px, rounded-xl: 모서리 둥글게, border: 테두리, p-5: 안쪽 여백 20px
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
+    // 좁은 화면은 flex-wrap 으로 다음 줄. xl(1280px) 이상은 flex-nowrap 으로 Figma 처럼 한 줄
+    // ★ 변경: 날짜 칸은 브라우저 기본 최소 너비가 커서, 폭을 144px 로 고정해야 1440px 에서 한 줄이 됨
+    <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-5 xl:flex-nowrap">
       {/* ── 검색어 칸 ── */}
-      {/* flex-1: 남는 너비를 이 칸이 가장 많이 차지 */}
-      {/* ★ 변경 (Issue #38): 최소 너비 min-w-60(240px) → min-w-44(176px) */}
-      {/*   칸 6개의 최소 너비 합(약 1160px)이 1440px 화면의 카드 안쪽 폭(약 1060px)보다 커서 두 줄로 접혔습니다. */}
-      {/*   검색칸·선택칸을 조금씩 줄여 합을 약 1000px 로 맞춰 Figma 처럼 한 줄에 놓이게 함 (좁은 화면에서는 지금처럼 다음 줄로) */}
-      <div className="flex min-w-44 flex-1 flex-col gap-2">
+      {/* min-w-0 flex-1: 남는 너비를 쓰되, 한 줄일 때는 다른 칸에 밀려 줄어들 수 있음 */}
+      <div className="flex min-w-0 flex-1 basis-40 flex-col gap-2">
         {/* label: 칸 이름표 (Figma 글자 "검색"). htmlFor 와 아래 input 의 id 가 같아야 서로 연결됩니다 */}
         <label htmlFor="admin-temple-keyword" className="text-label-13 text-muted">
           검색
@@ -120,7 +117,7 @@ export function AdminTempleSearchBar() {
 
       {/* ── 지역 선택칸 ── */}
       {/* ★ 변경 (Issue #38): w-36(144px) → w-28(112px). 시·도 이름이 두 글자라 좁아도 "전체"·"서울" 등이 다 보임 */}
-      <div className="flex w-28 flex-col gap-2">
+      <div className="flex w-28 shrink-0 flex-col gap-2">
         {/* 칸 이름표 (Figma 글자 "지역") */}
         <label htmlFor="admin-temple-region" className="text-label-13 text-muted">
           지역
@@ -139,7 +136,7 @@ export function AdminTempleSearchBar() {
 
       {/* ── 운영 상태 선택칸 ── */}
       {/* ★ 변경 (Issue #38): w-40(160px) → w-32(128px). 가장 긴 선택지 "운영 중"·"비활성"도 다 보임 */}
-      <div className="flex w-32 flex-col gap-2">
+      <div className="flex w-32 shrink-0 flex-col gap-2">
         {/* 칸 이름표 (Figma 글자 "운영 상태") */}
         <label htmlFor="admin-temple-status" className="text-label-13 text-muted">
           운영 상태
@@ -156,7 +153,7 @@ export function AdminTempleSearchBar() {
 
       {/* ── 정렬 선택칸 ── */}
       {/* ★ 변경 (Issue #38): w-40(160px) → w-32(128px). "최신 등록순"이 화살표와 겹치지 않는 폭 */}
-      <div className="flex w-32 flex-col gap-2">
+      <div className="flex w-32 shrink-0 flex-col gap-2">
         {/* 칸 이름표 (Figma 글자 "정렬") */}
         <label htmlFor="admin-temple-sort" className="text-label-13 text-muted">
           정렬
@@ -174,26 +171,26 @@ export function AdminTempleSearchBar() {
       {/* ── 등록 기간 (시작일 ~ 종료일) ── */}
       {/* fieldset: 서로 관련된 입력칸 여러 개를 하나로 묶는 태그 (날짜 칸 2개를 "등록 기간" 하나로 묶음) */}
       {/* legend: fieldset 의 이름표. 화면 읽기 프로그램이 "등록 기간" 묶음이라고 읽어 줌 */}
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex shrink-0 flex-col gap-2">
         <legend className="mb-2 text-label-13 text-muted">등록 기간</legend>
         {/* 날짜 칸 2개와 "~" 를 가로로 나란히 (items-center: 세로 가운데 맞춤, gap-2: 사이 8px) */}
         <div className="flex items-center gap-2">
           {/* input type="date": 달력에서 날짜를 고르는 칸 (브라우저 기본 달력, 새 패키지 설치 없음) */}
           {/* aria-label: 칸마다 보이는 이름표가 없어서, 화면 읽기 프로그램용 이름을 따로 붙임 */}
-          <input type="date" aria-label="등록 기간 시작일" className={inputClassName} />
+          <input type="date" aria-label="등록 기간 시작일" className={`${inputClassName} w-36`} />
           {/* 두 날짜 사이의 "~" (부터 ~ 까지). aria-hidden: 화면 읽기 프로그램은 읽지 않게 함 (꾸밈 글자) */}
           <span aria-hidden="true" className="text-muted">
             ~
           </span>
           {/* 종료일 칸 (시작일 칸과 같은 모양) */}
-          <input type="date" aria-label="등록 기간 종료일" className={inputClassName} />
+          <input type="date" aria-label="등록 기간 종료일" className={`${inputClassName} w-36`} />
         </div>
       </fieldset>
 
       {/* ── 검색 버튼 ── */}
       {/* 팀 Button 은 기본 type="button" 이라 눌러도 아무 일도 일어나지 않습니다 (모양만) */}
       {/* h-12 py-0: 다른 칸과 높이(48px)를 맞춤 */}
-      <Button className="h-12 py-0">검색</Button>
+      <Button className="h-12 shrink-0 px-5 py-0">검색</Button>
     </div>
   );
 }
