@@ -1,49 +1,43 @@
-"use client";
-
-import { useState } from "react";
 import PageHero from "@/shared/components/layout/PageHero";
-import { communityNotices } from "@/features/community/data/community-notices";
-import { communityPosts } from "@/features/community/data/community-posts";
+import type { CommunityNotice } from "@/features/community/data/community-notices";
+import type {
+  CommunityCategory,
+  CommunityPostSummary,
+  PageResponse,
+} from "@/features/community/types/community";
+import type { CommunityListQuery } from "@/features/community/utils/community-list-query";
 import CommunityNavigation from "@/features/community/components/molecules/CommunityNavigation";
 import CommunityPagination from "@/features/community/components/molecules/CommunityPagination";
 import CommunityPostControls from "@/features/community/components/molecules/CommunityPostControls";
 import CommunityPostTable from "@/features/community/components/organisms/CommunityPostTable";
 
-const categories = ["전체", "절밥 세끼", "마음 수행 중", "절로 가는 길", "속세 수다방"];
-const postsPerPage = 5;
+type CommunityListTemplateProps = {
+  query: CommunityListQuery;
+  categories: CommunityCategory[];
+  /** 불러온 글 목록. 불러오지 못했으면 null */
+  postPage: PageResponse<CommunityPostSummary> | null;
+  /** 불러오지 못했을 때 보일 문구 */
+  errorMessage: string | null;
+  pinnedNotices: CommunityNotice[];
+};
 
-export default function CommunityListTemplate() {
-  const [selectedCategory, setSelectedCategory] = useState("전체");
-  const [searchKeyword, setSearchKeyword] = useState("");
-  const [submittedKeyword, setSubmittedKeyword] = useState("");
-  const [sortType, setSortType] = useState<"latest" | "popular">("latest");
-  const [currentPage, setCurrentPage] = useState(1);
+export default function CommunityListTemplate({
+  query,
+  categories,
+  postPage,
+  errorMessage,
+  pinnedNotices,
+}: CommunityListTemplateProps) {
+  const posts = postPage?.content ?? [];
+  const firstNumber = postPage ? postPage.totalElements - postPage.page * postPage.size : 0;
 
-  const filteredPosts = communityPosts
-    .filter((post) => {
-      const matchesCategory = selectedCategory === "전체" || post.category === selectedCategory;
-      const matchesKeyword = post.title.toLowerCase().includes(submittedKeyword.toLowerCase());
-
-      return matchesCategory && matchesKeyword;
-    })
-    .sort((a, b) =>
-      sortType === "popular" ? b.likes - a.likes || b.id - a.id : b.id - a.id,
-    );
-
-  const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
-  const paginatedPosts = filteredPosts.slice(
-    (currentPage - 1) * postsPerPage,
-    currentPage * postsPerPage,
-  );
-  const pinnedNotices = communityNotices.filter((notice) => notice.isPinned);
-
-  const emptyMessage = submittedKeyword
-    ? "검색 결과가 없습니다."
-    : communityPosts.length === 0
-      ? "등록된 게시글이 없습니다."
-      : "해당 카테고리에 등록된 게시글이 없습니다.";
-
-  const resetPage = () => setCurrentPage(1);
+  const emptyMessage =
+    errorMessage ??
+    (query.keyword
+      ? "검색 결과가 없습니다."
+      : query.category
+        ? "해당 카테고리에 등록된 게시글이 없습니다."
+        : "등록된 게시글이 없습니다.");
 
   return (
     <main className="min-h-screen bg-background">
@@ -61,37 +55,16 @@ export default function CommunityListTemplate() {
           <p className="mt-3 text-sm text-muted">마음을 나누고, 일상을 나누는 너바나의 이야기</p>
         </div>
 
-        <CommunityPostControls
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onCategoryChange={(category) => {
-            setSelectedCategory(category);
-            resetPage();
-          }}
-          sortType={sortType}
-          onSortChange={(nextSortType) => {
-            setSortType(nextSortType);
-            resetPage();
-          }}
-          searchKeyword={searchKeyword}
-          onSearchKeywordChange={setSearchKeyword}
-          onSearch={() => {
-            setSubmittedKeyword(searchKeyword.trim());
-            resetPage();
-          }}
-        />
+        <CommunityPostControls categories={categories} query={query} />
 
         <CommunityPostTable
           pinnedNotices={pinnedNotices}
-          posts={paginatedPosts}
+          posts={posts}
+          firstNumber={firstNumber}
           emptyMessage={emptyMessage}
         />
 
-        <CommunityPagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
+        <CommunityPagination query={query} totalPages={postPage?.totalPages ?? 0} />
       </section>
     </main>
   );
