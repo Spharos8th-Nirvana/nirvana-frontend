@@ -114,3 +114,31 @@ export type CommunityComment = {
   mine: boolean;
   replies: CommunityComment[];
 };
+
+/** 글 상태. DRAFT: 임시저장, PUBLISHED: 바로 공개 (예약 공개 SCHEDULED는 아직 API가 받지 않음) */
+export type CommunityPostStatus = "DRAFT" | "PUBLISHED";
+
+/** 글쓰기 요청. POST /api/v1/boards/{boardCode}/posts */
+export type CreateCommunityPostRequest = {
+  /** 200자 이내 */
+  title: string;
+  /** 에디터가 만든 HTML. 백엔드가 허용한 태그만 남기고, img는 지웁니다. */
+  content: string;
+  /** 카테고리를 쓰는 게시판은 꼭 보내고, 안 쓰는 게시판은 보내지 않습니다. */
+  categoryUuid?: string;
+  status: CommunityPostStatus;
+};
+
+/** 글쓰기 응답 (201) */
+export type CreateCommunityPostResponse = {
+  postUuid: string;
+  title: string;
+  authorName: string;
+  status: CommunityPostStatus;
+  /** 임시저장 글은 null */
+  publishedAt: string | null;
+};
+
+/** 글쓰기 결과 (Server Action이 화면에 돌려주는 값). 실패 문구에는 서버 내부 정보를 넣지 않습니다. */
+export type CreateCommunityPostResult =
+  { ok: true; postUuid: string; status: CommunityPostStatus } | { ok: false; message: string };
