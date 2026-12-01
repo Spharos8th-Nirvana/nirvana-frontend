@@ -10,8 +10,6 @@ export type PostStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED";
  */
 export type MyPost = {
   postUuid: string;
-  /** 임시: 지금 커뮤니티 상세 주소가 숫자(/community/1)라서 둡니다. API 연결 후 postUuid로 바뀝니다. */
-  postId: number;
   boardCode: BoardCode;
   categoryName: string | null;
   title: string;
