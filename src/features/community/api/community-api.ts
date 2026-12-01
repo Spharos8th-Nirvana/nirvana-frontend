@@ -1,0 +1,89 @@
+import "server-only";
+
+import { ApiError, serverApiRequest } from "@/lib/api/server-api-client";
+import type {
+  ApiResponse,
+  CommunityBoard,
+  CommunityCategory,
+  CommunityComment,
+  CommunityPostDetailResponse,
+  CommunityPostSort,
+  CommunityPostSummary,
+  PageResponse,
+} from "@/features/community/types/community";
+
+/**
+ * 커뮤니티 읽기 API (서버에서만 부름). 비회원으로 부르므로 로그인 헤더를 보내지 않습니다.
+ * 경로는 팀 API 규칙(07-api.md)의 공개 경로 /api/v1/{리소스}입니다.
+ */
+
+/** 커뮤니티 화면이 보여 주는 게시판 */
+export const COMMUNITY_BOARD_CODE = "COMMUNITY";
+
+/** 한 쪽에 보일 글 수 (API 기본값과 같음) */
+export const COMMUNITY_PAGE_SIZE = 20;
+
+/** 한 번에 받을 원댓글 수 (API 최대값) */
+const COMMENT_PAGE_SIZE = 100;
+
+async function getData<T>(path: string): Promise<T> {
+  const response = await serverApiRequest<ApiResponse<T>>(path);
+  return response.data;
+}
+
+/** 운영 중인 게시판 목록 (canRead·canWrite는 요청한 사람 기준) */
+export function getBoards(): Promise<CommunityBoard[]> {
+  return getData("/api/v1/boards");
+}
+
+/** 게시판의 카테고리 목록 (sortOrder 순) */
+export function getCategories(boardCode: string): Promise<CommunityCategory[]> {
+  return getData(`/api/v1/boards/${encodeURIComponent(boardCode)}/categories`);
+}
+
+export type GetPostsParams = {
+  categoryUuid?: string;
+  /** 제목 검색어 (50자 이내) */
+  keyword?: string;
+  sortBy: CommunityPostSort;
+  /** 0부터 */
+  page: number;
+};
+
+/** 게시판의 공개 글 목록 */
+export function getPosts(
+  boardCode: string,
+  { categoryUuid, keyword, sortBy, page }: GetPostsParams,
+): Promise<PageResponse<CommunityPostSummary>> {
+  const query = new URLSearchParams({
+    sortBy,
+    page: String(page),
+    size: String(COMMUNITY_PAGE_SIZE),
+  });
+  if (categoryUuid) query.set("categoryUuid", categoryUuid);
+  if (keyword) query.set("keyword", keyword);
+
+  return getData(`/api/v1/boards/${encodeURIComponent(boardCode)}/posts?${query}`);
+}
+
+/** 게시글 상세. 볼 수 없는 글은 viewable: false로 옵니다. */
+export function getPost(postUuid: string): Promise<CommunityPostDetailResponse> {
+  return getData(`/api/v1/posts/${encodeURIComponent(postUuid)}`);
+}
+
+/** 게시글의 댓글 목록 (답글은 replies 안에) */
+export function getComments(postUuid: string): Promise<PageResponse<CommunityComment>> {
+  const query = new URLSearchParams({ page: "0", size: String(COMMENT_PAGE_SIZE) });
+  return getData(`/api/v1/posts/${encodeURIComponent(postUuid)}/comments?${query}`);
+}
+
+/** 불러오기에 실패했을 때 화면에 보일 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
+export function getLoadErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 401 || error.status === 403) return "볼 수 있는 권한이 없어요.";
+    if (error.status === 404) return "게시판을 찾을 수 없어요.";
+    return "불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+  }
+  // 응답을 받지 못함 (서버가 꺼져 있거나 주소가 틀림)
+  return "서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요.";
+}
