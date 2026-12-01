@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
 import type { CommunityNotice } from "@/features/community/data/community-notices";
 import type {
@@ -19,6 +20,8 @@ type CommunityListTemplateProps = {
   /** 불러오지 못했을 때 보일 문구 */
   errorMessage: string | null;
   pinnedNotices: CommunityNotice[];
+  /** 글쓰기 버튼을 보일지 (게시판 canWrite) */
+  canWrite: boolean;
 };
 
 export default function CommunityListTemplate({
@@ -27,6 +30,7 @@ export default function CommunityListTemplate({
   postPage,
   errorMessage,
   pinnedNotices,
+  canWrite,
 }: CommunityListTemplateProps) {
   const posts = postPage?.content ?? [];
   const firstNumber = postPage ? postPage.totalElements - postPage.page * postPage.size : 0;
@@ -50,9 +54,19 @@ export default function CommunityListTemplate({
       <CommunityNavigation activePage="community" />
 
       <section className="mx-auto max-w-[1200px] px-6 py-12 md:px-10">
-        <div className="mb-10">
-          <h1 className="text-2xl font-bold text-ink">커뮤니티</h1>
-          <p className="mt-3 text-sm text-muted">마음을 나누고, 일상을 나누는 너바나의 이야기</p>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-ink">커뮤니티</h1>
+            <p className="mt-3 text-sm text-muted">마음을 나누고, 일상을 나누는 너바나의 이야기</p>
+          </div>
+          {canWrite && (
+            <Link
+              href="/community/write"
+              className="bg-primary px-6 py-3 text-sm font-semibold !text-white transition-colors hover:bg-primary-hover"
+            >
+              글쓰기
+            </Link>
+          )}
         </div>
 
         <CommunityPostControls categories={categories} query={query} />

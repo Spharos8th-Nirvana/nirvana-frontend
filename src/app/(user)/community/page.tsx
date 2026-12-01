@@ -29,6 +29,7 @@ export default async function CommunityPage({ searchParams }: CommunityPageProps
   let categories: CommunityCategory[] = [];
   let postPage: PageResponse<CommunityPostSummary> | null = null;
   let errorMessage: string | null = null;
+  let canWrite = false;
 
   try {
     const boards = await getBoards();
@@ -39,6 +40,7 @@ export default async function CommunityPage({ searchParams }: CommunityPageProps
     } else if (!board.canRead) {
       errorMessage = "볼 수 있는 권한이 없어요.";
     } else {
+      canWrite = board.canWrite;
       [categories, postPage] = await Promise.all([
         board.useCategory ? getCategories(board.code) : Promise.resolve([]),
         getPosts(board.code, {
@@ -62,6 +64,7 @@ export default async function CommunityPage({ searchParams }: CommunityPageProps
       postPage={postPage}
       errorMessage={errorMessage}
       pinnedNotices={pinnedNotices}
+      canWrite={canWrite}
     />
   );
 }
