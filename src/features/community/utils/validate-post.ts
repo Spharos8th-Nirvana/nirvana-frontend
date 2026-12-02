@@ -5,6 +5,8 @@ import { countCharacters } from "@/shared/utils/validate-user";
 /** 제목 최대 길이 (API 규칙, DB posts.title VARCHAR(200)) */
 export const POST_TITLE_MAX_LENGTH = 200;
 
+/** 글 하나에 넣을 수 있는 사진 수 (커뮤니티 API 규칙) */
+export const POST_MAX_IMAGES = 50;
 /**
  * 글쓰기 입력 규칙. 화면 검사와 Server Action 검사에 함께 씁니다.
  * 사용자를 돕기 위한 검사이고, HTML 정제와 최종 검증은 Backend가 합니다.
@@ -18,7 +20,13 @@ export const communityPostSchema = z.object({
       (title) => countCharacters(title) <= POST_TITLE_MAX_LENGTH,
       `제목은 ${POST_TITLE_MAX_LENGTH}자까지 입력할 수 있어요.`,
     ),
-  content: z.string().refine((content) => getPlainText(content) !== "", "내용을 입력해 주세요."),
+  // 글자가 없어도 사진이 있으면 됩니다. (커뮤니티 API: 글자도 사진도 없으면 거절)
+  content: z
+    .string()
+    .refine(
+      (content) => getPlainText(content) !== "" || /<img\s/i.test(content),
+      "내용을 입력해 주세요.",
+    ),
   /** 카테고리 UUID. 카테고리를 쓰는 게시판에서만 보냅니다. */
   categoryUuid: z.guid("카테고리를 다시 골라 주세요.").optional(),
   status: z.enum(["DRAFT", "PUBLISHED"]),

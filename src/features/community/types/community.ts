@@ -28,6 +28,8 @@ export type CommunityBoard = {
   name: string;
   allowComment: boolean;
   allowLike: boolean;
+  /** 본문에 사진을 넣을 수 있는 게시판인지 */
+  allowImage: boolean;
   useCategory: boolean;
   canRead: boolean;
   canWrite: boolean;

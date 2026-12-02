@@ -5,15 +5,18 @@ import RichTextEditor from "@/shared/components/editor/RichTextEditor";
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { inputClassName } from "@/shared/components/ui/FormField";
 import SelectField from "@/shared/components/ui/SelectField";
+import { uploadEditorImage } from "@/shared/utils/upload-image";
 import { countCharacters } from "@/shared/utils/validate-user";
 import { useCommunityPostForm } from "@/features/community/hooks/useCommunityPostForm";
 import type { CommunityCategory } from "@/features/community/types/community";
-import { POST_TITLE_MAX_LENGTH } from "@/features/community/utils/validate-post";
+import { POST_MAX_IMAGES, POST_TITLE_MAX_LENGTH } from "@/features/community/utils/validate-post";
 
 type CommunityWriteTemplateProps = {
   categories: CommunityCategory[];
   /** 카테고리를 쓰는 게시판인지 (쓰면 꼭 골라야 함) */
   useCategory: boolean;
+  /** 본문에 사진을 넣을 수 있는 게시판인지 */
+  allowImage: boolean;
 };
 
 /** 보조 버튼 (취소, 임시저장) */
@@ -24,6 +27,7 @@ const secondaryButtonClassName =
 export default function CommunityWriteTemplate({
   categories,
   useCategory,
+  allowImage,
 }: CommunityWriteTemplateProps) {
   const {
     values,
@@ -34,10 +38,13 @@ export default function CommunityWriteTemplate({
     categoryRef,
     titleRef,
     editorRef,
+    uploadingCount,
+    setUploadingCount,
     setField,
     save,
   } = useCommunityPostForm(useCategory);
   const isSaving = status === "saving";
+  const isUploading = uploadingCount > 0;
 
   if (status === "draft-saved") {
     return (
@@ -165,6 +172,9 @@ export default function CommunityWriteTemplate({
             labelId="community-content-label"
             invalid={Boolean(errors.content)}
             describedBy={errors.content ? "community-content-error" : "community-content-hint"}
+            onImageUpload={allowImage ? uploadEditorImage : undefined}
+            maxImages={POST_MAX_IMAGES}
+            onUploadingChange={setUploadingCount}
             onChange={(html) => setField("content", html)}
           />
           {errors.content ? (
@@ -173,7 +183,10 @@ export default function CommunityWriteTemplate({
             </p>
           ) : (
             <p id="community-content-hint" className="mt-2 text-xs text-muted">
-              사진은 아직 넣을 수 없어요. 임시저장한 글은 마이페이지 내가 쓴 글에서 볼 수 있어요.
+              {allowImage
+                ? `사진은 jpg·png·webp, 한 장에 10MB까지, 글 하나에 ${POST_MAX_IMAGES}장까지 넣을 수 있어요.`
+                : "이 게시판은 사진을 넣을 수 없어요."}{" "}
+              임시저장한 글은 마이페이지 내가 쓴 글에서 볼 수 있어요.
             </p>
           )}
         </div>
@@ -191,13 +204,17 @@ export default function CommunityWriteTemplate({
           <button
             type="button"
             onClick={() => void save("DRAFT")}
-            disabled={isSaving}
+            disabled={isSaving || isUploading}
             className={secondaryButtonClassName}
           >
             {savingAs === "DRAFT" ? "저장 중…" : "임시저장"}
           </button>
-          <button type="submit" disabled={isSaving} className={`${primaryButtonClassName} sm:px-9`}>
-            {savingAs === "PUBLISHED" ? "등록 중…" : "등록"}
+          <button
+            type="submit"
+            disabled={isSaving || isUploading}
+            className={`${primaryButtonClassName} sm:px-9`}
+          >
+            {isUploading ? "사진 올리는 중…" : savingAs === "PUBLISHED" ? "등록 중…" : "등록"}
           </button>
         </div>
       </form>

@@ -79,7 +79,7 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
         </section>
 
         <section
-          className="min-h-80 border-b border-border py-10 leading-8 text-ink [&_a]:text-primary [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-sage-03 [&_blockquote]:pl-4 [&_blockquote]:text-muted [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_li]:ml-6 [&_li]:list-disc [&_p]:mb-4"
+          className="min-h-80 border-b border-border py-10 leading-8 text-ink [&_a]:text-primary [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-sage-03 [&_blockquote]:pl-4 [&_blockquote]:text-muted [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-md [&_li]:ml-6 [&_li]:list-disc [&_p]:mb-4"
           dangerouslySetInnerHTML={{ __html: sanitizeContentHtml(post.content) }}
         />
 

@@ -71,6 +71,7 @@ export default async function CommunityWritePage() {
           <CommunityWriteTemplate
             categories={form.categories}
             useCategory={form.board.useCategory}
+            allowImage={form.board.allowImage}
           />
         )}
       </div>

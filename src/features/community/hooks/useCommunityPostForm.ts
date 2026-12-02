@@ -30,6 +30,8 @@ export function useCommunityPostForm(categoryRequired: boolean) {
   // 지금 저장 중인 방식 (버튼 글자를 "저장 중…"으로 바꿀 때 씀)
   const [savingAs, setSavingAs] = useState<CommunityPostStatus | null>(null);
   const [submitError, setSubmitError] = useState<string>();
+  // 에디터에서 올리는 중인 사진 수. 0이 되기 전에는 저장하지 않습니다. (올리는 중인 사진 주소는 임시라서)
+  const [uploadingCount, setUploadingCount] = useState(0);
 
   const categoryRef = useRef<HTMLSelectElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -42,6 +44,10 @@ export function useCommunityPostForm(categoryRequired: boolean) {
 
   const save = async (postStatus: CommunityPostStatus) => {
     if (status === "saving") {
+      return;
+    }
+    if (uploadingCount > 0) {
+      setSubmitError("사진을 다 올린 뒤에 저장해 주세요.");
       return;
     }
 
@@ -95,6 +101,8 @@ export function useCommunityPostForm(categoryRequired: boolean) {
     categoryRef,
     titleRef,
     editorRef,
+    uploadingCount,
+    setUploadingCount,
     setField,
     save,
   };

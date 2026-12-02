@@ -23,10 +23,11 @@
 ## 커뮤니티 글쓰기 (`/community/write`)
 
 - 목록의 글쓰기 버튼과 글쓰기 화면은 게시판의 `canWrite`가 true일 때만 보입니다. 로그인 연결 전에는 비회원이라 "로그인한 회원만 글을 쓸 수 있어요"가 나옵니다
-- `templates/CommunityWriteTemplate` + `hooks/useCommunityPostForm`: 카테고리(게시판이 카테고리를 쓰면 필수), 제목(200자), 내용(공통 에디터 `shared/components/editor/RichTextEditor`, 사진 버튼 없음). 등록하면 그 글 상세로, 임시저장하면 완료 화면(내가 쓴 글로 링크)
+- `templates/CommunityWriteTemplate` + `hooks/useCommunityPostForm`: 카테고리(게시판이 카테고리를 쓰면 필수), 제목(200자), 내용(공통 에디터 `shared/components/editor/RichTextEditor`, 게시판이 사진을 받으면 사진 버튼). 등록하면 그 글 상세로, 임시저장하면 완료 화면(내가 쓴 글로 링크)
 - `utils/validate-post.ts`: Zod 입력 규칙. 화면 검사와 Server Action 검사에 함께 씀
 - `src/actions/community-post.ts`의 `createCommunityPostAction`: 입력을 다시 검사하고 `POST /api/v1/boards/{boardCode}/posts`(`status` DRAFT·PUBLISHED)를 부릅니다. 401·403·400 등은 화면 문구로 바꿔 돌려줍니다
-- 아직 남은 것: 로그인 확인과 토큰 전달(로그인 연결 Issue). 지금은 로그인 정보 없이 요청해서 백엔드가 401로 막습니다
+- 사진: 게시판 `allowImage`가 true면 에디터 사진 버튼이 켜집니다(글 하나 50장). 사진만 있어도 저장할 수 있고, 사진을 올리는 중에는 저장 버튼이 "사진 올리는 중…"으로 막힙니다. 올리기는 아직 임시 동작이라 실제 저장된 글에는 사진이 남지 않습니다
+- 아직 남은 것: 로그인 확인과 토큰 전달(로그인 연결 Issue). 지금은 로그인 정보 없이 요청해서 백엔드가 401로 막습니다. 실제 사진 올리기(S3)와 대표 이미지(`thumbnailMediaUuid`)
 
 의존 방향은 atom에서 template 쪽으로만 흐릅니다. 게시글·공지 데이터와 타입은 이 feature 안에 두고, 다른 기능에서 재사용이 확인된 UI만 shared로 올립니다.
 
