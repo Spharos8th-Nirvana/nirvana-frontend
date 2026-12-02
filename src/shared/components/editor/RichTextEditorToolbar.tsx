@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
+import { IMAGE_ACCEPT } from "@/shared/utils/image-file";
 
 type ToolbarButtonProps = {
   label: string;
@@ -48,15 +49,20 @@ function Divider() {
 
 type RichTextEditorToolbarProps = {
   editor: Editor;
-  /** "사진 넣기 (준비 중)" 자리를 보일지 */
+  /** "사진 넣기 (준비 중)" 자리를 보일지 (onPickImages가 없을 때만) */
   showImagePlaceholder?: boolean;
+  /** 사진을 고르면 부를 함수. 주면 사진 넣기 버튼이 켜집니다. */
+  onPickImages?: (files: File[]) => void;
 };
 
 /** 서식 버튼 묶음 (굵게·기울임·밑줄·소제목·목록·인용·링크) */
 export default function RichTextEditorToolbar({
   editor,
   showImagePlaceholder = false,
+  onPickImages,
 }: RichTextEditorToolbarProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // 커서가 움직이거나 글이 바뀔 때마다 지금 적용된 서식을 다시 읽어 버튼 상태에 반영합니다.
   const active = useEditorState({
     editor,
@@ -148,8 +154,30 @@ export default function RichTextEditorToolbar({
       <ToolbarButton label="링크" isActive={active.link} onClick={toggleLink}>
         <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />
       </ToolbarButton>
-      {/* 사진 넣기는 업로드 API가 정해지면 연결합니다. */}
-      {showImagePlaceholder && (
+      {/* 사진 넣기: 올리는 함수가 있으면 켜고, 없으면 (후기처럼) 준비 중 자리만 */}
+      {onPickImages && (
+        <>
+          <ToolbarButton label="사진 넣기" onClick={() => fileInputRef.current?.click()}>
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="9" cy="10" r="1.5" />
+            <path d="M21 16l-5-5-8 8" />
+          </ToolbarButton>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={IMAGE_ACCEPT}
+            multiple
+            hidden
+            onChange={(event) => {
+              const files = Array.from(event.target.files ?? []);
+              // 같은 사진을 다시 골라도 onChange가 오도록 비웁니다.
+              event.target.value = "";
+              if (files.length > 0) onPickImages(files);
+            }}
+          />
+        </>
+      )}
+      {!onPickImages && showImagePlaceholder && (
         <ToolbarButton label="사진 넣기 (준비 중)" disabled>
           <rect x="3" y="5" width="18" height="14" rx="2" />
           <circle cx="9" cy="10" r="1.5" />
