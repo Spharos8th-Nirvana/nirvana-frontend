@@ -48,11 +48,14 @@ export function AdminDashboardTrendPanel() {
       {/* 기간 버튼: 첫 번째(7일)만 골라진 모양. aria-pressed 로 눌린 상태를 알려 줌 */}
       <div className="flex gap-2" aria-label="추이 기간 (모양만)" role="group">
         {periods.map((period, index) => (
+          // ★ 변경 (2026-12-03): 30일·90일을 눌러도 바뀌는 것이 없어, 누를 수 없게(disabled) + 이유. 7일은 "지금 보이는 기간" 표시로 둠
           <button
             key={period}
             type="button"
             aria-pressed={index === 0}
-            className={`rounded-md px-4 py-2 text-label-13 font-bold ${
+            disabled={index !== 0}
+            title={index !== 0 ? "날짜별 집계 API 가 생기면 바꿀 수 있어요" : undefined}
+            className={`rounded-md px-4 py-2 text-label-13 font-bold disabled:cursor-not-allowed disabled:opacity-60 ${
               index === 0 ? "bg-primary text-white" : "border border-border text-ink"
             }`}
           >
