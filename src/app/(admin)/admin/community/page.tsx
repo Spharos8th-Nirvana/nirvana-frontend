@@ -2,6 +2,12 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/app/(admin)/admin/community/page.tsx
  * 화면: 관리자 커뮤니티 관리 (브라우저 주소 /admin/community)
+ *
+ * ★ 변경 (2026-12-03, 커뮤니티 API 조회): 서버에서 관리자 카테고리 API 로 목록을 받아 옵니다.
+ *   - services/admin-community-api.ts 의 fetchAdminCategories(). 설정이 없거나 실패하면 임시 데이터 7개로 돌아가고,
+ *     제목 아래에 어느 쪽 목록인지(API / 임시)와 이유를 한 줄로 알립니다.
+ *   - async: 서버에서 API 를 기다리기 위해. 이 페이지는 요청마다 새로 그립니다 (no-store, 공용 도구 기본값).
+ *   - 저장(추가·수정·순서·보관·복원)은 아직 화면 안에서만 — 관리자 로그인 뒤 서버 액션으로 (팀 규칙: Action 은 서버에서 인증 검증)
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -34,6 +40,8 @@ import type { Metadata } from "next";
 import { AdminCommunityTemplate } from "@/features/admin/components/templates/AdminCommunityTemplate";
 // 임시 카테고리 7개
 import { adminBoardCategories } from "@/features/admin/data/admin-community";
+// ★ 변경: 관리자 카테고리 API 조회 (서버 전용)
+import { fetchAdminCategories } from "@/features/admin/services/admin-community-api";
 
 // 탭 제목: "커뮤니티 관리 | NIRVANA"
 export const metadata: Metadata = {
@@ -46,19 +54,31 @@ const ruleNotes = [
   "카테고리는 커뮤니티 게시판에서만 씁니다 (공지·FAQ 에는 없음). 같은 게시판 안에서 이름이 겹치면 안 됩니다 (보관된 것 포함)",
   "보관된 카테고리의 기존 글을 어떻게 보여 줄지는 팀 결정 필요",
   "Figma 의 끌어서 순서 바꾸기는 [↑][↓] 버튼으로 바꿨습니다 (새 패키지 없이). 게시글 수는 posts 에서 세는 값이라 API 확인 필요",
-  "순서·이름·보관·추가는 아직 화면 안에서만 바뀌고, 새로고침하면 처음으로 돌아갑니다",
+  "순서·이름·보관·추가는 아직 화면 안에서만 바뀌고, 새로고침하면 처음으로 돌아갑니다 (서버 저장은 관리자 로그인 뒤)",
 ];
 
 // 이 주소의 화면. 이름 = Admin + 화면 이름 + Page
-export default function AdminCommunityPage() {
+// ★ 변경: async — 서버에서 API 응답을 기다리기 위해
+export default async function AdminCommunityPage() {
+  // ★ 변경: API 로 목록 받기. 실패·설정 없음이면 임시 데이터로
+  const result = await fetchAdminCategories();
+  const categories = result.ok ? result.categories : adminBoardCategories;
+
   return (
     // 본문: 여백 32px, 위에서 아래로(사이 24px) — 다른 관리자 화면과 같음
     <main className="flex flex-col gap-6 p-8">
       {/* 페이지 큰 제목 (Figma 글자 "커뮤니티 관리") */}
       <h1 className="text-display-30 font-bold text-ink">커뮤니티 관리</h1>
 
-      {/* 운영 중 표 + 보관 표 + 추가 칸 */}
-      <AdminCommunityTemplate categories={adminBoardCategories} />
+      {/* ★ 변경: 목록 출처 안내 — API 인지 임시 데이터인지 (role="status": 화면 읽기 프로그램이 읽음) */}
+      <p role="status" className="text-label-13 text-muted">
+        {result.ok
+          ? `서버(관리자 카테고리 API)에서 받은 목록 ${result.categories.length}개입니다. 게시글 수는 API 에 없어 "-" 로 보입니다.`
+          : `임시 데이터로 보여 줍니다 — ${result.reason}.`}
+      </p>
+
+      {/* 운영 중 표 + 보관 표 + 추가 칸. ★ 변경: 받은 목록(API 또는 임시)을 넘김 */}
+      <AdminCommunityTemplate categories={categories} />
 
       {/* 규칙 안내 (Figma 회색 메모) */}
       <ul className="flex flex-col gap-1 text-label-12 text-muted">

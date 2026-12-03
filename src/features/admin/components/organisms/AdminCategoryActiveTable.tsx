@@ -238,7 +238,8 @@ export function AdminCategoryActiveTable({
                     <td
                       className={`px-3 py-3 tabular-nums ${category.postCount === 0 ? "font-bold" : ""}`}
                     >
-                      {category.postCount}
+                      {/* ★ 변경 (2026-12-03): API 목록에는 게시글 수가 없어 "-" */}
+                      {category.postCount ?? "-"}
                     </td>
                     {/* 관리: [이름 수정] [보관]. 고치는 중인 줄은 [이름 수정] 을 흐리게 */}
                     <td className="px-3 py-3">

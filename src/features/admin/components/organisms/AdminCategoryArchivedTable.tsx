@@ -92,7 +92,8 @@ export function AdminCategoryArchivedTable({
                   {/* 카테고리 이름 */}
                   <td className="min-w-48 px-3 py-3">{category.name}</td>
                   {/* 게시글 수 (posts 에서 세는 값, 임시) — 보관해도 기존 글은 남음 */}
-                  <td className="px-3 py-3 tabular-nums">{category.postCount}</td>
+                  {/* ★ 변경 (2026-12-03): API 목록에는 게시글 수가 없어 "-" */}
+                  <td className="px-3 py-3 tabular-nums">{category.postCount ?? "-"}</td>
                   {/* [복원]: 운영 중 목록 맨 아래로 (묶음 부품이 처리) */}
                   <td className="px-3 py-3">
                     <button

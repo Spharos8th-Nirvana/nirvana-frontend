@@ -53,6 +53,15 @@ export type AdminBoardCategory = {
   /**
    * 게시글 수. 표 "게시글 수" 칸
    * DDL: boardCategories 에는 없고, posts.categoryId 로 세는 값입니다. → API 가 함께 줄지 확인 필요 (임시 숫자)
+   * ★ 변경 (2026-12-03, 커뮤니티 API 조회): 관리자 카테고리 API 응답에 이 값이 없어 "없을 수 있음(?)"으로 바꿈.
+   *   API 로 받은 목록은 비어 있고, 표는 "-" 로 보여 줌. 임시 데이터에는 숫자가 그대로 있음
    */
-  postCount: number;
+  postCount?: number;
 };
+
+/**
+ * ★ 변경 (2026-12-03): 화면 목록을 어디서 받았는지
+ * - "api": 백엔드 관리자 카테고리 API (GET /api/v1/admin/boards/{boardCode}/categories)
+ * - "temp": 임시 데이터 (data/admin-community.ts) — API 설정이 없거나, 부르다 실패했을 때
+ */
+export type AdminCategorySource = "api" | "temp";
