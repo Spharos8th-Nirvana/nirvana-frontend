@@ -36,12 +36,19 @@ export function AdminHeader() {
   return (
     // header: 머리줄이라는 뜻의 태그. 흰 바탕 + 아래 경계선, 오른쪽 끝으로 모음
     <header className="flex h-16 items-center justify-end gap-3 border-b border-border bg-surface px-8">
+      {/* ★ 변경 (2026-12-03): 버튼 이유를 화면 읽기 프로그램에 알리는 숨은 글자 — aria-description 은 button 에서 지원되지 않아(린트 경고) aria-describedby 로 */}
+      <span id="admin-header-notification-note" className="sr-only">
+        {NOT_READY_NOTIFICATION}
+      </span>
+      <span id="admin-header-logout-note" className="sr-only">
+        {NOT_READY_LOGOUT}
+      </span>
       {/* [알림]: 둥근 테두리 알약 (Figma 모양). 아직 기능이 없어 누를 수 없음 */}
       <button
         type="button"
         disabled
         title={NOT_READY_NOTIFICATION}
-        aria-description={NOT_READY_NOTIFICATION}
+        aria-describedby="admin-header-notification-note"
         className="rounded-full border border-border px-3 py-1 text-label-12 text-ink disabled:cursor-not-allowed disabled:opacity-60"
       >
         알림
@@ -55,7 +62,7 @@ export function AdminHeader() {
         type="button"
         disabled
         title={NOT_READY_LOGOUT}
-        aria-description={NOT_READY_LOGOUT}
+        aria-describedby="admin-header-logout-note"
         className="rounded-md border border-ink px-4 py-2 text-label-13 text-ink disabled:cursor-not-allowed disabled:opacity-60"
       >
         로그아웃

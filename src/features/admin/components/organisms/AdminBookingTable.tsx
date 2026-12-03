@@ -76,6 +76,10 @@ export function AdminBookingTable({ bookings }: AdminBookingTableProps) {
       </h2>
 
       {/* 표가 넘치면 표만 옆으로 스크롤 */}
+      {/* ★ 변경 (2026-12-03, 품질 정리): [상세] 이유를 화면 읽기 프로그램에 — aria-description 은 button 에서 지원되지 않아(린트 경고) 버튼들이 aria-describedby 로 이 숨은 글자를 가리킴 */}
+      <span id="admin-booking-detail-note" className="sr-only">
+        {DETAIL_NOT_READY}
+      </span>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-label-14 text-ink">
           <thead className="bg-subtle">
@@ -135,12 +139,12 @@ export function AdminBookingTable({ bookings }: AdminBookingTableProps) {
                 </td>
                 <td className="px-3 py-3">
                   {/* [상세]: 모양만 (예약 상세 화면은 Figma 에 없음) */}
-                  {/* ★ 변경: disabled + title(마우스를 올리면 이유) + aria-description(화면 읽기 프로그램용 이유) */}
+                  {/* ★ 변경: disabled + title(마우스를 올리면 이유) + aria-describedby(화면 읽기 프로그램용 이유 — 표 위 숨은 글자를 가리킴) */}
                   <button
                     type="button"
                     disabled
                     title={DETAIL_NOT_READY}
-                    aria-description={DETAIL_NOT_READY}
+                    aria-describedby="admin-booking-detail-note"
                     className={smallButtonClassName}
                   >
                     상세

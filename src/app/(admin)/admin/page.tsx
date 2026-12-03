@@ -36,11 +36,12 @@
  *   data/admin-dashboard.ts (카드·처리 대기·최근 숨김), data/admin-operator-applications.ts, data/admin-bookings.ts
  * - 이 파일을 부르는 것: Next.js (주소 /admin)
  * - [보기]·[검토]·아래 링크가 가는 곳: /admin/operators, /admin/payments, /admin/reports, /admin/bookings
+ *   ★ 변경 (2026-12-03, 품질 정리): 처리 대기 [보기] 는 걸러진 목록으로 감 (?status=PENDING · AWAITING_DEPOSIT · HIDDEN — data/admin-dashboard.ts)
  *
  * [Server Component]
  * - 맨 위에 'use client' 가 없으므로 서버에서만 실행되는 Server Component 입니다.
  * - 대시보드에는 기억해야 할 클릭 동작이 없어 묶음 부품(template)도 'use client' 도 쓰지 않습니다.  ★ 변경
- *   (기간 버튼 7일·30일·90일은 모양만, 이동은 Link)
+ *   (기간 버튼은 7일만 켜져 있고 30일·90일은 누를 수 없음 — 집계 API 가 없음. 이동은 Link)  ★ 변경 (2026-12-03, 품질 정리)
  * ─────────────────────────────────────────────────────────────
  */
 
