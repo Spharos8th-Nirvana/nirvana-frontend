@@ -34,6 +34,8 @@
  *     ★ 변경: (src/features/admin/components/organisms/AdminSidebar.tsx — 로고 + 메뉴 14개)
  * - 쓰는 디자인 이름: bg-background, bg-surface, border-border (src/app/globals.css)
  * - ★ 변경 (Issue #38): 오른쪽 내용 칸에 min-w-0 — 좁은 화면에서 페이지 전체가 옆으로 넘치던 문제 수정 (아래 주석 참고)
+ * - ★ 변경 (2026-12-03, 위쪽 머리줄): 오른쪽 내용 칸 맨 위에 AdminHeader (알림 · 관리자 · 로그아웃) 를 놓음.
+ *     모든 관리자 화면(오류·404·불러오는 중 포함)에 같은 머리줄이 나옵니다. 버튼은 로그인·알림 기능이 생기기 전까지 누를 수 없음
  * - 본보기로 삼은 팀 코드: src/app/(user)/layout.tsx (같은 모양으로 작성)
  *
  * [값의 출처]
@@ -51,6 +53,8 @@
 import type { ReactNode } from "react";
 // 관리자 사이드바를 가져옵니다. (@ = src 폴더를 뜻하는 팀 약속)
 import { AdminSidebar } from "@/features/admin/components/organisms/AdminSidebar";
+// ★ 변경 (2026-12-03): 위쪽 머리줄 (알림 · 관리자 · 로그아웃)
+import { AdminHeader } from "@/features/admin/components/organisms/AdminHeader";
 
 // 이 레이아웃이 받는 값(props)의 모양을 미리 정해 둡니다.
 // children: 이 틀 안에 들어올 페이지 내용 (예: 대시보드 화면)
@@ -88,6 +92,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/*   min-w-0 = "필요하면 0까지 줄어들어도 된다" → 칸은 화면 폭에 맞고, 넓은 표는 표 안(overflow-x-auto)에서만 옆으로 스크롤 */}
       {/* div 를 쓰는 이유: 각 page.tsx 가 이미 <main> 을 갖고 있어서, 여기서 main 을 또 쓰면 겹치기 때문 */}
       <div className="min-w-0 flex-1">
+        {/* ★ 변경 (2026-12-03): 오른쪽 칸 맨 위 머리줄 — 화면이 바뀌어도 그대로 남음 */}
+        <AdminHeader />
         {/* children: Next.js가 넣어 주는 실제 페이지 내용 (지금은 "대시보드" 제목) */}
         {children}
       </div>
