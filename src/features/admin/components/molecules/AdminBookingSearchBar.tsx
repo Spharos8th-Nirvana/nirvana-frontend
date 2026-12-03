@@ -2,6 +2,12 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/features/admin/components/molecules/AdminBookingSearchBar.tsx
  * 화면: 관리자 예약 관리 (/admin/bookings) 맨 위의 "검색줄"
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): "모양만"이던 검색줄이 이제 실제로 표를 거릅니다.
+ *   - 바깥 div → <form method="get" action="/admin/bookings">. 칸마다 name 을 붙여 [검색]을 누르면 주소 뒤에 ?조건=값 이 붙고,
+ *     page.tsx(서버)가 utils/admin-list-search.ts 로 걸러 표에 넘깁니다. 받은 조건(values)은 칸에 다시 채웁니다.
+ *   - [검색] 에 type="submit" (공용 Button 기본이 "button"), 조건이 있으면 [초기화] 링크.
+ *   - 아래 본문에 "모양만" 이라고 적힌 옛 설명은 이 변경 전 기록입니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -33,6 +39,10 @@
  */
 
 // 팀 공용 선택칸 부품
+// ★ 변경: [초기화] 링크
+import Link from "next/link";
+// ★ 변경: 검색 조건 모양 (모양만 쓰므로 import type)
+import type { AdminBookingSearch } from "@/features/admin/utils/admin-list-search";
 import SelectField from "@/shared/components/ui/SelectField";
 // 팀 공용 라임색 버튼 부품
 import Button from "@/shared/components/ui/Button";
@@ -44,11 +54,29 @@ import type { AdminBookingStatus } from "@/features/admin/types/admin-booking";
 // 글자 입력칸 3개 (Figma 순서). id = 이름표와 칸을 잇는 값, label = 칸 이름(Figma 글자), placeholder = 안내 글자(임시)
 const textFields = [
   // 예약 번호로 찾기 (DDL bookingNumber)
-  { id: "admin-booking-number", label: "예약 번호", placeholder: "예: R-0001" },
+  {
+    id: "admin-booking-number",
+    // ★ 변경: 주소 조건 이름
+    name: "number" as const,
+    label: "예약 번호",
+    placeholder: "예: R-0001",
+  },
   // 사찰 이름으로 찾기
-  { id: "admin-booking-temple", label: "사찰", placeholder: "사찰명" },
+  {
+    id: "admin-booking-temple",
+    // ★ 변경: 주소 조건 이름
+    name: "temple" as const,
+    label: "사찰",
+    placeholder: "사찰명",
+  },
   // 예약자 이름으로 찾기 (DDL contactName)
-  { id: "admin-booking-user", label: "사용자", placeholder: "예약자 이름" },
+  {
+    id: "admin-booking-user",
+    // ★ 변경: 주소 조건 이름
+    name: "user" as const,
+    label: "사용자",
+    placeholder: "예약자 이름",
+  },
 ];
 
 // 예약 상태 선택지: [전체, 결제 대기, 예약 확정, 이용 완료, 취소, 노쇼]
@@ -66,10 +94,22 @@ const inputClassName =
   "h-12 w-full rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary";
 
 // 이름 붙여 내보내기
-export function AdminBookingSearchBar() {
+// ★ 변경: values = 지금 주소의 검색 조건 (칸에 다시 채울 값)
+export function AdminBookingSearchBar({ values }: Readonly<{ values: AdminBookingSearch }>) {
+  // ★ 변경: 조건이 하나라도 있으면 [초기화]를 보여 줌 (정렬은 기본값 latest 라 빼고 셈)
+  const hasCondition = Object.entries(values).some(
+    ([key, value]) => value !== "" && !(key === "sort" && value === "latest"),
+  );
   return (
     // 흰 카드 상자: 칸들을 가로로, 좁으면 다음 줄로, 아래쪽 맞춤, 사이 16px
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
+    // ★ 변경: div → form. method="get": 칸 값을 주소 뒤에 붙여 같은 화면으로 이동
+    <form
+      method="get"
+      action="/admin/bookings"
+      role="search"
+      aria-label="예약 검색"
+      className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5"
+    >
       {/* ── 글자 입력칸 3개 ── .map() 으로 같은 모양을 세 번 그림 */}
       {/* flex-1 min-w-44: 남는 너비를 나눠 갖고 최소 176px */}
       {textFields.map((field) => (
@@ -81,6 +121,8 @@ export function AdminBookingSearchBar() {
           {/* 검색용 입력칸 */}
           <input
             id={field.id}
+            name={field.name}
+            defaultValue={values[field.name]}
             type="search"
             placeholder={field.placeholder}
             className={inputClassName}
@@ -95,7 +137,7 @@ export function AdminBookingSearchBar() {
           예약 상태
         </label>
         {/* 처음에는 "전체" */}
-        <SelectField id="admin-booking-status" defaultValue="">
+        <SelectField id="admin-booking-status" name="status" defaultValue={values.status}>
           {statusOptions.map((option) => (
             <option key={option.label} value={option.value}>
               {option.label}
@@ -105,7 +147,19 @@ export function AdminBookingSearchBar() {
       </div>
 
       {/* ── 검색 버튼 ── 모양만. h-12 py-0: 높이 48px 맞춤 */}
-      <Button className="h-12 py-0">검색</Button>
-    </div>
+      {/* ★ 변경: type="submit" — 누르면 form 이 주소 이동 */}
+      <Button type="submit" className="h-12 py-0">
+        검색
+      </Button>
+      {/* ★ 변경: [초기화] — 조건이 있을 때만, 조건 없는 주소로 */}
+      {hasCondition && (
+        <Link
+          href="/admin/bookings"
+          className="flex h-12 shrink-0 items-center rounded-md border border-border px-4 text-label-14 text-ink hover:bg-subtle"
+        >
+          초기화
+        </Link>
+      )}
+    </form>
   );
 }

@@ -2,6 +2,12 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/features/admin/components/molecules/AdminNoticeSearchBar.tsx
  * 화면: 관리자 공지 관리 (/admin/notices) 맨 위 "검색줄"
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): "모양만"이던 검색줄이 이제 실제로 표를 거릅니다.
+ *   - 바깥 div → <form method="get" action="/admin/notices">. 칸마다 name 을 붙여 [검색]을 누르면 주소 뒤에 ?조건=값 이 붙고,
+ *     page.tsx(서버)가 utils/admin-list-search.ts 로 걸러 표에 넘깁니다. 받은 조건(values)은 칸에 다시 채웁니다.
+ *   - [검색] 에 type="submit" (공용 Button 기본이 "button"), 조건이 있으면 [초기화] 링크.
+ *   - 아래 본문에 "모양만" 이라고 적힌 옛 설명은 이 변경 전 기록입니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -29,6 +35,10 @@
  */
 
 // 팀 공용 선택칸·버튼
+// ★ 변경: [초기화] 링크
+import Link from "next/link";
+// ★ 변경: 검색 조건 모양 (모양만 쓰므로 import type)
+import type { AdminNoticeSearch } from "@/features/admin/utils/admin-list-search";
 import SelectField from "@/shared/components/ui/SelectField";
 import Button from "@/shared/components/ui/Button";
 // 게시 상태 이름표, 숨김 글자
@@ -41,6 +51,8 @@ import {
 const selectFields = [
   {
     id: "admin-notice-status",
+    // ★ 변경: 주소 조건 이름
+    name: "status" as const,
     label: "게시 상태",
     // 전체 + DDL status 3가지 + 숨김
     options: [
@@ -51,6 +63,8 @@ const selectFields = [
   },
   {
     id: "admin-notice-pinned",
+    // ★ 변경: 주소 조건 이름
+    name: "pinned" as const,
     label: "상단 고정",
     // 전체 / 고정 / 고정 안 함
     options: [
@@ -62,10 +76,22 @@ const selectFields = [
 ];
 
 // 이름 붙여 내보내기
-export function AdminNoticeSearchBar() {
+// ★ 변경: values = 지금 주소의 검색 조건 (칸에 다시 채울 값)
+export function AdminNoticeSearchBar({ values }: Readonly<{ values: AdminNoticeSearch }>) {
+  // ★ 변경: 조건이 하나라도 있으면 [초기화]를 보여 줌 (정렬은 기본값 latest 라 빼고 셈)
+  const hasCondition = Object.entries(values).some(
+    ([key, value]) => value !== "" && !(key === "sort" && value === "latest"),
+  );
   return (
     // 흰 카드 상자: 가로로, 좁으면 다음 줄로, 아래쪽 맞춤, 사이 16px
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
+    // ★ 변경: div → form. method="get": 칸 값을 주소 뒤에 붙여 같은 화면으로 이동
+    <form
+      method="get"
+      action="/admin/notices"
+      role="search"
+      aria-label="공지 검색"
+      className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5"
+    >
       {/* ── 검색 입력칸 ── 남는 너비를 가장 많이, 최소 176px */}
       <div className="flex min-w-44 flex-1 flex-col gap-2">
         <label htmlFor="admin-notice-keyword" className="text-label-13 text-muted">
@@ -73,6 +99,8 @@ export function AdminNoticeSearchBar() {
         </label>
         <input
           id="admin-notice-keyword"
+          name="keyword"
+          defaultValue={values.keyword}
           type="search"
           placeholder="공지 제목"
           className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
@@ -86,7 +114,7 @@ export function AdminNoticeSearchBar() {
             {field.label}
           </label>
           {/* 처음에는 "전체" */}
-          <SelectField id={field.id} defaultValue="">
+          <SelectField id={field.id} name={field.name} defaultValue={values[field.name]}>
             {field.options.map((option) => (
               <option key={option.label} value={option.value}>
                 {option.label}
@@ -97,7 +125,19 @@ export function AdminNoticeSearchBar() {
       ))}
 
       {/* ── 검색 버튼 ── 모양만 */}
-      <Button className="h-12 py-0">검색</Button>
-    </div>
+      {/* ★ 변경: type="submit" — 누르면 form 이 주소 이동 */}
+      <Button type="submit" className="h-12 py-0">
+        검색
+      </Button>
+      {/* ★ 변경: [초기화] — 조건이 있을 때만, 조건 없는 주소로 */}
+      {hasCondition && (
+        <Link
+          href="/admin/notices"
+          className="flex h-12 shrink-0 items-center rounded-md border border-border px-4 text-label-14 text-ink hover:bg-subtle"
+        >
+          초기화
+        </Link>
+      )}
+    </form>
   );
 }

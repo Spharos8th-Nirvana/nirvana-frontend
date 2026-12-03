@@ -2,6 +2,12 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/features/admin/components/molecules/AdminPaymentSearchBar.tsx
  * 화면: 관리자 결제·환불 (/admin/payments) 요약 카드 아래의 "검색줄"
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): "모양만"이던 검색줄이 이제 실제로 표를 거릅니다.
+ *   - 바깥 div → <form method="get" action="/admin/payments">. 칸마다 name 을 붙여 [검색]을 누르면 주소 뒤에 ?조건=값 이 붙고,
+ *     page.tsx(서버)가 utils/admin-list-search.ts 로 걸러 표에 넘깁니다. 받은 조건(values)은 칸에 다시 채웁니다.
+ *   - [검색] 에 type="submit" (공용 Button 기본이 "button"), 조건이 있으면 [초기화] 링크.
+ *   - 아래 본문에 "모양만" 이라고 적힌 옛 설명은 이 변경 전 기록입니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -32,6 +38,10 @@
  */
 
 // 팀 공용 선택칸·버튼
+// ★ 변경: [초기화] 링크
+import Link from "next/link";
+// ★ 변경: 검색 조건 모양 (모양만 쓰므로 import type)
+import type { AdminPaymentSearch } from "@/features/admin/utils/admin-list-search";
 import SelectField from "@/shared/components/ui/SelectField";
 import Button from "@/shared/components/ui/Button";
 // 이름표 목록 3개 (거래 유형·거래 상태·결제 수단)
@@ -51,18 +61,48 @@ const toOptions = (labels: Record<string, string>) => [
 // 선택칸 3개 (Figma 순서). id = 이름표와 칸을 잇는 값, label = 칸 이름, options = 선택지
 const selectFields = [
   // 거래 유형: 전체 / 결제 / 환불
-  { id: "admin-payment-type", label: "거래 유형", options: toOptions(adminTransactionTypeLabels) },
+  {
+    id: "admin-payment-type",
+    // ★ 변경: 주소 조건 이름
+    name: "type" as const,
+    label: "거래 유형",
+    options: toOptions(adminTransactionTypeLabels),
+  },
   // 거래 상태: 전체 / 결제 완료 / 입금 대기 / 환불 완료 / 결제 실패 / 중복 환불 (임시)
-  { id: "admin-payment-status", label: "거래 상태", options: toOptions(adminPaymentStatusLabels) },
+  {
+    id: "admin-payment-status",
+    // ★ 변경: 주소 조건 이름
+    name: "status" as const,
+    label: "거래 상태",
+    options: toOptions(adminPaymentStatusLabels),
+  },
   // 결제 수단: 전체 / 카드 / 가상계좌
-  { id: "admin-payment-method", label: "결제 수단", options: toOptions(adminPaymentMethodLabels) },
+  {
+    id: "admin-payment-method",
+    // ★ 변경: 주소 조건 이름
+    name: "method" as const,
+    label: "결제 수단",
+    options: toOptions(adminPaymentMethodLabels),
+  },
 ];
 
 // 이름 붙여 내보내기
-export function AdminPaymentSearchBar() {
+// ★ 변경: values = 지금 주소의 검색 조건 (칸에 다시 채울 값)
+export function AdminPaymentSearchBar({ values }: Readonly<{ values: AdminPaymentSearch }>) {
+  // ★ 변경: 조건이 하나라도 있으면 [초기화]를 보여 줌 (정렬은 기본값 latest 라 빼고 셈)
+  const hasCondition = Object.entries(values).some(
+    ([key, value]) => value !== "" && !(key === "sort" && value === "latest"),
+  );
   return (
     // 흰 카드 상자: 가로로, 좁으면 다음 줄로, 아래쪽 맞춤, 사이 16px
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
+    // ★ 변경: div → form. method="get": 칸 값을 주소 뒤에 붙여 같은 화면으로 이동
+    <form
+      method="get"
+      action="/admin/payments"
+      role="search"
+      aria-label="결제 검색"
+      className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5"
+    >
       {/* ── 결제·예약 번호 입력칸 ── 남는 너비를 가장 많이, 최소 176px */}
       <div className="flex min-w-44 flex-1 flex-col gap-2">
         {/* 칸 이름표 (Figma 글자 "결제·예약 번호") */}
@@ -72,6 +112,8 @@ export function AdminPaymentSearchBar() {
         {/* 검색용 입력칸 */}
         <input
           id="admin-payment-number"
+          name="number"
+          defaultValue={values.number}
           type="search"
           placeholder="예: P-0001 / R-0001"
           className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
@@ -86,7 +128,7 @@ export function AdminPaymentSearchBar() {
             {field.label}
           </label>
           {/* 처음에는 "전체" */}
-          <SelectField id={field.id} defaultValue="">
+          <SelectField id={field.id} name={field.name} defaultValue={values[field.name]}>
             {field.options.map((option) => (
               <option key={option.label} value={option.value}>
                 {option.label}
@@ -97,7 +139,19 @@ export function AdminPaymentSearchBar() {
       ))}
 
       {/* ── 검색 버튼 ── 모양만 */}
-      <Button className="h-12 py-0">검색</Button>
-    </div>
+      {/* ★ 변경: type="submit" — 누르면 form 이 주소 이동 */}
+      <Button type="submit" className="h-12 py-0">
+        검색
+      </Button>
+      {/* ★ 변경: [초기화] — 조건이 있을 때만, 조건 없는 주소로 */}
+      {hasCondition && (
+        <Link
+          href="/admin/payments"
+          className="flex h-12 shrink-0 items-center rounded-md border border-border px-4 text-label-14 text-ink hover:bg-subtle"
+        >
+          초기화
+        </Link>
+      )}
+    </form>
   );
 }

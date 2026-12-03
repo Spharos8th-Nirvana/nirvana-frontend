@@ -119,6 +119,17 @@ export function AdminProgramTable({
           </thead>
 
           <tbody>
+            {/* ★ 변경 (2026-12-03, 검색·필터): 검색 결과가 없으면 한 줄 안내 (표 칸 전체를 합침) */}
+            {programs.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columnTitles.length}
+                  className="px-3 py-6 text-center text-label-13 text-muted"
+                >
+                  조건에 맞는 프로그램이 없습니다.
+                </td>
+              </tr>
+            )}
             {/* 프로그램 한 개마다 줄 하나 */}
             {programs.map((program) => {
               // 이 줄이 지금 고른 프로그램인지 → 고른 줄을 칠할 때 씀

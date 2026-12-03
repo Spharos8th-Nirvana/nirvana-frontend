@@ -2,6 +2,12 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/features/admin/components/molecules/AdminOperatorApplicationSearchBar.tsx
  * 화면: 관리자 운영자 및 사찰 관리 (/admin/operators) → [운영자 신청] 탭 맨 위의 "검색줄"
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): "모양만"이던 검색줄이 이제 실제로 표를 거릅니다.
+ *   - 바깥 div → <form method="get" action="/admin/operators">. 칸마다 name 을 붙여 [검색]을 누르면 주소 뒤에 ?조건=값 이 붙고,
+ *     page.tsx(서버)가 utils/admin-list-search.ts 로 걸러 표에 넘깁니다. 받은 조건(values)은 칸에 다시 채웁니다.
+ *   - [검색] 에 type="submit" (공용 Button 기본이 "button"), 조건이 있으면 [초기화] 링크.
+ *   - 아래 본문에 "모양만" 이라고 적힌 옛 설명은 이 변경 전 기록입니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -46,6 +52,10 @@
  */
 
 // 팀 공용 선택칸 부품 (default export 라서 { } 없이 가져옵니다)
+// ★ 변경: [초기화] 링크
+import Link from "next/link";
+// ★ 변경: 검색 조건 모양 (모양만 쓰므로 import type)
+import type { AdminApplicationSearch } from "@/features/admin/utils/admin-list-search";
 import SelectField from "@/shared/components/ui/SelectField";
 // 팀 공용 라임색 버튼 부품
 import Button from "@/shared/components/ui/Button";
@@ -87,13 +97,27 @@ const approvalStatusOptions = [
 ];
 
 // 이름 붙여 내보내기: 페이지에서 import { AdminOperatorApplicationSearchBar } 로 가져다 씁니다.
-export function AdminOperatorApplicationSearchBar() {
+// ★ 변경: values = 지금 주소의 검색 조건 (칸에 다시 채울 값)
+export function AdminOperatorApplicationSearchBar({
+  values,
+}: Readonly<{ values: AdminApplicationSearch }>) {
+  // ★ 변경: 조건이 하나라도 있으면 [초기화]를 보여 줌 (정렬은 기본값 latest 라 빼고 셈)
+  const hasCondition = Object.entries(values).some(
+    ([key, value]) => value !== "" && !(key === "sort" && value === "latest"),
+  );
   return (
     // 흰 카드 상자 (회원 관리 검색줄과 같은 모양)
     // flex flex-wrap: 칸들을 가로로 나란히, 화면이 좁으면 다음 줄로 넘김
     // items-end: 칸들의 아래쪽(입력칸·버튼)을 한 줄로 맞춤
     // gap-4: 칸 사이 16px, rounded-xl: 모서리 둥글게, border: 테두리, p-5: 안쪽 여백 20px
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
+    // ★ 변경: div → form. method="get": 칸 값을 주소 뒤에 붙여 같은 화면으로 이동
+    <form
+      method="get"
+      action="/admin/operators"
+      role="search"
+      aria-label="운영자 신청 검색"
+      className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5"
+    >
       {/* ── 검색어 칸 ── */}
       {/* flex-1: 남는 너비를 이 칸이 가장 많이 차지, min-w-60: 최소 240px */}
       <div className="flex min-w-60 flex-1 flex-col gap-2">
@@ -106,6 +130,8 @@ export function AdminOperatorApplicationSearchBar() {
         {/* h-12 rounded-md border px-3: 팀 SelectField 와 같은 높이·모양으로 맞춤 */}
         <input
           id="admin-operator-application-keyword"
+          name="keyword"
+          defaultValue={values.keyword}
           type="search"
           placeholder="신청인 ID / 등록번호 / 사업자명"
           className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
@@ -120,7 +146,11 @@ export function AdminOperatorApplicationSearchBar() {
           API 확인 결과
         </label>
         {/* defaultValue="": 처음에는 "전체"가 골라져 있게 */}
-        <SelectField id="admin-operator-application-api-result" defaultValue="">
+        <SelectField
+          id="admin-operator-application-api-result"
+          name="api"
+          defaultValue={values.api}
+        >
           {/* .map(): 선택지 목록을 하나씩 꺼내 <option>(고를 수 있는 한 줄)으로 만듭니다 */}
           {/* key: React가 줄을 구분하는 이름표 (겹치지 않는 label 을 씀) */}
           {apiFailureTypeOptions.map((option) => (
@@ -138,7 +168,11 @@ export function AdminOperatorApplicationSearchBar() {
           승인 상태
         </label>
         {/* 처음에는 "전체" */}
-        <SelectField id="admin-operator-application-status" defaultValue="">
+        <SelectField
+          id="admin-operator-application-status"
+          name="status"
+          defaultValue={values.status}
+        >
           {/* 선택지: 전체 / 대기 / 승인 / 반려 */}
           {approvalStatusOptions.map((option) => (
             <option key={option.label} value={option.value}>
@@ -159,6 +193,8 @@ export function AdminOperatorApplicationSearchBar() {
           {/* aria-label: 칸마다 보이는 이름표가 없어서, 화면 읽기 프로그램용 이름을 따로 붙임 */}
           <input
             type="date"
+            name="from"
+            defaultValue={values.from}
             aria-label="신청 기간 시작일"
             className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
           />
@@ -169,6 +205,8 @@ export function AdminOperatorApplicationSearchBar() {
           {/* 종료일 칸 (시작일 칸과 같은 모양) */}
           <input
             type="date"
+            name="to"
+            defaultValue={values.to}
             aria-label="신청 기간 종료일"
             className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
           />
@@ -178,7 +216,19 @@ export function AdminOperatorApplicationSearchBar() {
       {/* ── 검색 버튼 ── */}
       {/* 팀 Button 은 기본 type="button" 이라 눌러도 아무 일도 일어나지 않습니다 (모양만) */}
       {/* h-12 py-0: 다른 칸과 높이(48px)를 맞춤 */}
-      <Button className="h-12 py-0">검색</Button>
-    </div>
+      {/* ★ 변경: type="submit" — 누르면 form 이 주소 이동 */}
+      <Button type="submit" className="h-12 py-0">
+        검색
+      </Button>
+      {/* ★ 변경: [초기화] — 조건이 있을 때만, 조건 없는 주소로 */}
+      {hasCondition && (
+        <Link
+          href="/admin/operators"
+          className="flex h-12 shrink-0 items-center rounded-md border border-border px-4 text-label-14 text-ink hover:bg-subtle"
+        >
+          초기화
+        </Link>
+      )}
+    </form>
   );
 }

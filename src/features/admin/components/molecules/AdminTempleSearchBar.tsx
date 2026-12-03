@@ -2,6 +2,12 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/features/admin/components/molecules/AdminTempleSearchBar.tsx
  * 화면: 관리자 운영자 및 사찰 관리 → [등록 사찰] 탭 (/admin/operators/temples) 요약 카드 아래의 "검색줄"
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): "모양만"이던 검색줄이 이제 실제로 표를 거릅니다.
+ *   - 바깥 div → <form method="get" action="/admin/operators/temples">. 칸마다 name 을 붙여 [검색]을 누르면 주소 뒤에 ?조건=값 이 붙고,
+ *     page.tsx(서버)가 utils/admin-list-search.ts 로 걸러 표에 넘깁니다. 받은 조건(values)은 칸에 다시 채웁니다.
+ *   - [검색] 에 type="submit" (공용 Button 기본이 "button"), 조건이 있으면 [초기화] 링크.
+ *   - 아래 본문에 "모양만" 이라고 적힌 옛 설명은 이 변경 전 기록입니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -48,6 +54,10 @@
  */
 
 // 팀 공용 선택칸 부품 (default export 라서 { } 없이 가져옵니다)
+// ★ 변경: [초기화] 링크
+import Link from "next/link";
+// ★ 변경: 검색 조건 모양 (모양만 쓰므로 import type)
+import type { AdminTempleSearch } from "@/features/admin/utils/admin-list-search";
 import SelectField from "@/shared/components/ui/SelectField";
 // 팀 공용 라임색 버튼 부품
 import Button from "@/shared/components/ui/Button";
@@ -92,12 +102,24 @@ const inputClassName =
   "h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary";
 
 // 이름 붙여 내보내기: 페이지에서 import { AdminTempleSearchBar } 로 가져다 씁니다.
-export function AdminTempleSearchBar() {
+// ★ 변경: values = 지금 주소의 검색 조건 (칸에 다시 채울 값)
+export function AdminTempleSearchBar({ values }: Readonly<{ values: AdminTempleSearch }>) {
+  // ★ 변경: 조건이 하나라도 있으면 [초기화]를 보여 줌 (정렬은 기본값 latest 라 빼고 셈)
+  const hasCondition = Object.entries(values).some(
+    ([key, value]) => value !== "" && !(key === "sort" && value === "latest"),
+  );
   return (
     // 흰 카드 상자 (#20 검색줄과 같은 모양)
     // 좁은 화면은 flex-wrap 으로 다음 줄. xl(1280px) 이상은 flex-nowrap 으로 Figma 처럼 한 줄
     // ★ 변경: 날짜 칸은 브라우저 기본 최소 너비가 커서, 폭을 144px 로 고정해야 1440px 에서 한 줄이 됨
-    <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-5 xl:flex-nowrap">
+    // ★ 변경: div → form. method="get": 칸 값을 주소 뒤에 붙여 같은 화면으로 이동
+    <form
+      method="get"
+      action="/admin/operators/temples"
+      role="search"
+      aria-label="등록 사찰 검색"
+      className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-5 xl:flex-nowrap"
+    >
       {/* ── 검색어 칸 ── */}
       {/* min-w-0 flex-1: 남는 너비를 쓰되, 한 줄일 때는 다른 칸에 밀려 줄어들 수 있음 */}
       <div className="flex min-w-0 flex-1 basis-40 flex-col gap-2">
@@ -109,6 +131,8 @@ export function AdminTempleSearchBar() {
         {/* placeholder: 칸이 비어 있을 때 흐린 안내 글자 (표의 칸 이름 기준, Figma 에는 안내 글자 없음) */}
         <input
           id="admin-temple-keyword"
+          name="keyword"
+          defaultValue={values.keyword}
           type="search"
           placeholder="사찰명 / 담당 운영자"
           className={inputClassName}
@@ -123,7 +147,7 @@ export function AdminTempleSearchBar() {
           지역
         </label>
         {/* defaultValue="": 처음에는 "전체"가 골라져 있게 */}
-        <SelectField id="admin-temple-region" defaultValue="">
+        <SelectField id="admin-temple-region" name="region" defaultValue={values.region}>
           {/* .map(): 선택지 목록을 하나씩 꺼내 <option>(고를 수 있는 한 줄)으로 만듭니다 */}
           {/* key: React가 줄을 구분하는 이름표 (겹치지 않는 label 을 씀) */}
           {regionOptions.map((option) => (
@@ -142,7 +166,7 @@ export function AdminTempleSearchBar() {
           운영 상태
         </label>
         {/* 처음에는 "전체". 선택지: 전체 / 준비 중 / 운영 중 / 비활성 / 폐쇄 */}
-        <SelectField id="admin-temple-status" defaultValue="">
+        <SelectField id="admin-temple-status" name="status" defaultValue={values.status}>
           {statusOptions.map((option) => (
             <option key={option.label} value={option.value}>
               {option.label}
@@ -159,7 +183,7 @@ export function AdminTempleSearchBar() {
           정렬
         </label>
         {/* defaultValue="latest": 처음에는 "최신 등록순" */}
-        <SelectField id="admin-temple-sort" defaultValue="latest">
+        <SelectField id="admin-temple-sort" name="sort" defaultValue={values.sort}>
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -177,20 +201,44 @@ export function AdminTempleSearchBar() {
         <div className="flex items-center gap-2">
           {/* input type="date": 달력에서 날짜를 고르는 칸 (브라우저 기본 달력, 새 패키지 설치 없음) */}
           {/* aria-label: 칸마다 보이는 이름표가 없어서, 화면 읽기 프로그램용 이름을 따로 붙임 */}
-          <input type="date" aria-label="등록 기간 시작일" className={`${inputClassName} w-36`} />
+          <input
+            type="date"
+            name="from"
+            defaultValue={values.from}
+            aria-label="등록 기간 시작일"
+            className={`${inputClassName} w-36`}
+          />
           {/* 두 날짜 사이의 "~" (부터 ~ 까지). aria-hidden: 화면 읽기 프로그램은 읽지 않게 함 (꾸밈 글자) */}
           <span aria-hidden="true" className="text-muted">
             ~
           </span>
           {/* 종료일 칸 (시작일 칸과 같은 모양) */}
-          <input type="date" aria-label="등록 기간 종료일" className={`${inputClassName} w-36`} />
+          <input
+            type="date"
+            name="to"
+            defaultValue={values.to}
+            aria-label="등록 기간 종료일"
+            className={`${inputClassName} w-36`}
+          />
         </div>
       </fieldset>
 
       {/* ── 검색 버튼 ── */}
       {/* 팀 Button 은 기본 type="button" 이라 눌러도 아무 일도 일어나지 않습니다 (모양만) */}
       {/* h-12 py-0: 다른 칸과 높이(48px)를 맞춤 */}
-      <Button className="h-12 shrink-0 px-5 py-0">검색</Button>
-    </div>
+      {/* ★ 변경: type="submit" — 누르면 form 이 주소 이동 */}
+      <Button type="submit" className="h-12 shrink-0 px-5 py-0">
+        검색
+      </Button>
+      {/* ★ 변경: [초기화] — 조건이 있을 때만, 조건 없는 주소로 */}
+      {hasCondition && (
+        <Link
+          href="/admin/operators/temples"
+          className="flex h-12 shrink-0 items-center rounded-md border border-border px-4 text-label-14 text-ink hover:bg-subtle"
+        >
+          초기화
+        </Link>
+      )}
+    </form>
   );
 }

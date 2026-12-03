@@ -117,6 +117,17 @@ export function AdminTempleTable({ temples }: AdminTempleTableProps) {
 
           {/* tbody: 표의 몸통(사찰 줄들) */}
           <tbody>
+            {/* ★ 변경 (2026-12-03, 검색·필터): 검색 결과가 없으면 한 줄 안내 (표 칸 전체를 합침) */}
+            {temples.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columnTitles.length}
+                  className="px-3 py-6 text-center text-label-13 text-muted"
+                >
+                  조건에 맞는 사찰이 없습니다.
+                </td>
+              </tr>
+            )}
             {/* temples.map(): 사찰 한 곳마다 줄(tr) 하나 */}
             {/* key={temple.id}: 사찰마다 다른 값을 이름표로 (React 가 줄을 구분) */}
             {/* border-b: 줄 아래에 경계선 */}

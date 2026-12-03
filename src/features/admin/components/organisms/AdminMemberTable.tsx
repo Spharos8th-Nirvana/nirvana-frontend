@@ -126,6 +126,17 @@ export function AdminMemberTable({
 
           {/* tbody: 표의 몸통(회원 줄들) */}
           <tbody>
+            {/* ★ 변경 (2026-12-03, 검색·필터): 검색 결과가 없으면 한 줄 안내 (표 칸 전체를 합침) */}
+            {members.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columnTitles.length}
+                  className="px-3 py-6 text-center text-label-13 text-muted"
+                >
+                  조건에 맞는 회원이 없습니다.
+                </td>
+              </tr>
+            )}
             {/* members.map(): 회원 한 명마다 줄(tr) 하나 */}
             {members.map((member) => {
               // ★ 변경: 이 줄이 "지금 고른 회원"인지 (참/거짓)

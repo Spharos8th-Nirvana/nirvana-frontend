@@ -91,6 +91,17 @@ export function AdminBookingTable({ bookings }: AdminBookingTableProps) {
             </tr>
           </thead>
           <tbody>
+            {/* ★ 변경 (2026-12-03, 검색·필터): 검색 결과가 없으면 한 줄 안내 (표 칸 전체를 합침) */}
+            {bookings.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columnTitles.length}
+                  className="px-3 py-6 text-center text-label-13 text-muted"
+                >
+                  조건에 맞는 예약이 없습니다.
+                </td>
+              </tr>
+            )}
             {/* 예약 한 건마다 줄 하나. key = 예약마다 다른 id */}
             {bookings.map((booking) => (
               <tr key={booking.id} className="border-b border-border">

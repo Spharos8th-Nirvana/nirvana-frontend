@@ -2,6 +2,11 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/app/(admin)/admin/notices/page.tsx
  * 화면: 관리자 공지 관리 (브라우저 주소 /admin/notices)
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): 주소 뒤 검색 조건(searchParams, 예 ?status=…)을 await 로 꺼내
+ *   utils/admin-list-search.ts 의 parseNoticeSearch · filterNotices 로 정리·필터한 목록만 표에 넘기고, 조건은 검색줄 칸에 다시 채웁니다.
+ *   Next.js 16 에서 searchParams 는 Promise (page.md "Handling filtering with searchParams"). 요약 카드 등 전체 숫자는 걸러지지 않은 목록 그대로.
+ *   API 가 생기면 search 를 API 에 넘기고 filterNotices 만 빼면 됩니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -30,12 +35,19 @@
 
 // 탭 제목 정보 타입
 import type { Metadata } from "next";
-// 검색줄 (모양만)
+// 검색줄 (★ 변경 2026-12-03: 실제로 거름)
 import { AdminNoticeSearchBar } from "@/features/admin/components/molecules/AdminNoticeSearchBar";
 // 공지 목록 묶음 (유일한 Client Component)
 import { AdminNoticesTemplate } from "@/features/admin/components/templates/AdminNoticesTemplate";
 // 임시 공지 8개
 import { adminNotices } from "@/features/admin/data/admin-notices";
+// ★ 변경: 주소의 검색 조건 정리 + 목록 거르기 도우미
+import { filterNotices, parseNoticeSearch } from "@/features/admin/utils/admin-list-search";
+
+// ★ 변경: 이 페이지가 받는 값 — 주소 뒤 검색 조건 (Next.js 16: Promise)
+type PageProps = Readonly<{
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}>;
 
 // 탭 제목: "공지 관리 | NIRVANA"
 export const metadata: Metadata = {
@@ -49,18 +61,25 @@ const ruleNotes = [
 ];
 
 // 이 주소의 화면. 이름 = Admin + 화면 이름 + Page
-export default function AdminNoticesPage() {
+// ★ 변경: async — searchParams(Promise)를 await 로 꺼내기 위해
+export default async function AdminNoticesPage({ searchParams }: PageProps) {
+  // ★ 변경: 주소의 검색 조건 → 정리된 조건 (모르는 값은 "전체")
+  const search = parseNoticeSearch(await searchParams);
+  // ★ 변경: 조건에 맞는 것만 (조건이 없으면 전체 그대로)
+  const rows = filterNotices(adminNotices, search);
+
   return (
     // 본문: 여백 32px, 위에서 아래로(사이 24px)
     <main className="flex flex-col gap-6 p-8">
       {/* 페이지 큰 제목 (Figma 글자 "공지 관리") */}
       <h1 className="text-display-30 font-bold text-ink">공지 관리</h1>
 
-      {/* 검색줄 (모양만) */}
-      <AdminNoticeSearchBar />
+      {/* 검색줄 (★ 변경 2026-12-03: 실제로 거름) */}
+      <AdminNoticeSearchBar values={search} />
 
       {/* 공지 목록 (고정 버튼은 화면 안에서 동작) */}
-      <AdminNoticesTemplate notices={adminNotices} />
+      {/* ★ 변경: 걸러진 목록(rows)만. key: 조건이 바뀌면 새로 그려 고른 줄을 비움 */}
+      <AdminNoticesTemplate key={JSON.stringify(search)} notices={rows} />
 
       {/* 규칙 안내 (Figma 회색 메모) */}
       <ul className="flex flex-col gap-1 text-label-12 text-muted">

@@ -111,6 +111,17 @@ export function AdminNoticeTable({ notices, onTogglePin }: AdminNoticeTableProps
             </tr>
           </thead>
           <tbody>
+            {/* ★ 변경 (2026-12-03, 검색·필터): 검색 결과가 없으면 한 줄 안내 (표 칸 전체를 합침) */}
+            {notices.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columnTitles.length}
+                  className="px-3 py-6 text-center text-label-13 text-muted"
+                >
+                  조건에 맞는 공지가 없습니다.
+                </td>
+              </tr>
+            )}
             {notices.map((notice) => (
               <tr key={notice.id} className="border-b border-border">
                 {/* 고정: 고정이면 진한 "고정" 배지, 아니면 "-" */}

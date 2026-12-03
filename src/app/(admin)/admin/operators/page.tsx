@@ -2,6 +2,11 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/app/(admin)/admin/operators/page.tsx
  * 화면: 관리자 운영자 및 사찰 관리 (브라우저 주소 /admin/operators) — [운영자 신청] 탭
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): 주소 뒤 검색 조건(searchParams, 예 ?status=…)을 await 로 꺼내
+ *   utils/admin-list-search.ts 의 parseApplicationSearch · filterApplications 로 정리·필터한 목록만 표에 넘기고, 조건은 검색줄 칸에 다시 채웁니다.
+ *   Next.js 16 에서 searchParams 는 Promise (page.md "Handling filtering with searchParams"). 요약 카드 등 전체 숫자는 걸러지지 않은 목록 그대로.
+ *   API 가 생기면 search 를 API 에 넘기고 filterApplications 만 빼면 됩니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -53,6 +58,16 @@ import { AdminOperatorApplicationSearchBar } from "@/features/admin/components/m
 import { AdminOperatorsTemplate } from "@/features/admin/components/templates/AdminOperatorsTemplate";
 // 임시 입점 신청 데이터 6건 (파일 2)
 import { adminOperatorApplications } from "@/features/admin/data/admin-operator-applications";
+// ★ 변경: 주소의 검색 조건 정리 + 목록 거르기 도우미
+import {
+  filterApplications,
+  parseApplicationSearch,
+} from "@/features/admin/utils/admin-list-search";
+
+// ★ 변경: 이 페이지가 받는 값 — 주소 뒤 검색 조건 (Next.js 16: Promise)
+type PageProps = Readonly<{
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}>;
 
 // 브라우저 탭 제목: 루트의 template("%s | NIRVANA") 과 합쳐져 "운영자 및 사찰 관리 | NIRVANA"
 export const metadata: Metadata = {
@@ -61,7 +76,13 @@ export const metadata: Metadata = {
 
 // export default: page.tsx 의 대표 함수 = 이 주소의 화면
 // 이름 AdminOperatorsPage: Admin + 화면 이름 + Page (팀 이름 규칙, 회원 관리 AdminMembersPage 와 같은 방식)
-export default function AdminOperatorsPage() {
+// ★ 변경: async — searchParams(Promise)를 await 로 꺼내기 위해
+export default async function AdminOperatorsPage({ searchParams }: PageProps) {
+  // ★ 변경: 주소의 검색 조건 → 정리된 조건 (모르는 값은 "전체")
+  const search = parseApplicationSearch(await searchParams);
+  // ★ 변경: 조건에 맞는 것만 (조건이 없으면 전체 그대로)
+  const rows = filterApplications(adminOperatorApplications, search);
+
   return (
     // main: 본문 영역. p-8: 안쪽 여백 32px (대시보드·회원 관리와 같음)
     // flex flex-col gap-6: 제목 → 탭 → 검색줄 → 표·검토 칸을 위에서 아래로, 사이 간격 24px
@@ -73,11 +94,12 @@ export default function AdminOperatorsPage() {
       {/* current="applications": 이 페이지는 [운영자 신청] 탭 → 진한 글자 + 밑줄. [등록 사찰]을 누르면 /admin/operators/temples 로 이동 */}
       <AdminOperatorTabs current="applications" />
 
-      {/* 검색줄 (모양만) */}
-      <AdminOperatorApplicationSearchBar />
+      {/* 검색줄 (★ 변경 2026-12-03: 실제로 거름) */}
+      <AdminOperatorApplicationSearchBar values={search} />
 
       {/* 신청 표 + 입점 신청 검토 칸 묶음. applications 라는 이름으로 임시 데이터 6건을 넘겨줌 */}
-      <AdminOperatorsTemplate applications={adminOperatorApplications} />
+      {/* ★ 변경: 걸러진 목록(rows)만. key: 조건이 바뀌면 새로 그려 고른 줄을 비움 */}
+      <AdminOperatorsTemplate key={JSON.stringify(search)} applications={rows} />
     </main>
   );
 }

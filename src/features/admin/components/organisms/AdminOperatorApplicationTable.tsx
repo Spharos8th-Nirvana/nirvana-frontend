@@ -137,6 +137,17 @@ export function AdminOperatorApplicationTable({
 
           {/* tbody: 표의 몸통(신청 줄들) */}
           <tbody>
+            {/* ★ 변경 (2026-12-03, 검색·필터): 검색 결과가 없으면 한 줄 안내 (표 칸 전체를 합침) */}
+            {applications.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columnTitles.length}
+                  className="px-3 py-6 text-center text-label-13 text-muted"
+                >
+                  조건에 맞는 운영자 신청이 없습니다.
+                </td>
+              </tr>
+            )}
             {/* applications.map(): 신청 한 건마다 줄(tr) 하나 */}
             {applications.map((application) => {
               // 이 줄이 "지금 고른 신청"인지 (참/거짓) → 고른 줄을 칠하는 데 씀

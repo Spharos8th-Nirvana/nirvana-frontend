@@ -2,6 +2,12 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/features/admin/components/molecules/AdminReportSearchBar.tsx
  * 화면: 관리자 신고 관리 (/admin/reports) 맨 위 "검색줄"
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): "모양만"이던 검색줄이 이제 실제로 표를 거릅니다.
+ *   - 바깥 div → <form method="get" action="/admin/reports">. 칸마다 name 을 붙여 [검색]을 누르면 주소 뒤에 ?조건=값 이 붙고,
+ *     page.tsx(서버)가 utils/admin-list-search.ts 로 걸러 표에 넘깁니다. 받은 조건(values)은 칸에 다시 채웁니다.
+ *   - [검색] 에 type="submit" (공용 Button 기본이 "button"), 조건이 있으면 [초기화] 링크.
+ *   - 아래 본문에 "모양만" 이라고 적힌 옛 설명은 이 변경 전 기록입니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -32,6 +38,10 @@
  */
 
 // 팀 공용 선택칸·버튼
+// ★ 변경: [초기화] 링크
+import Link from "next/link";
+// ★ 변경: 검색 조건 모양 (모양만 쓰므로 import type)
+import type { AdminReportSearch } from "@/features/admin/utils/admin-list-search";
 import SelectField from "@/shared/components/ui/SelectField";
 import Button from "@/shared/components/ui/Button";
 // 이름표 목록 3개 (대상 유형·신고 유형·상태)
@@ -53,20 +63,46 @@ const selectFields = [
   // 대상 유형: 전체 / 게시글 / 댓글 / 후기
   {
     id: "admin-report-target-type",
+    // ★ 변경: 주소 조건 이름
+    name: "target" as const,
     label: "대상 유형",
     options: toOptions(adminReportTargetTypeLabels),
   },
   // 신고 유형: 전체 / 6가지
-  { id: "admin-report-reason", label: "신고 유형", options: toOptions(adminReportReasonLabels) },
+  {
+    id: "admin-report-reason",
+    // ★ 변경: 주소 조건 이름
+    name: "reason" as const,
+    label: "신고 유형",
+    options: toOptions(adminReportReasonLabels),
+  },
   // 상태: 전체 / 노출 / 자동 숨김
-  { id: "admin-report-status", label: "상태", options: toOptions(adminReportTargetStatusLabels) },
+  {
+    id: "admin-report-status",
+    // ★ 변경: 주소 조건 이름
+    name: "status" as const,
+    label: "상태",
+    options: toOptions(adminReportTargetStatusLabels),
+  },
 ];
 
 // 이름 붙여 내보내기
-export function AdminReportSearchBar() {
+// ★ 변경: values = 지금 주소의 검색 조건 (칸에 다시 채울 값)
+export function AdminReportSearchBar({ values }: Readonly<{ values: AdminReportSearch }>) {
+  // ★ 변경: 조건이 하나라도 있으면 [초기화]를 보여 줌 (정렬은 기본값 latest 라 빼고 셈)
+  const hasCondition = Object.entries(values).some(
+    ([key, value]) => value !== "" && !(key === "sort" && value === "latest"),
+  );
   return (
     // 흰 카드 상자: 가로로, 좁으면 다음 줄로, 아래쪽 맞춤, 사이 16px
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
+    // ★ 변경: div → form. method="get": 칸 값을 주소 뒤에 붙여 같은 화면으로 이동
+    <form
+      method="get"
+      action="/admin/reports"
+      role="search"
+      aria-label="신고 검색"
+      className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5"
+    >
       {/* ── 선택칸 3개 ── 같은 모양이라 목록 하나를 .map() 으로 그림, 각 176px */}
       {selectFields.map((field) => (
         <div key={field.id} className="flex w-44 flex-col gap-2">
@@ -75,7 +111,7 @@ export function AdminReportSearchBar() {
             {field.label}
           </label>
           {/* 처음에는 "전체" */}
-          <SelectField id={field.id} defaultValue="">
+          <SelectField id={field.id} name={field.name} defaultValue={values[field.name]}>
             {field.options.map((option) => (
               <option key={option.label} value={option.value}>
                 {option.label}
@@ -86,20 +122,44 @@ export function AdminReportSearchBar() {
       ))}
 
       {/* ── 기간 입력칸 ── 남는 너비를 가장 많이, 최소 176px (Figma 빈 칸 하나) */}
-      <div className="flex min-w-44 flex-1 flex-col gap-2">
-        <label htmlFor="admin-report-period" className="text-label-13 text-muted">
-          기간
-        </label>
-        <input
-          id="admin-report-period"
-          type="text"
-          placeholder="예: 2026.11.01 ~ 2026.11.30"
-          className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
-        />
-      </div>
+      {/* ★ 변경 (2026-12-03): 글자 칸 하나 → 날짜 칸 두 개(시작일 ~ 끝일). 최종 신고일로 거름 */}
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-label-13 text-muted">기간 (최종 신고일)</legend>
+        <div className="flex items-center gap-2">
+          <input
+            type="date"
+            name="from"
+            defaultValue={values.from}
+            aria-label="기간 시작일"
+            className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
+          />
+          <span aria-hidden="true" className="text-muted">
+            ~
+          </span>
+          <input
+            type="date"
+            name="to"
+            defaultValue={values.to}
+            aria-label="기간 끝일"
+            className="h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary"
+          />
+        </div>
+      </fieldset>
 
       {/* ── 검색 버튼 ── 모양만 */}
-      <Button className="h-12 py-0">검색</Button>
-    </div>
+      {/* ★ 변경: type="submit" — 누르면 form 이 주소 이동 */}
+      <Button type="submit" className="h-12 py-0">
+        검색
+      </Button>
+      {/* ★ 변경: [초기화] — 조건이 있을 때만, 조건 없는 주소로 */}
+      {hasCondition && (
+        <Link
+          href="/admin/reports"
+          className="flex h-12 shrink-0 items-center rounded-md border border-border px-4 text-label-14 text-ink hover:bg-subtle"
+        >
+          초기화
+        </Link>
+      )}
+    </form>
   );
 }

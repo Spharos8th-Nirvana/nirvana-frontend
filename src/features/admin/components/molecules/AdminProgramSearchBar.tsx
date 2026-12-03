@@ -2,6 +2,12 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/features/admin/components/molecules/AdminProgramSearchBar.tsx
  * 화면: 관리자 프로그램 관리 (/admin/programs) 맨 위의 "검색줄"
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): "모양만"이던 검색줄이 이제 실제로 표를 거릅니다.
+ *   - 바깥 div → <form method="get" action="/admin/programs">. 칸마다 name 을 붙여 [검색]을 누르면 주소 뒤에 ?조건=값 이 붙고,
+ *     page.tsx(서버)가 utils/admin-list-search.ts 로 걸러 표에 넘깁니다. 받은 조건(values)은 칸에 다시 채웁니다.
+ *   - [검색] 에 type="submit" (공용 Button 기본이 "button"), 조건이 있으면 [초기화] 링크.
+ *   - 아래 본문에 "모양만" 이라고 적힌 옛 설명은 이 변경 전 기록입니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -35,6 +41,10 @@
  */
 
 // 팀 공용 선택칸 부품 (default export)
+// ★ 변경: [초기화] 링크
+import Link from "next/link";
+// ★ 변경: 검색 조건 모양 (모양만 쓰므로 import type)
+import type { AdminProgramSearch } from "@/features/admin/utils/admin-list-search";
 import SelectField from "@/shared/components/ui/SelectField";
 // 팀 공용 라임색 버튼 부품
 import Button from "@/shared/components/ui/Button";
@@ -78,10 +88,22 @@ const inputClassName =
   "h-12 rounded-md border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary";
 
 // 이름 붙여 내보내기: 페이지에서 import { AdminProgramSearchBar } 로 씁니다.
-export function AdminProgramSearchBar() {
+// ★ 변경: values = 지금 주소의 검색 조건 (칸에 다시 채울 값)
+export function AdminProgramSearchBar({ values }: Readonly<{ values: AdminProgramSearch }>) {
+  // ★ 변경: 조건이 하나라도 있으면 [초기화]를 보여 줌 (정렬은 기본값 latest 라 빼고 셈)
+  const hasCondition = Object.entries(values).some(
+    ([key, value]) => value !== "" && !(key === "sort" && value === "latest"),
+  );
   return (
     // 흰 카드 상자: 칸들을 가로로, 좁으면 다음 줄로(flex-wrap), 아래쪽 맞춤(items-end), 사이 16px, 안쪽 여백 20px
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5">
+    // ★ 변경: div → form. method="get": 칸 값을 주소 뒤에 붙여 같은 화면으로 이동
+    <form
+      method="get"
+      action="/admin/programs"
+      role="search"
+      aria-label="프로그램 검색"
+      className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface p-5"
+    >
       {/* ── 검색어 칸 ── flex-1: 남는 너비를 가장 많이, min-w-60: 최소 240px */}
       <div className="flex min-w-60 flex-1 flex-col gap-2">
         {/* 칸 이름표 (Figma 글자 "검색"). htmlFor ↔ input id 로 연결 */}
@@ -91,6 +113,8 @@ export function AdminProgramSearchBar() {
         {/* 검색용 입력칸. 안내 글자는 Figma 글자 "사찰 명 / 프로그램 명" 그대로 */}
         <input
           id="admin-program-keyword"
+          name="keyword"
+          defaultValue={values.keyword}
           type="search"
           placeholder="사찰 명 / 프로그램 명"
           className={inputClassName}
@@ -104,7 +128,7 @@ export function AdminProgramSearchBar() {
           운영 상태
         </label>
         {/* 처음에는 "전체". .map() 으로 선택지마다 <option> 한 줄, key 는 겹치지 않는 label */}
-        <SelectField id="admin-program-status" defaultValue="">
+        <SelectField id="admin-program-status" name="status" defaultValue={values.status}>
           {statusOptions.map((option) => (
             <option key={option.label} value={option.value}>
               {option.label}
@@ -120,7 +144,7 @@ export function AdminProgramSearchBar() {
           카테고리
         </label>
         {/* 처음에는 "전체". 선택지: 전체 / 숙박형 / 당일형 / 체험형 / 휴식형 */}
-        <SelectField id="admin-program-category" defaultValue="">
+        <SelectField id="admin-program-category" name="category" defaultValue={values.category}>
           {categoryOptions.map((option) => (
             <option key={option.label} value={option.value}>
               {option.label}
@@ -130,7 +154,19 @@ export function AdminProgramSearchBar() {
       </div>
 
       {/* ── 검색 버튼 ── 팀 Button 은 기본 type="button" 이라 눌러도 아무 일 없음 (모양만). h-12 py-0: 높이 48px 맞춤 */}
-      <Button className="h-12 py-0">검색</Button>
-    </div>
+      {/* ★ 변경: type="submit" — 누르면 form 이 주소 이동 */}
+      <Button type="submit" className="h-12 py-0">
+        검색
+      </Button>
+      {/* ★ 변경: [초기화] — 조건이 있을 때만, 조건 없는 주소로 */}
+      {hasCondition && (
+        <Link
+          href="/admin/programs"
+          className="flex h-12 shrink-0 items-center rounded-md border border-border px-4 text-label-14 text-ink hover:bg-subtle"
+        >
+          초기화
+        </Link>
+      )}
+    </form>
   );
 }

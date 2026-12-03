@@ -104,6 +104,17 @@ export function AdminReportTargetTable({
             </tr>
           </thead>
           <tbody>
+            {/* ★ 변경 (2026-12-03, 검색·필터): 검색 결과가 없으면 한 줄 안내 (표 칸 전체를 합침) */}
+            {targets.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columnTitles.length}
+                  className="px-3 py-6 text-center text-label-13 text-muted"
+                >
+                  조건에 맞는 신고 대상이 없습니다.
+                </td>
+              </tr>
+            )}
             {targets.map((target) => {
               // 지금 고른 대상인지 → 줄 칠하기
               const isSelected = target.id === selectedTargetId;

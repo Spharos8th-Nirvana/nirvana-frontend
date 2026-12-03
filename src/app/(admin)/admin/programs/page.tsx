@@ -2,6 +2,11 @@
  * ─────────────────────────────────────────────────────────────
  * 파일: src/app/(admin)/admin/programs/page.tsx
  * 화면: 관리자 프로그램 관리 (브라우저 주소 /admin/programs)
+ *
+ * ★ 변경 (2026-12-03, 검색·필터 실제 동작): 주소 뒤 검색 조건(searchParams, 예 ?status=…)을 await 로 꺼내
+ *   utils/admin-list-search.ts 의 parseProgramSearch · filterPrograms 로 정리·필터한 목록만 표에 넘기고, 조건은 검색줄 칸에 다시 채웁니다.
+ *   Next.js 16 에서 searchParams 는 Promise (page.md "Handling filtering with searchParams"). 요약 카드 등 전체 숫자는 걸러지지 않은 목록 그대로.
+ *   API 가 생기면 search 를 API 에 넘기고 filterPrograms 만 빼면 됩니다.
  * ─────────────────────────────────────────────────────────────
  *
  * [이 파일은 무엇인가]
@@ -33,12 +38,19 @@
 
 // 탭 제목 정보 타입
 import type { Metadata } from "next";
-// 검색줄 (모양만)
+// 검색줄 (★ 변경 2026-12-03: 실제로 거름)
 import { AdminProgramSearchBar } from "@/features/admin/components/molecules/AdminProgramSearchBar";
 // 목록 + 운영 상태 조치 + 회차 현황 묶음 (유일한 Client Component)
 import { AdminProgramsTemplate } from "@/features/admin/components/templates/AdminProgramsTemplate";
 // 임시 프로그램 데이터 8개
 import { adminPrograms } from "@/features/admin/data/admin-programs";
+// ★ 변경: 주소의 검색 조건 정리 + 목록 거르기 도우미
+import { filterPrograms, parseProgramSearch } from "@/features/admin/utils/admin-list-search";
+
+// ★ 변경: 이 페이지가 받는 값 — 주소 뒤 검색 조건 (Next.js 16: Promise)
+type PageProps = Readonly<{
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}>;
 
 // 브라우저 탭 제목: 루트 template("%s | NIRVANA") 과 합쳐져 "프로그램 관리 | NIRVANA"
 export const metadata: Metadata = {
@@ -46,18 +58,25 @@ export const metadata: Metadata = {
 };
 
 // 이 주소의 화면. 이름 = Admin + 화면 이름 + Page
-export default function AdminProgramsPage() {
+// ★ 변경: async — searchParams(Promise)를 await 로 꺼내기 위해
+export default async function AdminProgramsPage({ searchParams }: PageProps) {
+  // ★ 변경: 주소의 검색 조건 → 정리된 조건 (모르는 값은 "전체")
+  const search = parseProgramSearch(await searchParams);
+  // ★ 변경: 조건에 맞는 것만 (조건이 없으면 전체 그대로)
+  const rows = filterPrograms(adminPrograms, search);
+
   return (
     // 본문: 안쪽 여백 32px, 위에서 아래로 쌓기(사이 24px) — 다른 관리자 화면과 같음
     <main className="flex flex-col gap-6 p-8">
       {/* 페이지 큰 제목 (Figma 글자 "프로그램 관리") */}
       <h1 className="text-display-30 font-bold text-ink">프로그램 관리</h1>
 
-      {/* 검색줄 (모양만) */}
-      <AdminProgramSearchBar />
+      {/* 검색줄 (★ 변경 2026-12-03: 실제로 거름) */}
+      <AdminProgramSearchBar values={search} />
 
       {/* 목록·조치·회차 묶음. 임시 데이터 8개를 넘김 */}
-      <AdminProgramsTemplate programs={adminPrograms} />
+      {/* ★ 변경: 걸러진 목록(rows)만. key: 조건이 바뀌면 새로 그려 고른 줄을 비움 */}
+      <AdminProgramsTemplate key={JSON.stringify(search)} programs={rows} />
     </main>
   );
 }
