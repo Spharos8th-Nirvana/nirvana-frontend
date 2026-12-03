@@ -53,6 +53,7 @@ export type SignupRequest = {
 /** 백엔드 오류 코드 (연동 문서 기준) */
 export type SignupErrorCode =
   | "INVALID_REQUEST"
+  | "VALIDATION_FAILED"
   | "INVALID_JSON"
   | "EMAIL_ALREADY_USED"
   | "INVALID_EMAIL_VERIFICATION_CODE"
@@ -61,10 +62,10 @@ export type SignupErrorCode =
   | "EMAIL_DELIVERY_FAILED"
   | "INTERNAL_SERVER_ERROR";
 
-/** 400 INVALID_REQUEST 일 때 입력란별 오류 */
+/** VALIDATION_FAILED 응답에 담긴 입력칸별 오류입니다. */
 export type SignupErrorDetail = {
   field: string;
-  message: string;
+  reason: string;
 };
 
 export type SignupError = {

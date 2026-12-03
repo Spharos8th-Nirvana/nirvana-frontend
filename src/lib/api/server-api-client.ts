@@ -8,12 +8,19 @@ import {
   type TokenPair,
 } from "@/lib/auth/auth-cookies";
 
+type ApiErrorDetail = {
+  field: string;
+  reason: string;
+};
+
 export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
-    /** 백엔드 오류 코드 (예: INVALID_CREDENTIALS). 본문이 없으면 비어 있습니다. */
+    /** 백엔드 오류 코드입니다. 본문에 없으면 비어 있습니다. */
     public readonly code?: string,
+    /** 백엔드가 알려준 입력칸별 오류입니다. */
+    public readonly details?: ApiErrorDetail[],
   ) {
     super(message);
     this.name = "ApiError";
@@ -39,13 +46,33 @@ function getBackendBaseUrl(): string {
   return baseUrl;
 }
 
-/** 오류 응답 본문 { error: { code } }에서 코드만 꺼냅니다. 본문이 다르면 비워 둡니다. */
-async function readErrorCode(response: Response): Promise<string | undefined> {
+/** 백엔드 오류에서 코드와 입력칸별 이유를 읽습니다. */
+async function readApiError(
+  response: Response,
+): Promise<{ code?: string; details?: ApiErrorDetail[] }> {
   try {
-    const body = (await response.json()) as { error?: { code?: unknown } };
-    return typeof body.error?.code === "string" ? body.error.code : undefined;
+    const body = (await response.json()) as {
+      error?: { code?: unknown; details?: unknown };
+    };
+    const error = body?.error;
+    const details = Array.isArray(error?.details)
+      ? error.details.filter(
+          (detail: unknown): detail is ApiErrorDetail =>
+            typeof detail === "object" &&
+            detail !== null &&
+            "field" in detail &&
+            typeof detail.field === "string" &&
+            "reason" in detail &&
+            typeof detail.reason === "string",
+        )
+      : undefined;
+
+    return {
+      code: typeof error?.code === "string" ? error.code : undefined,
+      details,
+    };
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -131,11 +158,8 @@ export async function serverApiRequest<T>(
   }
 
   if (!response.ok) {
-    throw new ApiError(
-      "Backend API request failed.",
-      response.status,
-      await readErrorCode(response),
-    );
+    const { code, details } = await readApiError(response);
+    throw new ApiError("Backend API request failed.", response.status, code, details);
   }
 
   if (response.status === 204) {

@@ -102,15 +102,15 @@ export function useSignupForm({
         return null;
 
       // 입력란별 오류는 해당 칸에, 화면에 칸이 없는 항목은 아래 공통 안내에 표시합니다.
-      case "INVALID_REQUEST": {
+      case "VALIDATION_FAILED": {
         const fieldErrors: SignupFormErrors = {};
         const otherMessages: string[] = [];
 
         for (const detail of error.details ?? []) {
           if (isFormField(detail.field)) {
-            fieldErrors[detail.field] = detail.message;
+            fieldErrors[detail.field] = detail.reason;
           } else {
-            otherMessages.push(detail.message);
+            otherMessages.push(detail.reason);
           }
         }
 
@@ -120,6 +120,10 @@ export function useSignupForm({
         }
         return getFirstErrorField(fieldErrors);
       }
+
+      case "INVALID_REQUEST":
+        setSubmitError(error.message || COMMON_ERROR_MESSAGE);
+        return null;
 
       default:
         setSubmitError(COMMON_ERROR_MESSAGE);
