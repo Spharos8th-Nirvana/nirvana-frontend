@@ -35,6 +35,7 @@ const fieldInputIds: Record<SignupFormField, string> = {
   password: "signup-password",
   passwordConfirmation: "signup-password-confirm",
   name: "signup-name",
+  countryCode: "signup-country",
   phone: "signup-phone",
 };
 
@@ -122,11 +123,13 @@ export default function SignupInfoForm({
         </div>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-          <FormField label="국가" htmlFor="signup-country">
+          <FormField label="국가" htmlFor="signup-country" error={errors.countryCode}>
             <SelectField
               id="signup-country"
               value={values.countryCode}
               onChange={(event) => form.changeValue("countryCode", event.target.value)}
+              aria-invalid={Boolean(errors.countryCode)}
+              aria-describedby={describedBy(errors.countryCode && "signup-country-error")}
             >
               {countryOptions.map((country) => (
                 <option key={country.code} value={country.code}>

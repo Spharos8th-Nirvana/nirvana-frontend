@@ -1,7 +1,9 @@
 /**
  * 회원가입 타입.
  * 백엔드 회원가입 연동 문서와 API 명세 기준입니다.
- * - POST /signup/email-verification/send, POST /signup/email-verification/verify, POST /signup (Auth)
+ * - POST /api/v1/auth/signup/email-verification/send   인증번호 발송
+ * - POST /api/v1/auth/signup/email-verification/verify 인증번호 확인
+ * - POST /api/v1/auth/signup                           가입 접수
  * 닉네임은 가입할 때 받지 않습니다. 가입 후 백엔드가 랜덤으로 만들어 Member 프로필에 저장합니다.
  */
 
@@ -35,7 +37,7 @@ export type SignupFormValues = {
   smsMarketingAgree: boolean | null;
 };
 
-/** 가입 요청 (POST /signup) */
+/** 가입 요청 (POST /api/v1/auth/signup) */
 export type SignupRequest = {
   email: string;
   verificationToken: string;
@@ -54,7 +56,7 @@ export type SignupRequest = {
 export type SignupErrorCode =
   | "INVALID_REQUEST"
   | "VALIDATION_FAILED"
-  | "INVALID_JSON"
+  | "SERVICE_UNAVAILABLE"
   | "EMAIL_ALREADY_USED"
   | "INVALID_EMAIL_VERIFICATION_CODE"
   | "INVALID_EMAIL_VERIFICATION_TOKEN"
