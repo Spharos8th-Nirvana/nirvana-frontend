@@ -90,7 +90,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
             htmlFor={profileInputIds.phone}
             required
             error={errors.phone}
-            hint="하이픈(-)은 자동으로 빠져요. 해외 번호는 맨 앞에 +"
+            hint="국가번호 없이 국내 휴대폰 번호를 입력해 주세요."
           >
             <input
               id={profileInputIds.phone}

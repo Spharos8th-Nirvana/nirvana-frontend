@@ -24,7 +24,7 @@ export type SignupFormValues = {
   passwordConfirmation: string;
   /** 필수. 공백만 불가, 최대 100자 */
   name: string;
-  /** 필수. 숫자와 맨 앞 + 만, 최대 20자 */
+  /** 필수. 국가번호 없이 국내 휴대폰 번호 숫자 10~11자리 */
   phone: string;
   /** 선택. "" 은 선택 안 함 */
   gender: SignupGender | "";
