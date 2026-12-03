@@ -36,6 +36,8 @@
  * - ★ 변경 (Issue #38): 오른쪽 내용 칸에 min-w-0 — 좁은 화면에서 페이지 전체가 옆으로 넘치던 문제 수정 (아래 주석 참고)
  * - ★ 변경 (2026-12-03, 위쪽 머리줄): 오른쪽 내용 칸 맨 위에 AdminHeader (알림 · 관리자 · 로그아웃) 를 놓음.
  *     모든 관리자 화면(오류·404·불러오는 중 포함)에 같은 머리줄이 나옵니다. 버튼은 로그인·알림 기능이 생기기 전까지 누를 수 없음
+ * - ★ 변경 (2026-12-03, 좁은 화면 사이드바): aside 를 AdminSidebarFrame 으로 바꿈.
+ *     768px 이상은 지금과 같은 고정 사이드바, 768px 미만은 사이드바를 접고 왼쪽 위 [메뉴]로 펼침 (390px 넘침 해결)
  * - 본보기로 삼은 팀 코드: src/app/(user)/layout.tsx (같은 모양으로 작성)
  *
  * [값의 출처]
@@ -55,6 +57,8 @@ import type { ReactNode } from "react";
 import { AdminSidebar } from "@/features/admin/components/organisms/AdminSidebar";
 // ★ 변경 (2026-12-03): 위쪽 머리줄 (알림 · 관리자 · 로그아웃)
 import { AdminHeader } from "@/features/admin/components/organisms/AdminHeader";
+// ★ 변경 (2026-12-03): 사이드바 틀 — 좁은 화면에서 접고 [메뉴]로 펼침 (Client, 사이드바 내용은 서버 그대로)
+import { AdminSidebarFrame } from "@/features/admin/components/organisms/AdminSidebarFrame";
 
 // 이 레이아웃이 받는 값(props)의 모양을 미리 정해 둡니다.
 // children: 이 틀 안에 들어올 페이지 내용 (예: 대시보드 화면)
@@ -79,10 +83,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* border-r border-border: 오른쪽에 팀이 정한 색의 경계선 */}
       {/* bg-surface: 팀이 정한 카드(흰색) 배경 */}
       {/* p-6: 안쪽 여백 24px */}
-      <aside className="w-64 shrink-0 border-r border-border bg-surface p-6">
+      {/* ★ 변경 (2026-12-03): aside 를 AdminSidebarFrame 으로 — 넓으면 위와 같은 aside(w-64 … p-6), 좁으면 [메뉴]로 펼침 */}
+      <AdminSidebarFrame>
         {/* ★ 변경: 진짜 사이드바(로고 + 메뉴 14개)를 놓습니다. */}
         <AdminSidebar />
-      </aside>
+      </AdminSidebarFrame>
 
       {/* ── 오른쪽: 페이지 내용 자리 ──────────────────────── */}
       {/* flex-1: 사이드바를 뺀 나머지 너비를 모두 차지 */}
