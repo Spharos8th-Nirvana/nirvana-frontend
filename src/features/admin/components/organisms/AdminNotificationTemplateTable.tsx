@@ -6,6 +6,9 @@
  *
  * ★ 변경 (2026-12-01, Claude — #58 작은 수정): 설명 블록에 [작동 순서]·[연결점]·[Server/Client] 를 더하고 줄마다 주석을 채움. 코드는 그대로
  *
+ * ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄(총 건수 · 쪽 번호 · N개씩)을 공용 부품 molecules/AdminTablePagination 으로 바꿈.
+ *   화면 모양은 그대로. 아래 설명에서 SelectField 를 쓴다는 말은 이제 그 부품 안의 일입니다.
+ *
  * [이 파일은 무엇인가]
  * - 템플릿을 표로 보여 줍니다. 사용 여부를 직접 기억하지 않습니다.
  * - [사용 중지]/[사용] 은 위(묶음 부품)에 "이 줄의 active 를 뒤집어 주세요" 하고 알립니다.
@@ -34,7 +37,8 @@ import {
   type AdminNotificationTemplate,
 } from "@/features/admin/types/admin-notification";
 // 팀 공용 선택칸 ("20개씩")
-import SelectField from "@/shared/components/ui/SelectField";
+// ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄 (SelectField 는 이 부품 안에서 씀)
+import { AdminTablePagination } from "@/features/admin/components/molecules/AdminTablePagination";
 
 // 받는 값: 템플릿 목록 / 사용 여부를 바꾸면 부를 함수
 type AdminNotificationTemplateTableProps = Readonly<{
@@ -165,47 +169,12 @@ export function AdminNotificationTemplateTable({
       </div>
 
       {/* ── 표 아래: 총 건수 / 페이지 번호 / 20개씩 (모양만) ── */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        {/* 총 건수 = 지금 보이는(걸러진) 템플릿 수 */}
-        <p className="text-label-13 text-muted">총 {templates.length}건</p>
-        {/* 페이지 번호 (임시 줄이 적어 1쪽뿐, 이전·다음은 흐리게 disabled) */}
-        <nav aria-label="알림 템플릿 페이지" className="flex items-center gap-1">
-          <button
-            type="button"
-            disabled
-            aria-label="이전 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &lt;
-          </button>
-          {/* 지금 보고 있는 1쪽 (aria-current="page") */}
-          <button
-            type="button"
-            aria-current="page"
-            className="size-8 rounded-md bg-primary text-label-13 font-bold text-white"
-          >
-            1
-          </button>
-          <button
-            type="button"
-            disabled
-            aria-label="다음 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &gt;
-          </button>
-        </nav>
-        {/* 한 쪽에 몇 개씩 (모양만) */}
-        <SelectField
-          aria-label="한 쪽에 보여 줄 템플릿 수"
-          defaultValue="20"
-          wrapperClassName="w-28"
-        >
-          <option value="20">20개씩</option>
-          <option value="50">50개씩</option>
-          <option value="100">100개씩</option>
-        </SelectField>
-      </div>
+      {/* ★ 변경 (2026-12-03, 품질 정리 #77): 총 건수 · 쪽 번호 · N개씩 — 11개 표에 복사돼 있던 줄을 공용 부품 AdminTablePagination 으로 (모양 같음) */}
+      <AdminTablePagination
+        totalCount={templates.length}
+        pageLabel="알림 템플릿 페이지"
+        pageSizeLabel="한 쪽에 보여 줄 템플릿 수"
+      />
     </section>
   );
 }

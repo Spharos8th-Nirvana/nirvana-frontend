@@ -4,6 +4,9 @@
  * 화면: 관리자 신고 관리 (/admin/reports) 왼쪽 위 "신고된 콘텐츠 · 대상별" 표
  * ─────────────────────────────────────────────────────────────
  *
+ * ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄(총 건수 · 쪽 번호 · N개씩)을 공용 부품 molecules/AdminTablePagination 으로 바꿈.
+ *   화면 모양은 그대로. 아래 설명에서 SelectField 를 쓴다는 말은 이제 그 부품 안의 일입니다.
+ *
  * [이 파일은 무엇인가]
  * - 신고된 게시글·댓글·후기를 대상별로 한 줄씩 보여 주고, [상세]를 누르면 "이 대상이요!" 하고 위(묶음 부품)에 알립니다.
  *   고른 것을 직접 기억하지 않습니다. (기억은 templates/AdminReportsTemplate.tsx 한 곳)
@@ -38,7 +41,8 @@ import {
   adminReportTargetTypeLabels,
 } from "@/features/admin/types/admin-report";
 // 팀 공용 선택칸 ("20개씩")
-import SelectField from "@/shared/components/ui/SelectField";
+// ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄 (SelectField 는 이 부품 안에서 씀)
+import { AdminTablePagination } from "@/features/admin/components/molecules/AdminTablePagination";
 
 // 받는 값: 대상 목록 / 유형별 숨김 기준 / 지금 고른 번호(없으면 null) / [상세]를 누르면 부를 함수
 type AdminReportTargetTableProps = Readonly<{
@@ -181,39 +185,12 @@ export function AdminReportTargetTable({
       </div>
 
       {/* ── 표 아래: 총 건수 / 페이지 번호 / 20개씩 (모양만) ── */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-label-13 text-muted">총 {targets.length}건</p>
-        <nav aria-label="신고된 콘텐츠 페이지" className="flex items-center gap-1">
-          <button
-            type="button"
-            disabled
-            aria-label="이전 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &lt;
-          </button>
-          <button
-            type="button"
-            aria-current="page"
-            className="size-8 rounded-md bg-primary text-label-13 font-bold text-white"
-          >
-            1
-          </button>
-          <button
-            type="button"
-            disabled
-            aria-label="다음 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &gt;
-          </button>
-        </nav>
-        <SelectField aria-label="한 쪽에 보여 줄 대상 수" defaultValue="20" wrapperClassName="w-28">
-          <option value="20">20개씩</option>
-          <option value="50">50개씩</option>
-          <option value="100">100개씩</option>
-        </SelectField>
-      </div>
+      {/* ★ 변경 (2026-12-03, 품질 정리 #77): 총 건수 · 쪽 번호 · N개씩 — 11개 표에 복사돼 있던 줄을 공용 부품 AdminTablePagination 으로 (모양 같음) */}
+      <AdminTablePagination
+        totalCount={targets.length}
+        pageLabel="신고된 콘텐츠 페이지"
+        pageSizeLabel="한 쪽에 보여 줄 대상 수"
+      />
     </section>
   );
 }

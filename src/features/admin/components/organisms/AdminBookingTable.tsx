@@ -4,6 +4,9 @@
  * 화면: 관리자 예약 관리 (/admin/bookings) 의 "전체 예약" 표
  * ─────────────────────────────────────────────────────────────
  *
+ * ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄(총 건수 · 쪽 번호 · N개씩)을 공용 부품 molecules/AdminTablePagination 으로 바꿈.
+ *   화면 모양은 그대로. 아래 설명에서 SelectField 를 쓴다는 말은 이제 그 부품 안의 일입니다.
+ *
  * [이 파일은 무엇인가]
  * - 플랫폼 전체 예약을 표로 보여 주는 부품입니다. 관리자는 **조회만** 합니다. (Figma 메모 "전체 예약 조회 (중) · 조회 전용")
  * - 줄마다 [상세] 버튼이 있지만 "모양만"입니다. 예약 상세 화면은 Figma 에 없습니다. (온보딩 가이드의 "예약 관리 → 상세 탭"도 Figma 에 없음)
@@ -38,7 +41,8 @@ import type { AdminBooking } from "@/features/admin/types/admin-booking";
 // 예약 상태 한글 이름표
 import { adminBookingStatusLabels } from "@/features/admin/types/admin-booking";
 // 팀 공용 선택칸 ("20개씩")
-import SelectField from "@/shared/components/ui/SelectField";
+// ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄 (SelectField 는 이 부품 안에서 씀)
+import { AdminTablePagination } from "@/features/admin/components/molecules/AdminTablePagination";
 
 // 이 부품이 받는 값: bookings = 표에 보여 줄 예약 목록
 type AdminBookingTableProps = Readonly<{
@@ -157,42 +161,12 @@ export function AdminBookingTable({ bookings }: AdminBookingTableProps) {
       </div>
 
       {/* ── 표 아래: 총 건수 / 페이지 번호 / 20개씩 (모양만) ── */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        {/* 총 건수 = 목록에 든 예약 수 */}
-        <p className="text-label-13 text-muted">총 {bookings.length}건</p>
-        {/* 페이지 번호 (1쪽뿐) */}
-        <nav aria-label="전체 예약 목록 페이지" className="flex items-center gap-1">
-          <button
-            type="button"
-            disabled
-            aria-label="이전 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &lt;
-          </button>
-          <button
-            type="button"
-            aria-current="page"
-            className="size-8 rounded-md bg-primary text-label-13 font-bold text-white"
-          >
-            1
-          </button>
-          <button
-            type="button"
-            disabled
-            aria-label="다음 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &gt;
-          </button>
-        </nav>
-        {/* 한 쪽에 몇 건씩 (모양만) */}
-        <SelectField aria-label="한 쪽에 보여 줄 예약 수" defaultValue="20" wrapperClassName="w-28">
-          <option value="20">20개씩</option>
-          <option value="50">50개씩</option>
-          <option value="100">100개씩</option>
-        </SelectField>
-      </div>
+      {/* ★ 변경 (2026-12-03, 품질 정리 #77): 총 건수 · 쪽 번호 · N개씩 — 11개 표에 복사돼 있던 줄을 공용 부품 AdminTablePagination 으로 (모양 같음) */}
+      <AdminTablePagination
+        totalCount={bookings.length}
+        pageLabel="전체 예약 목록 페이지"
+        pageSizeLabel="한 쪽에 보여 줄 예약 수"
+      />
     </section>
   );
 }

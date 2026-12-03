@@ -4,6 +4,9 @@
  * 화면: 관리자 운영자 및 사찰 관리 (/admin/operators) → [운영자 신청] 탭 왼쪽의 "사찰 등록 신청" 표
  * ─────────────────────────────────────────────────────────────
  *
+ * ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄(총 건수 · 쪽 번호 · N개씩)을 공용 부품 molecules/AdminTablePagination 으로 바꿈.
+ *   화면 모양은 그대로. 아래 설명에서 SelectField 를 쓴다는 말은 이제 그 부품 안의 일입니다.
+ *
  * [이 파일은 무엇인가]
  * - 입점(사찰 등록) 신청 목록을 표로 보여 주는 부품입니다.
  * - 줄마다 [검토] 버튼이 있고, 누르면 "이 신청이요!" 하고 위(묶음 부품)에 알리기만 합니다.
@@ -61,7 +64,8 @@ import {
   adminApprovalStatusLabels,
 } from "@/features/admin/types/admin-operator-application";
 // 팀 공용 선택칸 ("20개씩" 고르는 칸)
-import SelectField from "@/shared/components/ui/SelectField";
+// ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄 (SelectField 는 이 부품 안에서 씀)
+import { AdminTablePagination } from "@/features/admin/components/molecules/AdminTablePagination";
 
 // 이 부품이 받는 값(props)의 모양
 // applications: 표에 보여 줄 신청 목록
@@ -218,52 +222,12 @@ export function AdminOperatorApplicationTable({
       {/* ── 아래쪽: 총 건수 / 페이지 번호 / 20개씩 (모양만) ── */}
       {/* flex justify-between: 왼쪽·가운데·오른쪽으로 벌려 놓기, mt-4: 위쪽 간격 16px */}
       {/* flex-wrap: 화면이 좁으면 다음 줄로 넘김, items-center: 세로 가운데 맞춤 */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        {/* 총 건수: applications.length = 목록에 든 신청 수 (지금은 임시 데이터 6건) */}
-        <p className="text-label-13 text-muted">총 {applications.length}건</p>
-
-        {/* 페이지 번호 (모양만). nav + aria-label: "페이지 이동 메뉴"라고 알려 주는 표시 */}
-        <nav aria-label="사찰 등록 신청 목록 페이지" className="flex items-center gap-1">
-          {/* disabled: 지금은 1쪽뿐이라 이전·다음을 누를 수 없게 흐리게 */}
-          {/* aria-label: 화살표 기호만 있어서, 화면 읽기 프로그램에 "이전 페이지"라고 알려 줌 */}
-          {/* &lt; = "<" 기호 (JSX 안에서 < 를 그대로 쓰면 태그로 오해해서 이렇게 씀) */}
-          <button
-            type="button"
-            disabled
-            aria-label="이전 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &lt;
-          </button>
-          {/* 지금 보고 있는 1쪽: 진한 색. aria-current="page" = "지금 이 쪽" 표시 */}
-          <button
-            type="button"
-            aria-current="page"
-            className="size-8 rounded-md bg-primary text-label-13 font-bold text-white"
-          >
-            1
-          </button>
-          {/* 다음 페이지 (지금은 누를 수 없음). &gt; = ">" 기호 */}
-          <button
-            type="button"
-            disabled
-            aria-label="다음 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &gt;
-          </button>
-        </nav>
-
-        {/* 한 쪽에 몇 건씩 볼지 고르는 칸 (모양만). Figma 오른쪽 아래 빈 칸 자리 (회원 관리와 같게 둠, 팀 확인 필요) */}
-        {/* aria-label: 칸 이름표(label)가 화면에 없어서, 화면 읽기 프로그램용 이름을 붙임 */}
-        {/* wrapperClassName="w-28": 선택칸 너비 112px */}
-        <SelectField aria-label="한 쪽에 보여 줄 신청 수" defaultValue="20" wrapperClassName="w-28">
-          {/* value: 컴퓨터가 쓰는 값, 사이 글자: 화면에 보이는 글자 */}
-          <option value="20">20개씩</option>
-          <option value="50">50개씩</option>
-          <option value="100">100개씩</option>
-        </SelectField>
-      </div>
+      {/* ★ 변경 (2026-12-03, 품질 정리 #77): 총 건수 · 쪽 번호 · N개씩 — 11개 표에 복사돼 있던 줄을 공용 부품 AdminTablePagination 으로 (모양 같음) */}
+      <AdminTablePagination
+        totalCount={applications.length}
+        pageLabel="사찰 등록 신청 목록 페이지"
+        pageSizeLabel="한 쪽에 보여 줄 신청 수"
+      />
     </section>
   );
 }

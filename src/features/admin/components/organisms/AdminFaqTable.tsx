@@ -4,6 +4,9 @@
  * 화면: 관리자 FAQ 관리 (/admin/faqs) 의 FAQ 표 (같은 부품을 "자주 묻는 질문 목록"과 "숨김 목록"에 두 번 씀)
  * ─────────────────────────────────────────────────────────────
  *
+ * ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄(총 건수 · 쪽 번호 · N개씩)을 공용 부품 molecules/AdminTablePagination 으로 바꿈.
+ *   화면 모양은 그대로. 아래 설명에서 SelectField 를 쓴다는 말은 이제 그 부품 안의 일입니다.
+ *
  * [이 파일은 무엇인가]
  * - FAQ 를 표로 보여 주고, 줄마다 [숨김] 또는 [게시] 를 누르면 "이 FAQ 숨김을 바꿔 주세요!" 하고 위(묶음 부품)에 알립니다.
  *   숨김 여부를 직접 기억하지 않습니다. (기억은 templates/AdminFaqsTemplate.tsx 한 곳)
@@ -40,7 +43,8 @@ import Link from "next/link";
 // FAQ 모양, 게시 상태 글자
 import { adminFaqVisibilityLabels, type AdminFaq } from "@/features/admin/types/admin-faq";
 // 팀 공용 선택칸 ("20개씩")
-import SelectField from "@/shared/components/ui/SelectField";
+// ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄 (SelectField 는 이 부품 안에서 씀)
+import { AdminTablePagination } from "@/features/admin/components/molecules/AdminTablePagination";
 
 // 받는 값: 표 제목 / 영역 id / FAQ 목록 / 숨김을 바꾸면 부를 함수 / [+ FAQ 등록] 보일지
 type AdminFaqTableProps = Readonly<{
@@ -176,43 +180,12 @@ export function AdminFaqTable({
       </div>
 
       {/* ── 표 아래: 총 건수 / 페이지 번호 / 20개씩 (모양만) ── */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-label-13 text-muted">총 {faqs.length}건</p>
-        <nav aria-label={`${title} 페이지`} className="flex items-center gap-1">
-          <button
-            type="button"
-            disabled
-            aria-label="이전 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &lt;
-          </button>
-          <button
-            type="button"
-            aria-current="page"
-            className="size-8 rounded-md bg-primary text-label-13 font-bold text-white"
-          >
-            1
-          </button>
-          <button
-            type="button"
-            disabled
-            aria-label="다음 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &gt;
-          </button>
-        </nav>
-        <SelectField
-          aria-label={`${title} 한 쪽에 보여 줄 수`}
-          defaultValue="20"
-          wrapperClassName="w-28"
-        >
-          <option value="20">20개씩</option>
-          <option value="50">50개씩</option>
-          <option value="100">100개씩</option>
-        </SelectField>
-      </div>
+      {/* ★ 변경 (2026-12-03, 품질 정리 #77): 총 건수 · 쪽 번호 · N개씩 — 11개 표에 복사돼 있던 줄을 공용 부품 AdminTablePagination 으로 (모양 같음) */}
+      <AdminTablePagination
+        totalCount={faqs.length}
+        pageLabel={`${title} 페이지`}
+        pageSizeLabel={`${title} 한 쪽에 보여 줄 수`}
+      />
     </section>
   );
 }

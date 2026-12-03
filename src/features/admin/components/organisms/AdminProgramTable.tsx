@@ -4,6 +4,9 @@
  * 화면: 관리자 프로그램 관리 (/admin/programs) 왼쪽의 "프로그램 목록" 표
  * ─────────────────────────────────────────────────────────────
  *
+ * ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄(총 건수 · 쪽 번호 · N개씩)을 공용 부품 molecules/AdminTablePagination 으로 바꿈.
+ *   화면 모양은 그대로. 아래 설명에서 SelectField 를 쓴다는 말은 이제 그 부품 안의 일입니다.
+ *
  * [이 파일은 무엇인가]
  * - 프로그램 여러 개를 표로 보여 주는 부품입니다.
  * - 줄마다 [상세](모양만)와 [운영 중지] 또는 [운영 재개] 버튼이 있습니다.
@@ -49,7 +52,8 @@ import {
   adminProgramStatusLabels,
 } from "@/features/admin/types/admin-program";
 // 팀 공용 선택칸 ("20개씩")
-import SelectField from "@/shared/components/ui/SelectField";
+// ★ 변경 (2026-12-03, 품질 정리 #77): 표 아래 줄 (SelectField 는 이 부품 안에서 씀)
+import { AdminTablePagination } from "@/features/admin/components/molecules/AdminTablePagination";
 
 // 이 부품이 받는 값(props)
 // programs: 표에 보여 줄 프로그램 목록 / selectedProgramId: 지금 고른 번호(없으면 null) / onSelectProgram: 버튼을 누르면 부를 함수
@@ -201,49 +205,12 @@ export function AdminProgramTable({
       </div>
 
       {/* ── 표 아래: 총 건수 / 페이지 번호 / 20개씩 (모양만, 다른 관리자 표와 같음) ── */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        {/* 총 건수 = 목록에 든 프로그램 수 */}
-        <p className="text-label-13 text-muted">총 {programs.length}건</p>
-
-        {/* 페이지 번호 (지금은 1쪽뿐이라 이전·다음은 흐리게 disabled) */}
-        <nav aria-label="프로그램 목록 페이지" className="flex items-center gap-1">
-          <button
-            type="button"
-            disabled
-            aria-label="이전 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &lt;
-          </button>
-          {/* 지금 보고 있는 1쪽 (진한 색, aria-current="page") */}
-          <button
-            type="button"
-            aria-current="page"
-            className="size-8 rounded-md bg-primary text-label-13 font-bold text-white"
-          >
-            1
-          </button>
-          <button
-            type="button"
-            disabled
-            aria-label="다음 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
-            &gt;
-          </button>
-        </nav>
-
-        {/* 한 쪽에 몇 개씩 볼지 (모양만). Figma 오른쪽 아래 빈 칸 자리 */}
-        <SelectField
-          aria-label="한 쪽에 보여 줄 프로그램 수"
-          defaultValue="20"
-          wrapperClassName="w-28"
-        >
-          <option value="20">20개씩</option>
-          <option value="50">50개씩</option>
-          <option value="100">100개씩</option>
-        </SelectField>
-      </div>
+      {/* ★ 변경 (2026-12-03, 품질 정리 #77): 총 건수 · 쪽 번호 · N개씩 — 11개 표에 복사돼 있던 줄을 공용 부품 AdminTablePagination 으로 (모양 같음) */}
+      <AdminTablePagination
+        totalCount={programs.length}
+        pageLabel="프로그램 목록 페이지"
+        pageSizeLabel="한 쪽에 보여 줄 프로그램 수"
+      />
     </section>
   );
 }
