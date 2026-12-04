@@ -1,0 +1,129 @@
+.slides {
+  isolation: isolate;
+}
+
+.eyebrow {
+  font-size: 17px;
+}
+
+.title {
+  font-size: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 1400px) {
+  .eyebrow { font-size: 18px; }
+}
+
+@media (max-width: 480px) {
+  .eyebrow { font-size: 10px; }
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation:
+    dissolve 30s ease-in-out infinite,
+    layer 30s step-end infinite,
+    zoom 30s linear infinite;
+}
+
+.slide:first-child { animation-delay: -1.5s; }
+.slide:nth-child(2) { animation-delay: 4.5s; }
+.slide:nth-child(3) { animation-delay: 10.5s; }
+.slide:nth-child(4) { animation-delay: 16.5s; }
+.slide:nth-child(5) { animation-delay: 22.5s; }
+
+@keyframes dissolve {
+  0%, 100% { opacity: 0; }
+  5%, 25% { opacity: 1; }
+  26% { opacity: 0; }
+}
+
+/* Keep the outgoing image below the incoming one until the fade completes. */
+@keyframes layer {
+  0% { z-index: 1; }
+  20%, 100% { z-index: 0; }
+}
+
+@keyframes zoom {
+  0% { transform: scale(1); }
+  25%, 100% { transform: scale(1.05); }
+}
+
+input:checked ~ .slides .slide {
+  animation-play-state: paused;
+}
+
+.resumeText,
+input:checked ~ label .pauseText {
+  display: none;
+}
+
+input:checked ~ label .resumeText {
+  display: inline;
+}
+
+.scrollLine {
+  position: relative;
+  width: 1px;
+  height: 2rem;
+  overflow: hidden;
+  background: rgb(255 255 255 / 45%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroCopy > * {
+    animation: reveal-copy 3s ease-in-out 1.3s both;
+  }
+
+  .heroCopy > :first-child {
+    animation-delay: 0s;
+  }
+
+  .heroCopy > :last-child {
+    animation-delay: 1.65s;
+  }
+}
+
+@keyframes reveal-copy {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.scrollLine::after {
+  position: absolute;
+  inset: 0;
+  background: white;
+  content: "";
+  animation: scroll-down 2.4s ease-in-out infinite;
+}
+
+.scrollText {
+  writing-mode: vertical-rl;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+@keyframes scroll-down {
+  0% { transform: translateY(-100%); }
+  75%, 100% { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollLine::after {
+    animation: none;
+  }
+
+  .slide {
+    display: none;
+    animation: none;
+  }
+
+  .slide:first-child {
+    display: block;
+    opacity: 1;
+  }
+}
