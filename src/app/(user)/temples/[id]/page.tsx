@@ -41,6 +41,7 @@ export default async function TempleDetailPage({
   return (
     <main className="min-h-screen bg-background">
       <PageHero
+        editorialTypography
         title={temple.name}
         description={temple.description}
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"

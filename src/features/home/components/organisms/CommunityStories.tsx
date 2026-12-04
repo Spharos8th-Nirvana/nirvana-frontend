@@ -34,12 +34,12 @@ export function CommunityStories() {
             COMMUNITY
           </p>
 
-          <h2 className="mt-3 font-serif text-2xl font-bold text-primary sm:text-3xl md:text-4xl">
+          <h2 className="mt-3 font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
             사람들이 남긴 이야기
           </h2>
 
           <div className="mt-3 flex items-end justify-between gap-4 sm:mt-4">
-            <p className="text-xs leading-6 text-muted sm:text-sm">
+            <p className="font-section-description text-xs leading-6 text-muted sm:text-sm">
               사찰음식, 아름다운 사찰, 체험 후기 등
               <br />
               커뮤니티에서 오간 깊은 이야기를 만나보세요.
@@ -47,7 +47,7 @@ export function CommunityStories() {
 
             <Link
               href="/community"
-              className="shrink-0 text-xs font-medium text-primary transition-all duration-200 hover:font-bold sm:text-sm"
+              className="shrink-0 text-sm font-medium text-primary transition-all duration-200 hover:font-bold sm:text-base"
             >
               모두 둘러보기 →
             </Link>
@@ -96,7 +96,7 @@ export function CommunityStories() {
                 <div className="mt-auto flex justify-end pt-5">
                   <Link
                     href={`/community/${story.id}`}
-                    className="pointer-events-auto inline-flex items-center gap-2 text-xs font-medium text-primary transition-all duration-200 hover:font-bold sm:text-sm"
+                    className="pointer-events-auto inline-flex items-center gap-2 text-sm font-medium text-primary transition-all duration-200 hover:font-bold sm:text-base"
                   >
                     더 보기
                     <span>→</span>

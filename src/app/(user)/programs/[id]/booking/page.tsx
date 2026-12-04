@@ -70,6 +70,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
   return (
     <main className="min-h-screen bg-background">
       <PageHero
+        editorialTypography
         title="고요한 하루를 예약하세요."
         description={`${program.temple} · ${program.name}`}
         image={program.image}

@@ -25,7 +25,7 @@ export default function PassportTemplate({ passport }: PassportTemplateProps) {
 
   return (
     <section>
-      <h2 className="text-xl font-bold text-ink">패스포트</h2>
+      <h2 className="font-(family-name:--font-passport-title) text-xl font-normal text-ink">패스포트</h2>
 
       {/*
         넓은 화면: 지도 종이와 노트를 같은 너비·같은 높이로 나란히 두고,

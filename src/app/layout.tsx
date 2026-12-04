@@ -1,21 +1,32 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_KR } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// 피그마 디자인 시스템 글꼴: 본문·라벨은 Noto Sans KR, 영문 큰 제목은 Inter
-const notoSansKr = Noto_Sans_KR({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const cafe24Dangdanghae = localFont({
+  src: "./fonts/Cafe24Dangdanghae.woff",
+  weight: "400",
   display: "swap",
-  variable: "--font-noto-sans-kr",
+  preload: false,
+  variable: "--font-cafe24-dangdanghae",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["700"],
+const aritaDotum = localFont({
+  src: "./fonts/AritaDotumKR-Medium.ttf",
+  weight: "500",
   display: "swap",
-  variable: "--font-inter",
+  preload: false,
+  fallback: ["Apple SD Gothic Neo", "Malgun Gothic", "sans-serif"],
+  variable: "--font-arita-dotum",
+});
+
+const pretendard = localFont({
+  src: "./fonts/PretendardVariable.woff2",
+  weight: "45 920",
+  display: "swap",
+  preload: false,
+  fallback: ["Apple SD Gothic Neo", "Malgun Gothic", "sans-serif"],
+  variable: "--font-pretendard",
 });
 
 export const metadata: Metadata = {
@@ -32,7 +43,7 @@ type RootLayoutProps = Readonly<{
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="ko" className={`${notoSansKr.variable} ${inter.variable}`}>
+    <html lang="ko" className={`${pretendard.variable} ${cafe24Dangdanghae.variable} ${aritaDotum.variable}`}>
       <body>{children}</body>
     </html>
   );
