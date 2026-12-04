@@ -66,10 +66,10 @@ export default function ParticipantTable({
     <section aria-labelledby="participant-title">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="participant-title" className="text-2xl font-bold text-ink">
+          <h2 id="participant-title" className="text-2xl font-section-title font-normal text-ink">
             참가자 정보
           </h2>
-          <p className="mt-2 text-sm text-muted">
+          <p className="font-section-description mt-2 text-sm text-muted">
             성인은 만 {ADULT_MIN_AGE}세 이상, 청소년은 만 {ADULT_MIN_AGE}세 미만이에요.
             {genderRequired && " 숙박형 프로그램은 성별이 필요해요."}
           </p>

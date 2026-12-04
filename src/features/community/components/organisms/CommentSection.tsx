@@ -20,7 +20,7 @@ export default function CommentSection({
   return (
     <section className="mt-14">
       <div className="mb-8 flex items-center gap-2">
-        <h2 className="text-lg font-semibold text-ink">댓글</h2>
+        <h2 className="text-lg font-section-title font-normal text-ink">댓글</h2>
         <span className="text-sm text-muted">{comments.length}</span>
       </div>
 

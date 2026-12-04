@@ -12,20 +12,20 @@ export function RecommendedTemples() {
           </p>
 
           <div className="mt-3 flex items-end justify-between text-left">
-            <h2 className="font-serif text-2xl font-bold text-primary sm:text-3xl md:text-4xl">
+            <h2 className="font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
               추천 사찰
             </h2>
           </div>
 
           <div className="mt-3 flex items-end justify-between gap-4 sm:mt-4">
-            <p className="text-xs leading-6 text-muted sm:text-sm">
+            <p className="font-section-description text-xs leading-6 text-muted sm:text-sm">
               한국의 아름다운 사찰을 만나보세요.
               <br />각 사찰이 이야기를 가진 특별한 체험을 확인하세요.
             </p>
 
             <Link
               href="/temples"
-              className="shrink-0 text-xs font-medium text-primary transition-all duration-200 hover:font-bold sm:text-sm"
+              className="shrink-0 text-sm font-medium text-primary transition-all duration-200 hover:font-bold sm:text-base"
             >
               모두 둘러보기 →
             </Link>

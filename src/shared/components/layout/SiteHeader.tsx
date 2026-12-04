@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const navItems = [
   { label: "사찰", href: "/temples" },
@@ -11,6 +12,7 @@ const navItems = [
 ];
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
@@ -72,6 +74,16 @@ export function SiteHeader() {
     ? "border-border bg-background"
     : "border-border bg-background over-hero:border-white/20 over-hero:bg-primary/95 over-hero:backdrop-blur-md";
 
+  const navigation = navItems.map((item) => {
+    const current = pathname === item.href
+      ? "page"
+      : pathname?.startsWith(`${item.href}/`)
+        ? "location"
+        : undefined;
+
+    return { ...item, current } as const;
+  });
+
   return (
     <header
       data-site-header
@@ -90,11 +102,12 @@ export function SiteHeader() {
 
         {/* 데스크톱 메뉴 */}
         <nav className="hidden translate-y-0.5 items-center gap-8 md:flex">
-          {navItems.map((item) => (
+          {navigation.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className={`relative text-sm font-bold after:absolute after:-bottom-1 after:left-1/2 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 after:ease-out hover:font-bold hover:after:left-0 hover:after:w-full ${textColor}`}
+              aria-current={item.current}
+              className={`relative text-sm font-bold after:absolute after:-bottom-1 after:h-px after:bg-current after:transition-all after:duration-300 after:ease-out ${item.current ? "after:left-0 after:w-full" : "after:left-1/2 after:w-0 hover:after:left-0 hover:after:w-full focus-visible:after:left-0 focus-visible:after:w-full"} ${textColor}`}
             >
               {item.label}
             </Link>
@@ -145,12 +158,13 @@ export function SiteHeader() {
           className={`border-t px-6 py-4 md:hidden ${mobileMenuTone}`}
         >
           <div className="flex flex-col gap-4">
-            {navItems.map((item) => (
+            {navigation.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
+                aria-current={item.current}
                 onClick={() => setIsMenuOpen(false)}
-                className={`text-sm font-medium transition-all hover:font-bold ${textColor}`}
+                className={`text-sm font-medium transition-all hover:font-bold ${item.current ? "underline underline-offset-4" : ""} ${textColor}`}
               >
                 {item.label}
               </Link>

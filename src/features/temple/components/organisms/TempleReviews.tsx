@@ -26,7 +26,7 @@ export default function TempleReviews({ reviews }: TempleReviewsProps) {
 
   return (
     <section>
-      <h2 className="mb-8 text-2xl font-bold text-primary">체험 리뷰</h2>
+      <h2 className="mb-8 text-2xl font-section-title font-normal text-primary">체험 리뷰</h2>
 
       {/* 리뷰 필터 */}
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">

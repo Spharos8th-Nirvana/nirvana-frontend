@@ -38,7 +38,7 @@ export default function ProgramFilter({ programs }: ProgramFilterProps) {
       {/* 프로그램 목록 */}
       <div className="mt-8">
         <div className="flex items-center justify-between border-b border-border pb-4">
-          <h2 className="text-xl font-bold text-primary">프로그램 검색 결과</h2>
+          <h2 className="text-xl font-section-title font-normal text-primary">프로그램 검색 결과</h2>
 
           <p className="text-sm text-muted/70">총 {filteredPrograms.length}개</p>
         </div>

@@ -98,10 +98,10 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
         <div className="flex items-center justify-between gap-3">
           <h3
             id="passport-map-title"
-            className="flex items-baseline gap-2.5 font-(family-name:--font-passport-title) text-2xl font-semibold tracking-[0.06em] text-ink"
+            className="flex items-baseline gap-2.5 font-(family-name:--font-passport-title) text-2xl font-normal tracking-[0.06em] text-ink"
           >
             {title}
-            <span className="font-(family-name:--font-passport-number) text-2xl tracking-normal text-[#a33a2c]">
+            <span className="font-passport-number text-2xl tracking-normal text-[#a33a2c]">
               <span className="sr-only">모은 스탬프 </span>
               {titleCount}
             </span>
@@ -141,7 +141,7 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
               >
                 {item.label}
                 {count > 0 && (
-                  <span className="ml-1 font-(family-name:--font-passport-number) opacity-75">
+                  <span className="ml-1 font-passport-number opacity-75">
                     {count}
                   </span>
                 )}
@@ -234,7 +234,7 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
             <span
               key={item.id}
               aria-hidden="true"
-              className="pointer-events-none absolute flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[rgba(122,63,48,0.25)] bg-[#fbf9f4] font-(family-name:--font-passport-number) text-[13px] font-semibold text-[#7a3f30] shadow-[0_1px_3px_rgba(90,60,40,0.22)] transition-[left,top,opacity] duration-700 ease-[cubic-bezier(0.3,0.1,0.2,1)] motion-reduce:transition-none"
+              className="pointer-events-none absolute flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[rgba(122,63,48,0.25)] bg-[#fbf9f4] font-passport-number text-[13px] font-semibold text-[#7a3f30] shadow-[0_1px_3px_rgba(90,60,40,0.22)] transition-[left,top,opacity] duration-700 ease-[cubic-bezier(0.3,0.1,0.2,1)] motion-reduce:transition-none"
               style={{ ...toMapPercent(x, y, zoom), opacity: isFaded ? 0.25 : 1 }}
             >
               {count}
