@@ -1,8 +1,13 @@
 import Link from "next/link";
-import { temples } from "@/features/temple/data/temples";
+import { getTemples } from "@/features/temple/api/temple-api";
 import PageHero from "@/shared/components/layout/PageHero";
 
-export default function TemplesPage() {
+// 빌드할 때 백엔드를 부르지 않고, 요청이 올 때마다 새로 불러옵니다.
+export const dynamic = "force-dynamic";
+
+export default async function TemplesPage() {
+  const temples = await getTemples();
+
   return (
     <main className="min-h-screen bg-white">
       {/* 메인 비주얼 */}
@@ -17,9 +22,13 @@ export default function TemplesPage() {
       <section className="px-5 pt-36 pb-20 md:px-10">
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
-            <h2 className="text-3xl font-section-title font-normal text-primary">조건으로 사찰 찾기</h2>
+            <h2 className="text-3xl font-section-title font-normal text-primary">
+              조건으로 사찰 찾기
+            </h2>
 
-            <p className="font-section-description mt-3 text-sm text-muted">지역과 키워드로 원하는 사찰을 찾아보세요.</p>
+            <p className="font-section-description mt-3 text-sm text-muted">
+              지역과 키워드로 원하는 사찰을 찾아보세요.
+            </p>
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -61,7 +70,11 @@ export default function TemplesPage() {
 
           <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {temples.map((temple) => (
-              <Link key={temple.id} href={`/temples/${temple.id}`} className="group">
+              <Link
+                key={temple.templeUuid}
+                href={`/temples/${temple.templeUuid}`}
+                className="group"
+              >
                 {/* 이미지 영역 */}
                 <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-subtle transition-all duration-300 group-hover:shadow-lg">
                   <span className="text-5xl text-sage-03">▧</span>
@@ -81,20 +94,7 @@ export default function TemplesPage() {
                     {temple.name}
                   </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-muted">{temple.description}</p>
-
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {temple.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-background px-3 py-1 text-xs text-muted"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <p className="mt-3 text-xs text-muted/70">주소 및 전화번호 정보 준비 중</p>
+                  <p className="mt-2 text-sm leading-6 text-muted">{temple.address}</p>
                 </div>
               </Link>
             ))}

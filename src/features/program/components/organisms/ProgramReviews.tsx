@@ -2,18 +2,17 @@
 
 import { useState } from "react";
 import DetailSection from "@/features/program/components/molecules/DetailSection";
-import { programReviews } from "@/features/program/data/program-reviews";
+import type { ProgramReview } from "@/features/program/data/program-reviews";
 
 type ProgramReviewsProps = {
-  programId: number;
+  /** 후기 API가 생기기 전까지 빈 목록 */
+  reviews: ProgramReview[];
 };
 
 const visibleCount = 2;
 
-export default function ProgramReviews({ programId }: ProgramReviewsProps) {
+export default function ProgramReviews({ reviews }: ProgramReviewsProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-
-  const reviews = programReviews.filter((review) => review.programId === programId);
   const maxIndex = Math.max(0, reviews.length - visibleCount);
   const visibleReviews = reviews.slice(currentIndex, currentIndex + visibleCount);
 
@@ -46,7 +45,9 @@ export default function ProgramReviews({ programId }: ProgramReviewsProps) {
               >
                 <h3 className="line-clamp-2 font-bold leading-6 text-ink">{review.title}</h3>
                 <hr className="my-4 border-ink/30" />
-                <p className="line-clamp-4 flex-1 text-sm leading-7 text-ink/80">{review.content}</p>
+                <p className="line-clamp-4 flex-1 text-sm leading-7 text-ink/80">
+                  {review.content}
+                </p>
                 <p className="mt-4 flex items-center justify-between gap-3 text-sm">
                   <span className="font-bold text-ink">{review.nickname}</span>
                   {/* 작성연월 (YYYY.MM), 오른쪽 정렬 */}

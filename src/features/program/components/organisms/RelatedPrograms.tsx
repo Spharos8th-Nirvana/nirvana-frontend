@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Program } from "@/features/program/data/programs";
+import type { Program } from "@/features/program/types/program";
 import { formatStay } from "@/features/program/utils/booking";
 import { formatWon } from "@/shared/utils/format";
 

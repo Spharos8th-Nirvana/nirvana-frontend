@@ -1,4 +1,6 @@
-import { programs } from "@/features/program/data/programs";
+import { getPrograms } from "@/features/program/api/program-api";
+import { toProgram } from "@/features/program/utils/program-mapper";
+import { getTemples } from "@/features/temple/api/temple-api";
 import PageHero from "@/shared/components/layout/PageHero";
 import ProgramFilter from "@/features/program/components/organisms/ProgramFilter";
 import { CalendarIcon, SearchIcon, UsersIcon } from "@/shared/components/ui/Icons";
@@ -18,6 +20,15 @@ export default async function ProgramsPage({ searchParams }: ProgramsPageProps) 
   const keyword = params.keyword ?? "";
   const date = params.date ?? "";
   const people = params.people ?? "";
+
+  // 프로그램 목록에는 사찰 이름이 없어서, 사찰 목록에서 templeUuid로 찾아 붙입니다.
+  const [programResponses, temples] = await Promise.all([getPrograms(), getTemples()]);
+  const templeByUuid = new Map(temples.map((temple) => [temple.templeUuid, temple]));
+  const programs = programResponses.map((program) =>
+    toProgram(program, templeByUuid.get(program.templeUuid)),
+  );
+
+  // 검색어에 맞는 프로그램 찾기
 
   // 검색어에 맞는 프로그램 찾기
   const filteredPrograms = programs.filter((program) => {
@@ -49,7 +60,9 @@ export default async function ProgramsPage({ searchParams }: ProgramsPageProps) 
           <div className="w-full">
             {/* 검색 영역 제목 */}
             <div className="text-center">
-              <h2 className="text-3xl font-section-title font-normal text-primary">조건으로 체험 찾기</h2>
+              <h2 className="text-3xl font-section-title font-normal text-primary">
+                조건으로 체험 찾기
+              </h2>
 
               <p className="font-section-description mt-3 text-sm text-muted">
                 지역, 날짜, 인원, 가격, 1박/당일을 선택하세요.
