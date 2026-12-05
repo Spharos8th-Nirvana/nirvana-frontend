@@ -28,10 +28,10 @@ export default function TermsAgreement({
 
   return (
     <section aria-labelledby="terms-title">
-      <h2 id="terms-title" className="text-2xl font-bold text-ink">
+      <h2 id="terms-title" className="text-2xl font-section-title font-normal text-ink">
         약관 확인 및 동의
       </h2>
-      <p className="mt-2 text-sm text-muted">필수 항목을 확인한 뒤 다음 단계로 진행해 주세요.</p>
+      <p className="font-section-description mt-2 text-sm text-muted">필수 항목을 확인한 뒤 다음 단계로 진행해 주세요.</p>
 
       {/* 취소·환불 규정 (사찰 정책 안내) */}
       <div className="mt-6 rounded-lg border border-border bg-white p-6">
