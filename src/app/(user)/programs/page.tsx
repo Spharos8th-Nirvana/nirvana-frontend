@@ -29,8 +29,6 @@ export default async function ProgramsPage({ searchParams }: ProgramsPageProps) 
   );
 
   // 검색어에 맞는 프로그램 찾기
-
-  // 검색어에 맞는 프로그램 찾기
   const filteredPrograms = programs.filter((program) => {
     const searchKeyword = keyword.trim().toLowerCase();
 

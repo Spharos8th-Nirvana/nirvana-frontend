@@ -14,7 +14,6 @@ import {
   isScheduleAvailable,
   parseCountParam,
 } from "@/features/program/utils/booking";
-
 import PageHero from "@/shared/components/layout/PageHero";
 
 export const metadata: Metadata = {
