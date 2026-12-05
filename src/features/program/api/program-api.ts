@@ -86,7 +86,8 @@ export async function getProgramDetail(
   const [temple, schedules, availability] = await Promise.all([
     getTemple(program.templeUuid),
     getProgramSchedules(programUuid),
-    getScheduleAvailability(programUuid),
+    // Gateway가 로그인 없는 요청을 막을 수 있어(401), 실패하면 "남은 자리 정보 없음"으로 처리합니다.
+    getScheduleAvailability(programUuid).catch(() => []),
   ]);
 
   return {
