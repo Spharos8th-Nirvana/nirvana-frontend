@@ -46,7 +46,7 @@ export default function BookingSummary({
       aria-labelledby="summary-title"
       className="rounded-lg border border-border bg-white p-6"
     >
-      <h2 id="summary-title" className="text-xl font-bold text-ink">
+      <h2 id="summary-title" className="text-xl font-section-title font-normal text-ink">
         선택한 체험
       </h2>
 

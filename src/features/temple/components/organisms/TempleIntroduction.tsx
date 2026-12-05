@@ -27,9 +27,9 @@ export default function TempleIntroduction({
       {/* 사찰 소개글 */}
       <section className="flex min-h-[240px] items-center justify-center border border-border px-8 py-12">
         <div className="max-w-3xl text-center">
-          <h2 className="text-2xl font-bold text-primary">{name} 소개</h2>
+          <h2 className="text-2xl font-section-title font-normal text-primary">{name} 소개</h2>
 
-          <p className="mt-6 whitespace-pre-line leading-8 text-muted">
+          <p className="font-section-description mt-6 whitespace-pre-line leading-8 text-muted">
             {introduction || "사찰 소개글을 준비하고 있습니다."}
           </p>
         </div>
@@ -39,9 +39,9 @@ export default function TempleIntroduction({
       <section className="text-center">
         <p className="text-xs font-semibold text-muted">위치</p>
 
-        <h2 className="mt-2 text-2xl font-bold text-primary">찾아오시는 길</h2>
+        <h2 className="mt-2 text-2xl font-section-title font-normal text-primary">찾아오시는 길</h2>
 
-        <p className="mx-auto mt-6 max-w-3xl leading-7 text-muted">
+        <p className="font-section-description mx-auto mt-6 max-w-3xl leading-7 text-muted">
           {directions || "찾아오시는 길 정보를 준비하고 있습니다."}
         </p>
 

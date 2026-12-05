@@ -178,7 +178,7 @@ export default function PassportNote({ passport, pageIndex, onPageChange }: Pass
         </button>
         <label className="flex items-center gap-2 text-[13px] text-ink-control">
           <span className="sr-only">쪽 고르기</span>
-          <span aria-hidden="true" className="font-(family-name:--font-passport-number) italic">
+          <span aria-hidden="true" className="font-passport-number italic">
             Page
           </span>
           <select

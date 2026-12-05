@@ -44,12 +44,12 @@ export default function DetailSection({
         {eyebrow}
       </p>
       <div className="mt-3 flex items-center gap-3">
-        <h2 id={headingId} className="text-3xl font-bold text-ink">
+        <h2 id={headingId} className="text-3xl font-section-title font-normal text-ink">
           {title}
         </h2>
         {titleAddon}
       </div>
-      <div className="mt-3 text-sm leading-6 text-ink/80">{description}</div>
+      <div className="mt-3 font-section-description text-sm leading-6 text-ink/80">{description}</div>
 
       <div className="mt-10">{children}</div>
     </section>
