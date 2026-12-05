@@ -121,7 +121,7 @@ export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelPr
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
           {canOpenInCommunity(post) ? (
             <Link
-              href={`/community/${post.postId}`}
+              href={`/community/${post.postUuid}`}
               className="text-sm font-medium text-primary underline underline-offset-4"
             >
               커뮤니티에서 보기
