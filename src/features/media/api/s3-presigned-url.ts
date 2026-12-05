@@ -15,18 +15,38 @@ function requireEnv(name: string): string {
   return value;
 }
 
-const region = requireEnv("AWS_REGION");
-const bucket = requireEnv("AWS_S3_BUCKET");
-const accessKeyId = requireEnv("AWS_ACCESS_KEY_ID");
-const secretAccessKey = requireEnv("AWS_SECRET_ACCESS_KEY");
+type MediaS3Config = {
+  bucket: string;
+  client: S3Client;
+};
 
-const s3Client = new S3Client({
-  region,
-  credentials: {
-    accessKeyId,
-    secretAccessKey,
-  },
-});
+let cachedMediaS3Config: MediaS3Config | undefined;
+
+/**
+ * S3 설정은 업로드 URL을 처음 만들 때 한 번만 읽습니다.
+ * 파일을 불러오는 순간에 읽지 않으므로 환경변수가 빠져도 이 기능 밖의 화면은 영향을 받지 않습니다.
+ * 지역은 Vercel이 함수 실행 지역으로 채우는 AWS_REGION 대신 MEDIA_S3_REGION을 읽습니다.
+ */
+function getMediaS3Config(): MediaS3Config {
+  if (cachedMediaS3Config) {
+    return cachedMediaS3Config;
+  }
+
+  const client = new S3Client({
+    region: requireEnv("MEDIA_S3_REGION"),
+    credentials: {
+      accessKeyId: requireEnv("AWS_ACCESS_KEY_ID"),
+      secretAccessKey: requireEnv("AWS_SECRET_ACCESS_KEY"),
+    },
+  });
+
+  cachedMediaS3Config = {
+    bucket: requireEnv("MEDIA_S3_BUCKET"),
+    client,
+  };
+
+  return cachedMediaS3Config;
+}
 
 const extensionByMimeType = {
   "image/jpeg": "jpg",
@@ -40,6 +60,7 @@ const extensionByMimeType = {
  */
 export async function createMediaPresignedUrl(input: MediaFileMetadata) {
   const parsed = mediaPresignRequestSchema.parse(input);
+  const { bucket, client } = getMediaS3Config();
   const extension = extensionByMimeType[parsed.mimeType];
   const storageKey = `media/${crypto.randomUUID()}.${extension}`;
 
@@ -50,7 +71,7 @@ export async function createMediaPresignedUrl(input: MediaFileMetadata) {
     ContentLength: parsed.fileSize,
   });
 
-  const uploadUrl = await getSignedUrl(s3Client, command, {
+  const uploadUrl = await getSignedUrl(client, command, {
     expiresIn: 300,
     signableHeaders: new Set(["content-type", "content-length"]),
   });
