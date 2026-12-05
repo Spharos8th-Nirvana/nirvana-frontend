@@ -1,12 +1,33 @@
 import Link from "next/link";
-import { getTemples } from "@/features/temple/api/temple-api";
+import { getRegions, getTemples } from "@/features/temple/api/temple-api";
 import PageHero from "@/shared/components/layout/PageHero";
+import SelectField from "@/shared/components/ui/SelectField";
 
 // 빌드할 때 백엔드를 부르지 않고, 요청이 올 때마다 새로 불러옵니다.
 export const dynamic = "force-dynamic";
 
-export default async function TemplesPage() {
-  const temples = await getTemples();
+type TemplesPageProps = {
+  searchParams: Promise<{
+    region?: string;
+    keyword?: string;
+  }>;
+};
+
+export default async function TemplesPage({ searchParams }: TemplesPageProps) {
+  const params = await searchParams;
+  const region = params.region ?? "";
+  const keyword = params.keyword ?? "";
+
+  // 지역은 백엔드가 거르고, 검색어는 API에 없어 화면에서 이름·주소로 거릅니다.
+  const [regionTemples, regions] = await Promise.all([getTemples(region), getRegions()]);
+  const searchKeyword = keyword.trim().toLowerCase();
+  const temples = searchKeyword
+    ? regionTemples.filter(
+        (temple) =>
+          temple.name.toLowerCase().includes(searchKeyword) ||
+          temple.address.toLowerCase().includes(searchKeyword),
+      )
+    : regionTemples;
 
   return (
     <main className="min-h-screen bg-white">
@@ -31,31 +52,49 @@ export default async function TemplesPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <button
-              type="button"
-              className="flex items-center gap-3 rounded-lg border border-border px-5 py-5 text-left text-sm text-muted/70 transition-colors hover:border-primary"
-            >
+          <form
+            action="/temples"
+            method="GET"
+            className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2"
+          >
+            <div className="flex items-center gap-3 rounded-lg border border-border px-5 py-2 transition-colors hover:border-primary">
               <span className="text-lg">♧</span>
-              지역 선택
-            </button>
+              <SelectField
+                variant="bare"
+                name="region"
+                aria-label="지역 선택"
+                defaultValue={region}
+                wrapperClassName="min-w-0 w-full"
+                className="py-3 text-sm text-muted"
+              >
+                <option value="">전체 지역</option>
+                {regions.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.name}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
 
             <div className="flex items-center rounded-lg border border-border px-5 py-2">
               <input
                 type="text"
+                name="keyword"
+                defaultValue={keyword}
                 placeholder="키워드 검색"
+                aria-label="키워드 검색"
                 className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-muted/70"
               />
 
               <button
-                type="button"
+                type="submit"
                 aria-label="검색"
                 className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-white"
               >
                 검색
               </button>
             </div>
-          </div>
+          </form>
         </div>
       </section>
 
@@ -99,6 +138,10 @@ export default async function TemplesPage() {
               </Link>
             ))}
           </div>
+
+          {temples.length === 0 && (
+            <p className="py-16 text-center text-sm text-muted">조건에 맞는 사찰이 없습니다.</p>
+          )}
 
           {/* 페이지네이션 */}
           <div className="mt-16 flex items-center justify-center gap-5 text-sm text-primary">
