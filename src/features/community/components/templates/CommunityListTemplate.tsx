@@ -5,7 +5,10 @@ import type {
   CommunityPostSummary,
   PageResponse,
 } from "@/features/community/types/community";
-import type { CommunityListQuery } from "@/features/community/utils/community-list-query";
+import {
+  buildCommunityListHref,
+  type CommunityListQuery,
+} from "@/features/community/utils/community-list-query";
 import CommunityNavigation from "@/features/community/components/molecules/CommunityNavigation";
 import CommunityPagination from "@/features/community/components/molecules/CommunityPagination";
 import CommunityPostControls from "@/features/community/components/molecules/CommunityPostControls";
@@ -65,7 +68,11 @@ export default function CommunityListTemplate({
           emptyMessage={emptyMessage}
         />
 
-        <CommunityPagination query={query} totalPages={postPage?.totalPages ?? 0} />
+        <CommunityPagination
+          currentPage={query.page}
+          totalPages={postPage?.totalPages ?? 0}
+          hrefOf={(page) => buildCommunityListHref({ ...query, page })}
+        />
       </section>
     </main>
   );
