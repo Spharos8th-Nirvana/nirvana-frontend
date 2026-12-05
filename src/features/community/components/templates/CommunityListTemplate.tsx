@@ -1,5 +1,4 @@
 import PageHero from "@/shared/components/layout/PageHero";
-import type { CommunityNotice } from "@/features/community/data/community-notices";
 import type {
   CommunityCategory,
   CommunityPostSummary,
@@ -21,7 +20,8 @@ type CommunityListTemplateProps = {
   postPage: PageResponse<CommunityPostSummary> | null;
   /** 불러오지 못했을 때 보일 문구 */
   errorMessage: string | null;
-  pinnedNotices: CommunityNotice[];
+  /** 목록 위에 보일 최신 공지 */
+  notices: CommunityPostSummary[];
 };
 
 export default function CommunityListTemplate({
@@ -29,7 +29,7 @@ export default function CommunityListTemplate({
   categories,
   postPage,
   errorMessage,
-  pinnedNotices,
+  notices,
 }: CommunityListTemplateProps) {
   const posts = postPage?.content ?? [];
   const firstNumber = postPage ? postPage.totalElements - postPage.page * postPage.size : 0;
@@ -62,7 +62,7 @@ export default function CommunityListTemplate({
         <CommunityPostControls categories={categories} query={query} />
 
         <CommunityPostTable
-          pinnedNotices={pinnedNotices}
+          notices={notices}
           posts={posts}
           firstNumber={firstNumber}
           emptyMessage={emptyMessage}

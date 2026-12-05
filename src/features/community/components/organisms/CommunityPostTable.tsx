@@ -1,10 +1,10 @@
 import Link from "next/link";
-import type { CommunityNotice } from "@/features/community/data/community-notices";
 import type { CommunityPostSummary } from "@/features/community/types/community";
 import { formatDate } from "@/shared/utils/format-date";
 
 type CommunityPostTableProps = {
-  pinnedNotices: CommunityNotice[];
+  /** 목록 위에 보일 최신 공지 (공지 고정 API가 생기기 전까지) */
+  notices: CommunityPostSummary[];
   posts: CommunityPostSummary[];
   /** 첫 줄의 번호. 전체 글 수에서 거꾸로 셉니다. */
   firstNumber: number;
@@ -18,7 +18,7 @@ const gridClassName = "grid grid-cols-[70px_130px_minmax(320px,1fr)_120px_120px_
 const BEST_LIKE_COUNT = 10;
 
 export default function CommunityPostTable({
-  pinnedNotices,
+  notices,
   posts,
   firstNumber,
   emptyMessage,
@@ -37,17 +37,22 @@ export default function CommunityPostTable({
           <span>조회수</span>
         </div>
 
-        {pinnedNotices.map((notice) => (
+        {notices.map((notice) => (
           <div
-            key={notice.id}
+            key={notice.postUuid}
             className={`${gridClassName} items-center border-b border-border bg-subtle py-5 text-center text-sm`}
           >
             <span className="font-semibold text-primary">공지</span>
             <span className="text-primary">공지사항</span>
-            <span className="px-4 text-left font-semibold text-ink">{notice.title}</span>
-            <span className="text-muted">관리자</span>
-            <span className="text-muted">{notice.createdAt}</span>
-            <span className="text-muted">{notice.views}</span>
+            <Link
+              href={`/community/notices/${notice.postUuid}`}
+              className="px-4 text-left font-semibold text-ink hover:text-primary"
+            >
+              {notice.title}
+            </Link>
+            <span className="text-muted">{notice.authorName}</span>
+            <span className="text-muted">{formatDate(notice.publishedAt)}</span>
+            <span className="text-muted">{notice.viewCount}</span>
           </div>
         ))}
 
