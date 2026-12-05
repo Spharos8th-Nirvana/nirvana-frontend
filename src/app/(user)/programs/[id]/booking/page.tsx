@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 // 예약 전체 흐름을 담당하는 Template
 import BookingFlowTemplate from "@/features/booking/components/templates/BookingFlowTemplate";
-import { bookingTerms } from "@/features/booking/data/booking-terms";
+import { getBookingTerms } from "@/features/booking/api/booking-terms-api";
 import { getProgramDetail } from "@/features/program/api/program-api";
 import {
   buildReservationEditHref,
@@ -53,6 +53,9 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
     redirect(programPath);
   }
 
+  // 동의할 약관 (프로그램 약관이 있으면 그것, 없으면 공통 약관)
+  const terms = await getBookingTerms(program.id);
+
   // 취소·환불 규정: API가 아직 없어 빈 목록
   const refundRules: { deadlineDaysBefore: number; refundRate: number }[] = [];
 
@@ -94,7 +97,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
               totalPrice: calculateTotalPrice(program, { adultCount, youthCount }),
               editHref,
             }}
-            terms={bookingTerms}
+            terms={terms}
             refundRules={refundRules}
             genderRequired={program.categoryCode === "OVERNIGHT"}
           />
