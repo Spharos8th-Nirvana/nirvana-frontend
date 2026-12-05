@@ -372,16 +372,16 @@ export default function BookingFlowTemplate({
             />
 
             <div className="rounded-lg bg-subtle p-6">
-              <h2 className="font-bold text-ink">개인정보는 안전하게 보호됩니다.</h2>
-              <p className="mt-3 text-sm leading-6 text-muted">
+              <h2 className="font-section-title font-normal text-ink">개인정보는 안전하게 보호됩니다.</h2>
+              <p className="font-section-description mt-3 text-sm leading-6 text-muted">
                 입력한 정보는 예약 진행과 사찰 안내를 위해 사용되며, 예약 내역에서 확인할 수
                 있습니다.
               </p>
             </div>
 
             <div className="rounded-lg bg-primary p-6 text-white">
-              <h2 className="font-bold">안심하고, 천천히 확인하세요.</h2>
-              <p className="mt-3 text-sm leading-6 text-white/80">
+              <h2 className="font-section-title font-normal">안심하고, 천천히 확인하세요.</h2>
+              <p className="font-section-description mt-3 text-sm leading-6 text-white/80">
                 선택한 날짜와 인원은 다음 단계에서 다시 확인할 수 있어요. 지금은 결제되지 않습니다.
               </p>
             </div>
