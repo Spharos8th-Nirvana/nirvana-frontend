@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
 import { communityNotices } from "@/features/community/data/community-notices";
 import { communityPosts } from "@/features/community/data/community-posts";
@@ -12,8 +13,15 @@ import CommunityPostTable from "@/features/community/components/organisms/Commun
 const categories = ["전체", "절밥 세끼", "마음 수행 중", "절로 가는 길", "속세 수다방"];
 const postsPerPage = 5;
 
-export default function CommunityListTemplate() {
-  const [selectedCategory, setSelectedCategory] = useState("전체");
+type CommunityListTemplateProps = {
+  /** 처음 고른 분류 (주소 ?category=). 없거나 모르는 값이면 전체 */
+  initialCategory?: string;
+};
+
+export default function CommunityListTemplate({ initialCategory }: CommunityListTemplateProps) {
+  const [selectedCategory, setSelectedCategory] = useState(
+    initialCategory && categories.includes(initialCategory) ? initialCategory : "전체",
+  );
   const [searchKeyword, setSearchKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [sortType, setSortType] = useState<"latest" | "popular">("latest");
@@ -26,9 +34,7 @@ export default function CommunityListTemplate() {
 
       return matchesCategory && matchesKeyword;
     })
-    .sort((a, b) =>
-      sortType === "popular" ? b.likes - a.likes || b.id - a.id : b.id - a.id,
-    );
+    .sort((a, b) => (sortType === "popular" ? b.likes - a.likes || b.id - a.id : b.id - a.id));
 
   const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
   const paginatedPosts = filteredPosts.slice(
@@ -48,7 +54,6 @@ export default function CommunityListTemplate() {
   return (
     <main className="min-h-screen bg-background">
       <PageHero
-        editorialTypography
         title="커뮤니티"
         description="너바나에서 다양한 경험과 이야기를 나눠보세요."
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
@@ -83,10 +88,23 @@ export default function CommunityListTemplate() {
         />
 
         <CommunityPostTable
-          pinnedNotices={pinnedNotices}
+          notices={pinnedNotices}
           posts={paginatedPosts}
           emptyMessage={emptyMessage}
         />
+
+        <div className="mt-6 flex justify-end">
+          <Link
+            href="/community/write"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4L16.5 3.5Z" />
+            </svg>
+            글쓰기
+          </Link>
+        </div>
 
         <CommunityPagination
           currentPage={currentPage}

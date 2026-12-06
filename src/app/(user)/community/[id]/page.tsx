@@ -1,8 +1,9 @@
 import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
 import { communityPosts } from "@/features/community/data/community-posts";
-import { sanitizeContentHtml } from "@/lib/sanitize-html";
+import CommunityArticle from "@/features/community/components/templates/CommunityArticle";
 import CommunityPostEngagement from "@/features/community/components/organisms/CommunityPostEngagement";
+import ReportMenu from "@/features/community/components/molecules/ReportMenu";
 
 type CommunityPostDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -16,7 +17,6 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
     return (
       <main className="min-h-screen bg-background">
         <PageHero
-          editorialTypography
           title="커뮤니티"
           description="너바나에서 다양한 경험과 이야기를 나눠보세요."
           image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
@@ -31,39 +31,43 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
     );
   }
 
+  // 위치 표시·목록 버튼은 이 글의 분류 목록으로
+  const categoryHref = `/community?category=${encodeURIComponent(post.category)}`;
+  // 목록(최신순)에서 바로 위 = 더 최근 글, 바로 아래 = 더 예전 글
+  const newerPost = communityPosts
+    .filter((item) => item.id > post.id)
+    .sort((a, b) => a.id - b.id)[0];
+  const olderPost = communityPosts
+    .filter((item) => item.id < post.id)
+    .sort((a, b) => b.id - a.id)[0];
+
   return (
     <main className="min-h-screen bg-background">
       <PageHero
-        editorialTypography
         title="커뮤니티"
         description="너바나에서 다양한 경험과 이야기를 나눠보세요."
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
       />
 
-      <div className="mx-auto max-w-5xl px-6 py-16">
-        <section className="border-y border-border py-8">
-          <div className="mb-4 text-sm text-primary">{post.category}</div>
-          <h1 className="text-2xl font-semibold text-ink">{post.title}</h1>
-          <div className="mt-5 flex flex-wrap gap-6 text-sm text-muted">
-            <span>{post.nickname}</span>
-            <span>{post.createdAt}</span>
-            <span>조회수 {post.views}</span>
-          </div>
-        </section>
-
-        <section
-          className="min-h-80 border-b border-border py-10 leading-8 text-ink [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-6 [&_li]:list-disc [&_p]:mb-4"
-          dangerouslySetInnerHTML={{ __html: sanitizeContentHtml(post.content) }}
+      <CommunityArticle
+        key={post.id}
+        listHref={categoryHref}
+        category={post.category}
+        title={post.title}
+        author={post.nickname}
+        date={post.createdAt}
+        views={post.views}
+        content={post.content}
+        headerAction={<ReportMenu targetLabel="게시글" />}
+      >
+        <CommunityPostEngagement
+          postId={post.id}
+          initialLikeCount={post.likes}
+          listHref={categoryHref}
+          newerHref={newerPost ? `/community/${newerPost.id}` : null}
+          olderHref={olderPost ? `/community/${olderPost.id}` : null}
         />
-
-        <CommunityPostEngagement postId={post.id} initialLikeCount={post.likes} />
-
-        <div className="mt-8 flex justify-end">
-          <Link href="/community" className="border border-border px-6 py-3 text-sm hover:bg-surface">
-            목록으로
-          </Link>
-        </div>
-      </div>
+      </CommunityArticle>
     </main>
   );
 }

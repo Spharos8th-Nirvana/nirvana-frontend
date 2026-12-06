@@ -10,7 +10,7 @@ export default function CommentAvatar({ nickname, depth }: CommentAvatarProps) {
   return (
     <div
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-surface text-primary ${sizeClassName}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-sage-05 text-primary ${sizeClassName}`}
     >
       <span className={`font-semibold ${textClassName}`}>{nickname.slice(0, 1)}</span>
     </div>

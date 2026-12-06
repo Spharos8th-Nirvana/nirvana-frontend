@@ -1,12 +1,28 @@
 import type { Metadata } from "next";
 import LoginForm from "@/features/auth/components/organisms/LoginForm";
+import { COMMENT_INPUT_ID, REPLY_INPUT_PREFIX } from "@/features/community/utils/comment-anchor";
 import PageHero from "@/shared/components/layout/PageHero";
 
 export const metadata: Metadata = {
   title: "로그인",
 };
 
-export default function LoginPage() {
+const postReturnPattern = new RegExp(
+  `^/community/[0-9]+(?:#(?:${COMMENT_INPUT_ID}|${REPLY_INPUT_PREFIX}[0-9]+))?$`,
+);
+const writeReturnPath = "/community/write";
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string | string[] }>;
+}) {
+  const { returnTo } = await searchParams;
+  const postPath =
+    typeof returnTo === "string" && (postReturnPattern.test(returnTo) || returnTo === writeReturnPath)
+      ? returnTo
+      : undefined;
+
   return (
     <main className="min-h-screen bg-background">
       <PageHero
@@ -16,7 +32,7 @@ export default function LoginPage() {
       />
 
       <div className="mx-auto max-w-[440px] px-6 py-16 md:py-24">
-        <LoginForm />
+        <LoginForm postPath={postPath} />
       </div>
     </main>
   );

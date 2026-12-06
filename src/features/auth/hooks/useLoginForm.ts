@@ -3,6 +3,7 @@ import { useState } from "react";
 import { getCsrfToken, login } from "@/features/auth/api/login-api";
 import type { LoginFormValues } from "@/features/auth/types/login";
 import { validateEmail } from "@/features/auth/utils/validate-signup";
+import { startMockSession } from "@/shared/hooks/useAuth";
 
 type LoginField = keyof LoginFormValues;
 type LoginErrors = Partial<Record<LoginField, string>>;
@@ -29,7 +30,7 @@ function validateLogin(values: LoginFormValues): LoginErrors {
  * 로그인 화면의 상태와 동작.
  * 화면(LoginForm)은 그리기만 하고, 검사·CSRF 토큰·로그인 요청은 여기서 처리합니다.
  */
-export function useLoginForm() {
+export function useLoginForm(postPath?: string) {
   const router = useRouter();
   const [values, setValues] = useState<LoginFormValues>({ email: "", password: "" });
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -64,7 +65,9 @@ export function useLoginForm() {
     );
 
     if (result.ok) {
-      router.push("/");
+      startMockSession();
+      if (postPath) router.replace(postPath);
+      else router.push("/");
       return null;
     }
 

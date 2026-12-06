@@ -2,7 +2,7 @@ import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
 import { communityNotices } from "@/features/community/data/community-notices";
 import { sortCommunityNotices } from "@/features/community/utils/sort-notices";
-import { sanitizeContentHtml } from "@/lib/sanitize-html";
+import CommunityArticle from "@/features/community/components/templates/CommunityArticle";
 
 type NoticeDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -20,7 +20,6 @@ export default async function NoticeDetailPage({ params }: NoticeDetailPageProps
     return (
       <main className="min-h-screen bg-background">
         <PageHero
-          editorialTypography
           title="공지사항"
           description="너바나의 새로운 소식과 중요한 안내를 확인하세요."
           image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
@@ -41,66 +40,53 @@ export default async function NoticeDetailPage({ params }: NoticeDetailPageProps
   return (
     <main className="min-h-screen bg-background">
       <PageHero
-        editorialTypography
         title="공지사항"
         description="너바나의 새로운 소식과 중요한 안내를 확인하세요."
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
       />
 
-      <div className="mx-auto max-w-5xl px-6 py-16">
-        <section className="border-y border-border py-8">
-          <h1 className="text-2xl font-semibold text-ink">{notice.title}</h1>
-          <div className="mt-4 flex gap-6 text-sm text-muted">
-            <span>관리자</span>
-            <span>{notice.createdAt}</span>
-            <span>조회수 {notice.views}</span>
+      <CommunityArticle
+        key={notice.id}
+        listHref="/community/notices"
+        category="공지사항"
+        title={notice.title}
+        author="관리자"
+        date={notice.createdAt}
+        views={notice.views}
+        content={notice.content}
+        preserveLineBreaks
+      >
+        <nav aria-label="공지사항 글 이동" className="mt-6">
+          <ul className="divide-y divide-border/60 border-y border-border/60 text-sm">
+            {[
+              { label: "다음 글", notice: nextNotice },
+              { label: "이전 글", notice: previousNotice },
+            ].map(({ label, notice: adjacentNotice }) => (
+              <li key={label} className="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-3 py-3">
+                <span className="font-medium text-muted">{label}</span>
+                {adjacentNotice ? (
+                  <Link
+                    href={`/community/notices/${adjacentNotice.id}`}
+                    className="wrap-anywhere font-medium text-ink underline-offset-4 hover:text-primary hover:underline"
+                  >
+                    {adjacentNotice.title}
+                  </Link>
+                ) : (
+                  <span className="text-muted">{label}이 없습니다.</span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex justify-end">
+            <Link
+              href="/community/notices"
+              className="rounded-full bg-subtle px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-sage-05 hover:text-primary"
+            >
+              목록으로
+            </Link>
           </div>
-        </section>
-
-        <section
-          className="min-h-80 border-b border-border py-10 text-ink"
-          dangerouslySetInnerHTML={{ __html: sanitizeContentHtml(notice.content) }}
-        />
-
-        <section className="mt-8 divide-y divide-border border-y border-border">
-          <div className="flex items-center gap-6 py-5 text-sm">
-            <span className="w-16 shrink-0 text-muted">다음 글</span>
-            {nextNotice ? (
-              <Link
-                href={`/community/notices/${nextNotice.id}`}
-                className="text-ink hover:text-primary"
-              >
-                {nextNotice.title}
-              </Link>
-            ) : (
-              <span className="text-muted">다음 글이 없습니다.</span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-6 py-5 text-sm">
-            <span className="w-16 shrink-0 text-muted">이전 글</span>
-            {previousNotice ? (
-              <Link
-                href={`/community/notices/${previousNotice.id}`}
-                className="text-ink hover:text-primary"
-              >
-                {previousNotice.title}
-              </Link>
-            ) : (
-              <span className="text-muted">이전 글이 없습니다.</span>
-            )}
-          </div>
-        </section>
-
-        <div className="mt-8 flex justify-end">
-          <Link
-            href="/community/notices"
-            className="border border-border px-6 py-3 text-sm hover:bg-surface"
-          >
-            목록으로
-          </Link>
-        </div>
-      </div>
+        </nav>
+      </CommunityArticle>
     </main>
   );
 }

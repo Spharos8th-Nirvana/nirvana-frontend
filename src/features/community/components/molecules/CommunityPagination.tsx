@@ -19,7 +19,7 @@ export default function CommunityPagination({
         type="button"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="border border-border px-4 py-2 text-sm text-muted disabled:cursor-not-allowed disabled:opacity-30"
+        className="rounded-full px-4 py-2 text-sm text-muted transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted"
       >
         이전
       </button>
@@ -30,10 +30,10 @@ export default function CommunityPagination({
           type="button"
           aria-current={currentPage === page ? "page" : undefined}
           onClick={() => onPageChange(page)}
-          className={`border px-4 py-2 text-sm ${
+          className={`flex size-10 items-center justify-center rounded-full text-sm transition-colors ${
             currentPage === page
-              ? "border-primary bg-primary text-white"
-              : "border-border bg-white text-muted hover:border-primary"
+              ? "bg-primary font-semibold text-white"
+              : "text-muted hover:bg-subtle hover:text-primary"
           }`}
         >
           {page}
@@ -44,7 +44,7 @@ export default function CommunityPagination({
         type="button"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="border border-border px-4 py-2 text-sm text-muted disabled:cursor-not-allowed disabled:opacity-30"
+        className="rounded-full px-4 py-2 text-sm text-muted transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted"
       >
         다음
       </button>
