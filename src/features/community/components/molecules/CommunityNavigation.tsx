@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 type CommunityNavigationProps = {
-  activePage: "community" | "notices";
+  activePage: "community" | "notices" | "faq";
 };
 
 const navigationItems = [
