@@ -46,7 +46,7 @@ export default function PassportNotePage({
       </svg>
 
       <p className="relative text-[11px] tracking-[0.32em] text-muted">{englishName}</p>
-      <h3 className="relative mt-2 flex items-baseline gap-3 font-(family-name:--font-passport-title) text-[28px] font-semibold tracking-[0.06em]">
+      <h3 className="relative mt-2 flex items-baseline gap-3 font-(family-name:--font-passport-title) text-[28px] font-normal tracking-[0.06em]">
         {title}
         {hanja && <span className="text-base font-normal text-muted">{hanja}</span>}
       </h3>
@@ -54,7 +54,7 @@ export default function PassportNotePage({
         <span className="min-w-0 truncate">{description}</span>
         <span className="shrink-0">
           모은 스탬프{" "}
-          <strong className="font-(family-name:--font-passport-number) text-lg font-semibold text-[#a33a2c]">
+          <strong className="font-passport-number text-lg font-semibold text-[#a33a2c]">
             {collectedCount}
           </strong>
         </span>
@@ -94,7 +94,7 @@ export default function PassportNotePage({
                 )}
               </span>
               {isCollected && (
-                <strong className="font-(family-name:--font-passport-title) text-[15px] font-semibold tracking-[0.06em]">
+                <strong className="font-(family-name:--font-passport-title) text-[15px] font-normal tracking-[0.06em]">
                   {item.templeName}
                 </strong>
               )}

@@ -1,9 +1,14 @@
-import type { CommunityComment } from "@/features/community/types/comment";
+import type { CommunityComment } from "@/features/community/types/community";
 import CommentForm from "@/features/community/components/molecules/CommentForm";
 import CommentItem from "@/features/community/components/molecules/CommentItem";
 
 type CommentSectionProps = {
+  /** 원댓글 목록 (답글은 각 댓글의 replies 안에) */
   comments: CommunityComment[];
+  /** 답글까지 더한 댓글 수 */
+  commentCount: number;
+  /** 댓글을 불러오지 못했을 때 보일 문구 */
+  errorMessage: string | null;
   newComment: string;
   setNewComment: (value: string) => void;
   handleAddComment: () => void;
@@ -11,17 +16,17 @@ type CommentSectionProps = {
 
 export default function CommentSection({
   comments,
+  commentCount,
+  errorMessage,
   newComment,
   setNewComment,
   handleAddComment,
 }: CommentSectionProps) {
-  const rootComments = comments.filter((comment) => comment.depth === 0);
-
   return (
     <section className="mt-14">
       <div className="mb-8 flex items-center gap-2">
-        <h2 className="text-lg font-semibold text-ink">댓글</h2>
-        <span className="text-sm text-muted">{comments.length}</span>
+        <h2 className="text-lg font-section-title font-normal text-ink">댓글</h2>
+        <span className="text-sm text-muted">{commentCount}</span>
       </div>
 
       <CommentForm
@@ -31,8 +36,13 @@ export default function CommentSection({
       />
 
       <div className="border-t border-border">
-        {rootComments.map((comment) => (
-          <CommentItem key={comment.id} comment={comment} comments={comments} />
+        {errorMessage && (
+          <p className="border-b border-border py-10 text-center text-sm text-muted">
+            {errorMessage}
+          </p>
+        )}
+        {comments.map((comment) => (
+          <CommentItem key={comment.commentUuid} comment={comment} />
         ))}
       </div>
     </section>

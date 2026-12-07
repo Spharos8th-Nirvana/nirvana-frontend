@@ -6,22 +6,20 @@ export default function TemplesPage() {
   return (
     <main className="min-h-screen bg-white">
       {/* 메인 비주얼 */}
-      {/* 메인 비주얼 */}
       <PageHero
+        editorialTypography
         title="사찰 찾기"
         description="템플스테이, 명상, 요가, 사찰 음식, 문화 활동을 검색하고 예약하세요."
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
       />
 
       {/* 검색 및 필터 */}
-      <section className="px-5 py-20 md:px-10">
+      <section className="px-5 pt-36 pb-20 md:px-10">
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
-            <p className="text-sm font-semibold text-primary">FILTER</p>
+            <h2 className="text-3xl font-section-title font-normal text-primary">조건으로 사찰 찾기</h2>
 
-            <h2 className="mt-4 text-3xl font-bold text-primary">조건으로 사찰 찾기</h2>
-
-            <p className="mt-5 text-sm text-muted">지역과 키워드로 원하는 사찰을 찾아보세요.</p>
+            <p className="font-section-description mt-3 text-sm text-muted">지역과 키워드로 원하는 사찰을 찾아보세요.</p>
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -56,7 +54,7 @@ export default function TemplesPage() {
       <section className="px-5 pb-24 md:px-10">
         <div className="mx-auto max-w-6xl">
           <div className="flex items-center justify-between border-b border-border pb-4">
-            <h2 className="text-xl font-bold text-primary">사찰 목록</h2>
+            <h2 className="text-xl font-section-title font-normal text-primary">사찰 목록</h2>
 
             <p className="text-sm text-muted">총 {temples.length}개</p>
           </div>

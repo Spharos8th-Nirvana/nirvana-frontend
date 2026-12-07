@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { logoutAction } from "@/actions/auth";
+import { usePathname } from "next/navigation";
 
 const navItems = [
   { label: "사찰", href: "/temples" },
@@ -10,7 +12,13 @@ const navItems = [
   { label: "ABOUT", href: "/about" },
 ];
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  /** 로그인 상태. 서버(layout)가 내 계정 API로 확인해서 넘깁니다. */
+  isLoggedIn: boolean;
+};
+
+export function SiteHeader({ isLoggedIn }: SiteHeaderProps) {
+  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
@@ -56,21 +64,25 @@ export function SiteHeader() {
   const headerTone = isScrolled
     ? "border-border bg-white/95 text-primary shadow-sm backdrop-blur-lg"
     : "border-border bg-white/95 text-primary shadow-sm backdrop-blur-lg over-hero:border-white/20 over-hero:bg-transparent over-hero:text-white over-hero:shadow-none over-hero:backdrop-blur-none";
-  const textColor = isScrolled
-    ? "text-primary"
-    : "text-primary over-hero:text-white";
-  const separatorColor = isScrolled
-    ? "text-sage-05"
-    : "text-sage-05 over-hero:text-white/50";
-  const subTextColor = isScrolled
-    ? "text-primary/60"
-    : "text-primary/60 over-hero:text-white/60";
+  const textColor = isScrolled ? "text-primary" : "text-primary over-hero:text-white";
+  const separatorColor = isScrolled ? "text-sage-05" : "text-sage-05 over-hero:text-white/50";
+  const subTextColor = isScrolled ? "text-primary/60" : "text-primary/60 over-hero:text-white/60";
   const loginTone = isScrolled
     ? "border-primary hover:bg-primary hover:!text-white"
     : "border-primary hover:bg-primary hover:!text-white over-hero:border-white over-hero:hover:bg-white over-hero:hover:!text-primary";
   const mobileMenuTone = isScrolled
     ? "border-border bg-background"
     : "border-border bg-background over-hero:border-white/20 over-hero:bg-primary/95 over-hero:backdrop-blur-md";
+
+  const navigation = navItems.map((item) => {
+    const current = pathname === item.href
+      ? "page"
+      : pathname?.startsWith(`${item.href}/`)
+        ? "location"
+        : undefined;
+
+    return { ...item, current } as const;
+  });
 
   return (
     <header
@@ -81,20 +93,18 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6 md:px-10">
         {/* 로고 */}
-        <Link
-          href="/"
-          className={`font-serif text-2xl font-bold tracking-wide ${textColor}`}
-        >
+        <Link href="/" className={`font-serif text-2xl font-bold tracking-wide ${textColor}`}>
           NIRVANA
         </Link>
 
         {/* 데스크톱 메뉴 */}
         <nav className="hidden translate-y-0.5 items-center gap-8 md:flex">
-          {navItems.map((item) => (
+          {navigation.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className={`relative text-sm font-bold after:absolute after:-bottom-1 after:left-1/2 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 after:ease-out hover:font-bold hover:after:left-0 hover:after:w-full ${textColor}`}
+              aria-current={item.current}
+              className={`relative text-sm font-bold after:absolute after:-bottom-1 after:h-px after:bg-current after:transition-all after:duration-300 after:ease-out ${item.current ? "after:left-0 after:w-full" : "after:left-1/2 after:w-0 hover:after:left-0 hover:after:w-full focus-visible:after:left-0 focus-visible:after:w-full"} ${textColor}`}
             >
               {item.label}
             </Link>
@@ -104,9 +114,7 @@ export function SiteHeader() {
         {/* 오른쪽 메뉴 */}
         <div className="flex items-center gap-3">
           {/* 언어 선택 */}
-          <div
-            className={`hidden items-center gap-2 text-xs sm:flex ${textColor}`}
-          >
+          <div className={`hidden items-center gap-2 text-xs sm:flex ${textColor}`}>
             <button type="button" className="font-semibold">
               KR
             </button>
@@ -116,13 +124,32 @@ export function SiteHeader() {
             </button>
           </div>
 
-          {/* 로그인 */}
-          <Link
-            href="/login"
-            className={`rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
-          >
-            로그인
-          </Link>
+          {/* 로그인 전: 로그인 / 로그인 후: 마이페이지·로그아웃 */}
+          {isLoggedIn ? (
+            <>
+              <Link
+                href="/mypage"
+                className={`hidden text-xs font-semibold sm:inline ${textColor}`}
+              >
+                마이페이지
+              </Link>
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className={`cursor-pointer rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
+                >
+                  로그아웃
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className={`rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
+            >
+              로그인
+            </Link>
+          )}
 
           {/* 모바일 햄버거 버튼 */}
           <button
@@ -140,17 +167,15 @@ export function SiteHeader() {
 
       {/* 모바일 메뉴 */}
       {isMenuOpen && (
-        <nav
-          id="mobile-menu"
-          className={`border-t px-6 py-4 md:hidden ${mobileMenuTone}`}
-        >
+        <nav id="mobile-menu" className={`border-t px-6 py-4 md:hidden ${mobileMenuTone}`}>
           <div className="flex flex-col gap-4">
-            {navItems.map((item) => (
+            {navigation.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
+                aria-current={item.current}
                 onClick={() => setIsMenuOpen(false)}
-                className={`text-sm font-medium transition-all hover:font-bold ${textColor}`}
+                className={`text-sm font-medium transition-all hover:font-bold ${item.current ? "underline underline-offset-4" : ""} ${textColor}`}
               >
                 {item.label}
               </Link>

@@ -13,7 +13,7 @@ export default function TempleNotices({
   return (
     <section>
       <div className="mb-8 flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-primary">공지사항</h2>
+        <h2 className="text-2xl font-section-title font-normal text-primary">공지사항</h2>
         <span className="text-sm text-muted">전체 {notices.length}건</span>
       </div>
 

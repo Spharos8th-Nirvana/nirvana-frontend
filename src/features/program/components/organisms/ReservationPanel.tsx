@@ -148,7 +148,7 @@ export default function ReservationPanel({
 
   return (
     <div className="sticky top-28 self-start rounded-lg border border-border bg-white p-6">
-      <h2 className="text-lg font-bold text-ink">나의 고요를 예약하세요</h2>
+      <h2 className="text-lg font-section-title font-normal text-ink">나의 고요를 예약하세요</h2>
 
       {/* 입실일 선택 */}
       <div className="mt-6">

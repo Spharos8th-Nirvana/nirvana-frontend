@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { getMyAccount } from "@/features/auth/api/login-api";
 import { SiteHeader } from "@/shared/components/layout/SiteHeader";
 import { SiteFooter } from "@/shared/components/layout/SiteFooter";
 
@@ -6,11 +7,13 @@ type UserLayoutProps = Readonly<{
   children: ReactNode;
 }>;
 
-/** 사용자 화면 공통 레이아웃: 헤더와 푸터를 붙입니다. */
-export default function UserLayout({ children }: UserLayoutProps) {
+/** 사용자 화면 공통 레이아웃: 헤더와 푸터를 붙입니다. 헤더에는 로그인 상태를 넘깁니다. */
+export default async function UserLayout({ children }: UserLayoutProps) {
+  const myAccount = await getMyAccount();
+
   return (
     <>
-      <SiteHeader />
+      <SiteHeader isLoggedIn={myAccount !== null} />
       {children}
       <SiteFooter />
     </>
