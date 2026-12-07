@@ -86,7 +86,7 @@ export default function CommunityPostTable({
               공지
             </span>
             <Link
-              href={`/community/notices/${notice.postUuid}`}
+              href={`/community/notices/${notice.postUuid}?from=community`}
               className="min-w-0 wrap-anywhere hover:underline"
             >
               {notice.title}

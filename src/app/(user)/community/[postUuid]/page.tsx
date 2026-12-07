@@ -2,9 +2,23 @@ import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
 import { formatDateTime } from "@/shared/utils/format-date";
 import { ApiError } from "@/lib/api/server-api-client";
-import { sanitizeContentHtml } from "@/lib/sanitize-html";
-import { getComments, getLoadErrorMessage, getPost } from "@/features/community/api/community-api";
+import {
+  COMMUNITY_BOARD_CODE,
+  getComments,
+  getLoadErrorMessage,
+  getPost,
+  getPosts,
+} from "@/features/community/api/community-api";
+import CommunityNavigation, {
+  COMMUNITY_MENU_HASH,
+} from "@/features/community/components/molecules/CommunityNavigation";
 import CommunityPostEngagement from "@/features/community/components/organisms/CommunityPostEngagement";
+import CommunityArticle from "@/features/community/components/templates/CommunityArticle";
+import { findAdjacentPosts } from "@/features/community/utils/adjacent-posts";
+import { buildCommunityListHref } from "@/features/community/utils/community-list-query";
+
+/** 윗글·아랫글을 찾을 때 받는 최신 글 수 (API 최대값) */
+const NEIGHBOR_POST_COUNT = 100;
 
 type CommunityPostDetailPageProps = {
   params: Promise<{ postUuid: string }>;
@@ -20,9 +34,13 @@ function PostMessage({ message }: { message: string }) {
         description="너바나에서 다양한 경험과 이야기를 나눠보세요."
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
       />
+      <CommunityNavigation activePage="community" />
       <div className="mx-auto max-w-5xl px-6 py-20 text-center">
         <p className="text-muted">{message}</p>
-        <Link href="/community" className="mt-6 inline-block text-primary hover:underline">
+        <Link
+          href={`/community${COMMUNITY_MENU_HASH}`}
+          className="mt-6 inline-block text-primary hover:underline"
+        >
           목록으로 돌아가기
         </Link>
       </div>
@@ -32,9 +50,11 @@ function PostMessage({ message }: { message: string }) {
 
 export default async function CommunityPostDetailPage({ params }: CommunityPostDetailPageProps) {
   const { postUuid } = await params;
-  const [postResult, commentsResult] = await Promise.allSettled([
+  const [postResult, commentsResult, listResult] = await Promise.allSettled([
     getPost(postUuid),
     getComments(postUuid),
+    // 윗글·아랫글: 이전·다음 글 API가 없어 최신 글 목록에서 찾습니다.
+    getPosts(COMMUNITY_BOARD_CODE, { sortBy: "LATEST", page: 0, size: NEIGHBOR_POST_COUNT }),
   ]);
 
   if (postResult.status === "rejected") {
@@ -58,6 +78,18 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
     console.error("[community] 댓글을 불러오지 못했습니다.", String(commentsResult.reason));
   }
 
+  // 목록 버튼·위치 표시는 이 글의 분류 목록으로
+  const listHref = `${buildCommunityListHref({
+    category: post.categoryUuid,
+    keyword: "",
+    sort: "latest",
+    page: 1,
+  })}${COMMUNITY_MENU_HASH}`;
+  const { newer, older } = findAdjacentPosts(
+    listResult.status === "fulfilled" ? listResult.value.content : [],
+    post.postUuid,
+  );
+
   return (
     <main className="min-h-screen bg-background">
       <PageHero
@@ -66,25 +98,17 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
         description="너바나에서 다양한 경험과 이야기를 나눠보세요."
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
       />
+      <CommunityNavigation activePage="community" />
 
-      <div className="mx-auto max-w-5xl px-6 py-16">
-        <section className="border-y border-border py-8">
-          {post.categoryName && (
-            <div className="mb-4 text-sm text-primary">{post.categoryName}</div>
-          )}
-          <h1 className="text-2xl font-semibold text-ink">{post.title}</h1>
-          <div className="mt-5 flex flex-wrap gap-6 text-sm text-muted">
-            <span>{post.authorName}</span>
-            <span>{formatDateTime(post.publishedAt ?? post.createdAt)}</span>
-            <span>조회수 {post.viewCount}</span>
-          </div>
-        </section>
-
-        <section
-          className="min-h-80 border-b border-border py-10 leading-8 text-ink [&_img]:my-6 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-2xl [&_a]:text-primary [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-sage-03 [&_blockquote]:pl-4 [&_blockquote]:text-muted [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_li]:ml-6 [&_li]:list-disc [&_p]:mb-4"
-          dangerouslySetInnerHTML={{ __html: sanitizeContentHtml(post.content) }}
-        />
-
+      <CommunityArticle
+        listHref={listHref}
+        category={post.categoryName}
+        title={post.title}
+        authorName={post.authorName}
+        dateText={formatDateTime(post.publishedAt ?? post.createdAt)}
+        viewCount={post.viewCount}
+        contentHtml={post.content}
+      >
         <CommunityPostEngagement
           initialLikeCount={post.likeCount}
           commentCount={post.commentCount}
@@ -92,17 +116,11 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
           commentsErrorMessage={
             commentsResult.status === "rejected" ? "댓글을 불러오지 못했어요." : null
           }
+          listHref={listHref}
+          newerHref={newer ? `/community/${newer.postUuid}` : null}
+          olderHref={older ? `/community/${older.postUuid}` : null}
         />
-
-        <div className="mt-8 flex justify-end">
-          <Link
-            href="/community"
-            className="border border-border px-6 py-3 text-sm hover:bg-surface"
-          >
-            목록으로
-          </Link>
-        </div>
-      </div>
+      </CommunityArticle>
     </main>
   );
 }
