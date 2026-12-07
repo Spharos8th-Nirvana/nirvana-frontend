@@ -12,6 +12,7 @@ import {
 import CommunityNavigation, {
   COMMUNITY_MENU_HASH,
 } from "@/features/community/components/molecules/CommunityNavigation";
+import DeletePostButton from "@/features/community/components/molecules/DeletePostButton";
 import CommunityPostEngagement from "@/features/community/components/organisms/CommunityPostEngagement";
 import CommunityArticle from "@/features/community/components/templates/CommunityArticle";
 import { findAdjacentPosts } from "@/features/community/utils/adjacent-posts";
@@ -23,6 +24,10 @@ const NEIGHBOR_POST_COUNT = 100;
 type CommunityPostDetailPageProps = {
   params: Promise<{ postUuid: string }>;
 };
+
+/** 작성자 메뉴 버튼 모양 */
+const ownerActionClassName =
+  "rounded-full px-3 py-1 text-sm font-medium transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 /** 글을 보여 줄 수 없을 때 (없는 글, 삭제·숨김 글, 서버 오류) */
 function PostMessage({ message }: { message: string }) {
@@ -108,6 +113,23 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
         dateText={formatDateTime(post.publishedAt ?? post.createdAt)}
         viewCount={post.viewCount}
         contentHtml={post.content}
+        actions={
+          // 화면 표시용 조건입니다. 수정 화면과 삭제 요청에서 서버가 로그인·작성자를 다시 확인합니다.
+          post.mine ? (
+            <>
+              <Link
+                href={`/community/${post.postUuid}/edit`}
+                className={`${ownerActionClassName} text-ink-control`}
+              >
+                수정
+              </Link>
+              <DeletePostButton
+                postUuid={post.postUuid}
+                className={`${ownerActionClassName} text-error`}
+              />
+            </>
+          ) : undefined
+        }
       >
         <CommunityPostEngagement
           initialLikeCount={post.likeCount}
