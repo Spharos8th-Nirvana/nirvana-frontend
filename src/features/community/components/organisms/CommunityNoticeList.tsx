@@ -1,44 +1,31 @@
-import Link from "next/link";
-import type { CommunityNotice } from "@/features/community/data/community-notices";
+import type { CommunityPostSummary } from "@/features/community/types/community";
+import CommunityPostTable from "@/features/community/components/organisms/CommunityPostTable";
 
 type CommunityNoticeListProps = {
-  notices: CommunityNotice[];
+  notices: CommunityPostSummary[];
+  /** 첫 줄의 번호. 전체 공지 수에서 거꾸로 셉니다. */
+  firstNumber: number;
+  /** 공지가 없거나 불러오지 못했을 때 보일 문구 */
+  emptyMessage: string;
 };
 
-export default function CommunityNoticeList({ notices }: CommunityNoticeListProps) {
+function noticeHref(postUuid: string): string {
+  return `/community/notices/${postUuid}`;
+}
+
+/** 공지사항 목록. 커뮤니티 목록과 같은 표 모양을 씁니다. */
+export default function CommunityNoticeList({
+  notices,
+  firstNumber,
+  emptyMessage,
+}: CommunityNoticeListProps) {
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-[700px]">
-        <div className="grid grid-cols-[80px_minmax(320px,1fr)_140px_100px] border-y border-border bg-subtle py-4 text-center text-sm font-semibold text-ink">
-          <span>번호</span>
-          <span>제목</span>
-          <span>날짜</span>
-          <span>조회수</span>
-        </div>
-
-        {notices.map((notice) => (
-          <div
-            key={notice.id}
-            className="grid grid-cols-[80px_minmax(320px,1fr)_140px_100px] items-center border-b border-border py-5 text-center text-sm"
-          >
-            <span className="font-semibold text-primary">{notice.isPinned ? "공지" : notice.id}</span>
-            <Link
-              href={`/community/notices/${notice.id}`}
-              className="px-4 text-left font-medium text-ink hover:text-primary"
-            >
-              {notice.title}
-            </Link>
-            <span className="text-muted">{notice.createdAt}</span>
-            <span className="text-muted">{notice.views}</span>
-          </div>
-        ))}
-
-        {notices.length === 0 && (
-          <div className="border-b border-border py-16 text-center text-sm text-muted">
-            등록된 공지사항이 없습니다.
-          </div>
-        )}
-      </div>
-    </div>
+    <CommunityPostTable
+      posts={notices}
+      firstNumber={firstNumber}
+      emptyMessage={emptyMessage}
+      postHrefOf={noticeHref}
+      categoryLabel="공지사항"
+    />
   );
 }

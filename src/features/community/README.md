@@ -20,6 +20,14 @@
 - 날짜는 공통 날짜 표시 함수 `shared/utils/format-date.ts`(한국 시간)로 보여 줍니다
 - 아직 임시: 좋아요와 댓글 등록은 화면에서만 바뀝니다(로그인 연결 후 API 연결). 고정 공지·공지사항·자주 묻는 질문은 임시 데이터입니다
 
+## 커뮤니티 글쓰기 (`/community/write`)
+
+- 목록의 글쓰기 버튼과 글쓰기 화면은 게시판의 `canWrite`가 true일 때만 보입니다. 로그인 연결 전에는 비회원이라 "로그인한 회원만 글을 쓸 수 있어요"가 나옵니다
+- `templates/CommunityWriteTemplate` + `hooks/useCommunityPostForm`: 카테고리(게시판이 카테고리를 쓰면 필수), 제목(200자), 내용(공통 에디터 `shared/components/editor/RichTextEditor`, 사진 버튼 없음). 등록하면 그 글 상세로, 임시저장하면 완료 화면(내가 쓴 글로 링크)
+- `utils/validate-post.ts`: Zod 입력 규칙. 화면 검사와 Server Action 검사에 함께 씀
+- `src/actions/community-post.ts`의 `createCommunityPostAction`: 입력을 다시 검사하고 `POST /api/v1/boards/{boardCode}/posts`(`status` DRAFT·PUBLISHED)를 부릅니다. 401·403·400 등은 화면 문구로 바꿔 돌려줍니다
+- 아직 남은 것: 로그인 확인과 토큰 전달(로그인 연결 Issue). 지금은 로그인 정보 없이 요청해서 백엔드가 401로 막습니다
+
 의존 방향은 atom에서 template 쪽으로만 흐릅니다. 게시글·공지 데이터와 타입은 이 feature 안에 두고, 다른 기능에서 재사용이 확인된 UI만 shared로 올립니다.
 
 ## 마이페이지 게시글 (`/mypage/posts`, 임시 데이터)

@@ -22,7 +22,7 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
 
   return (
     <>
-      <div className="flex flex-wrap gap-3 border-b border-border pb-6">
+      <div className="flex flex-wrap gap-2">
         {categoryLinks.map((category) => {
           const isActive = query.category === category.categoryUuid;
 
@@ -35,10 +35,10 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
                 page: 1,
               })}
               aria-current={isActive ? "page" : undefined}
-              className={`rounded-sm border px-5 py-3 text-sm font-medium transition-colors ${
+              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? "border-primary bg-primary !text-white"
-                  : "border-border bg-white text-muted hover:border-primary hover:text-primary"
+                  ? "border-primary bg-primary font-semibold !text-white"
+                  : "border-border bg-white text-ink hover:border-primary hover:text-primary"
               }`}
             >
               {category.name}
@@ -47,11 +47,14 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
         })}
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <CommunitySortSelect query={query} />
 
         {/* 검색하면 1쪽부터 다시 봅니다. 고른 카테고리·정렬은 그대로 둡니다. */}
-        <Form action="/community" className="flex w-full max-w-xl sm:w-auto">
+        <Form
+          action="/community"
+          className="flex w-full max-w-xl items-center rounded-full border border-border bg-white p-1 pl-5 transition-colors focus-within:border-primary sm:w-auto"
+        >
           {query.category && <input type="hidden" name="category" value={query.category} />}
           {query.sort === "likes" && <input type="hidden" name="sort" value="likes" />}
           <label htmlFor="community-keyword" className="sr-only">
@@ -65,11 +68,11 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
             defaultValue={query.keyword}
             maxLength={KEYWORD_MAX_LENGTH}
             placeholder="게시글 제목을 검색하세요."
-            className="min-w-0 flex-1 border border-border bg-white px-4 py-3 text-sm text-ink outline-none focus:border-primary sm:w-80"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted/70 sm:w-72"
           />
           <button
             type="submit"
-            className="bg-primary px-5 text-sm font-semibold !text-white transition-colors hover:bg-primary-hover"
+            className="shrink-0 rounded-full bg-primary px-5 py-2 text-sm font-semibold !text-white transition-colors hover:bg-primary-hover"
           >
             검색
           </button>

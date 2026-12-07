@@ -23,6 +23,8 @@ export default function CommunitySortSelect({ query }: CommunitySortSelectProps)
       <SelectField
         id="community-sort"
         value={query.sort}
+        wrapperClassName="w-32"
+        className="h-11 rounded-full! pl-4"
         onChange={(event) => {
           const sort = event.target.value === "likes" ? "likes" : "latest";
           router.push(buildCommunityListHref({ ...query, sort, page: 1 }));

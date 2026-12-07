@@ -9,16 +9,22 @@ import type {
   CommunityPostDetailResponse,
   CommunityPostSort,
   CommunityPostSummary,
+  CreateCommunityPostRequest,
+  CreateCommunityPostResponse,
   PageResponse,
 } from "@/features/community/types/community";
 
 /**
- * 커뮤니티 읽기 API (서버에서만 부름). 비회원으로 부르므로 로그인 헤더를 보내지 않습니다.
+ * 커뮤니티 API (서버에서만 부름). 프론트는 로그인 헤더(X-User-Id 등)를 직접 보내지 않습니다.
+ * 읽기는 비회원으로 부릅니다. 글쓰기의 로그인 정보는 로그인 연결 Issue에서 serverApiRequest에 붙입니다.
  * 경로는 팀 API 규칙(07-api.md)의 공개 경로 /api/v1/{리소스}입니다.
  */
 
 /** 커뮤니티 화면이 보여 주는 게시판 */
 export const COMMUNITY_BOARD_CODE = "COMMUNITY";
+
+/** 공지사항 게시판 */
+export const NOTICE_BOARD_CODE = "NOTICE";
 
 /** 한 쪽에 보일 글 수 (API 기본값과 같음) */
 export const COMMUNITY_PAGE_SIZE = 20;
@@ -48,17 +54,18 @@ export type GetPostsParams = {
   sortBy: CommunityPostSort;
   /** 0부터 */
   page: number;
+  /** 한 쪽 글 수. 없으면 COMMUNITY_PAGE_SIZE (API 최대 100) */
+  size?: number;
 };
-
 /** 게시판의 공개 글 목록 */
 export function getPosts(
   boardCode: string,
-  { categoryUuid, keyword, sortBy, page }: GetPostsParams,
+  { categoryUuid, keyword, sortBy, page, size = COMMUNITY_PAGE_SIZE }: GetPostsParams,
 ): Promise<PageResponse<CommunityPostSummary>> {
   const query = new URLSearchParams({
     sortBy,
     page: String(page),
-    size: String(COMMUNITY_PAGE_SIZE),
+    size: String(size),
   });
   if (categoryUuid) query.set("categoryUuid", categoryUuid);
   if (keyword) query.set("keyword", keyword);
@@ -75,6 +82,22 @@ export function getPost(postUuid: string): Promise<CommunityPostDetailResponse> 
 export function getComments(postUuid: string): Promise<PageResponse<CommunityComment>> {
   const query = new URLSearchParams({ page: "0", size: String(COMMENT_PAGE_SIZE) });
   return getData(`/api/v1/posts/${encodeURIComponent(postUuid)}/comments?${query}`);
+}
+
+/** 글쓰기 (임시저장 또는 바로 공개) */
+export async function createPost(
+  boardCode: string,
+  request: CreateCommunityPostRequest,
+): Promise<CreateCommunityPostResponse> {
+  const response = await serverApiRequest<ApiResponse<CreateCommunityPostResponse>>(
+    `/api/v1/boards/${encodeURIComponent(boardCode)}/posts`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    },
+  );
+  return response.data;
 }
 
 /** 불러오기에 실패했을 때 화면에 보일 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
