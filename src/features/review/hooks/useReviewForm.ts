@@ -2,11 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { createReview } from "@/features/review/api/review-api";
-import type {
-  ReviewEditorHandle,
-  ReviewFormErrors,
-  ReviewFormValues,
-} from "@/features/review/types/review";
+import type { RichTextEditorHandle } from "@/shared/components/editor/RichTextEditor";
+import type { ReviewFormErrors, ReviewFormValues } from "@/features/review/types/review";
 import { validateReview } from "@/features/review/utils/validate-review";
 
 type SubmitStatus = "idle" | "submitting" | "done";
@@ -22,7 +19,7 @@ export function useReviewForm(bookingUuid: string) {
   const [submitError, setSubmitError] = useState<string>();
 
   const titleRef = useRef<HTMLInputElement>(null);
-  const editorRef = useRef<ReviewEditorHandle>(null);
+  const editorRef = useRef<RichTextEditorHandle>(null);
 
   const setTitle = (title: string) => {
     setValues((prev) => ({ ...prev, title }));
