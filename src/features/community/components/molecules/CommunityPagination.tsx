@@ -27,13 +27,16 @@ export default function CommunityPagination({
   const lastPage = Math.min(firstPage + PAGE_WINDOW - 1, totalPages);
   const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, index) => firstPage + index);
 
-  const stepClassName = "border border-border px-4 py-2 text-sm text-muted";
+  const stepClassName = "rounded-full px-4 py-2 text-sm text-muted";
   const disabledClassName = `${stepClassName} cursor-not-allowed opacity-30`;
 
   return (
     <nav aria-label="게시글 페이지" className="mt-8 flex items-center justify-center gap-2">
       {currentPage > 1 ? (
-        <Link href={hrefOf(currentPage - 1)} className={`${stepClassName} hover:border-primary`}>
+        <Link
+          href={hrefOf(currentPage - 1)}
+          className={`${stepClassName} transition-colors hover:text-primary`}
+        >
           이전
         </Link>
       ) : (
@@ -47,10 +50,10 @@ export default function CommunityPagination({
           key={page}
           href={hrefOf(page)}
           aria-current={currentPage === page ? "page" : undefined}
-          className={`border px-4 py-2 text-sm ${
+          className={`flex size-10 items-center justify-center rounded-full text-sm transition-colors ${
             currentPage === page
-              ? "border-primary bg-primary !text-white"
-              : "border-border bg-white text-muted hover:border-primary"
+              ? "bg-primary font-semibold !text-white"
+              : "text-muted hover:bg-subtle hover:text-primary"
           }`}
         >
           {page}
@@ -58,7 +61,10 @@ export default function CommunityPagination({
       ))}
 
       {currentPage < totalPages ? (
-        <Link href={hrefOf(currentPage + 1)} className={`${stepClassName} hover:border-primary`}>
+        <Link
+          href={hrefOf(currentPage + 1)}
+          className={`${stepClassName} transition-colors hover:text-primary`}
+        >
           다음
         </Link>
       ) : (
