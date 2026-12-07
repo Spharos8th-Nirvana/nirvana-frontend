@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
+import type { RichTextEditorImageUpload } from "@/shared/components/editor/RichTextEditor";
 
 type ToolbarButtonProps = {
   label: string;
@@ -48,14 +49,17 @@ function Divider() {
 
 type RichTextEditorToolbarProps = {
   editor: Editor;
-  /** "사진 넣기 (준비 중)" 자리를 보일지 */
+  /** 업로드 기능이 없는 화면에서 사진 버튼 자리를 보일지 */
   showImagePlaceholder?: boolean;
+  /** 파일을 업로드하고 mediaUrl을 반환합니다. */
+  onImageUpload?: RichTextEditorImageUpload;
 };
 
 /** 서식 버튼 묶음 (굵게·기울임·밑줄·소제목·목록·인용·링크) */
 export default function RichTextEditorToolbar({
   editor,
   showImagePlaceholder = false,
+  onImageUpload,
 }: RichTextEditorToolbarProps) {
   // 커서가 움직이거나 글이 바뀔 때마다 지금 적용된 서식을 다시 읽어 버튼 상태에 반영합니다.
   const active = useEditorState({
@@ -89,6 +93,39 @@ export default function RichTextEditorToolbar({
     }
 
     editor.chain().focus().setLink({ href: url.trim() }).run();
+  };
+
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
+  const handleImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    // 같은 파일을 다시 선택할 수 있도록 input 값을 초기화합니다.
+    event.target.value = "";
+
+    if (!file || !onImageUpload) {
+      return;
+    }
+
+    setIsUploadingImage(true);
+
+    try {
+      const mediaUrl = await onImageUpload(file);
+
+      if (mediaUrl) {
+        editor
+          .chain()
+          .focus()
+          .setImage({
+            src: mediaUrl,
+            alt: file.name,
+          })
+          .run();
+      }
+    } finally {
+      setIsUploadingImage(false);
+    }
   };
 
   return (
@@ -148,13 +185,33 @@ export default function RichTextEditorToolbar({
       <ToolbarButton label="링크" isActive={active.link} onClick={toggleLink}>
         <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />
       </ToolbarButton>
-      {/* 사진 넣기는 업로드 API가 정해지면 연결합니다. */}
-      {showImagePlaceholder && (
-        <ToolbarButton label="사진 넣기 (준비 중)" disabled>
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <circle cx="9" cy="10" r="1.5" />
-          <path d="M21 16l-5-5-8 8" />
-        </ToolbarButton>
+      {onImageUpload ? (
+        <>
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            onChange={(event) => void handleImageChange(event)}
+          />
+          <ToolbarButton
+            label={isUploadingImage ? "사진 업로드 중" : "사진 넣기"}
+            disabled={isUploadingImage}
+            onClick={() => imageInputRef.current?.click()}
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="9" cy="10" r="1.5" />
+            <path d="M21 16l-5-5-8 8" />
+          </ToolbarButton>
+        </>
+      ) : (
+        showImagePlaceholder && (
+          <ToolbarButton label="사진 넣기 (준비 중)" disabled>
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="9" cy="10" r="1.5" />
+            <path d="M21 16l-5-5-8 8" />
+          </ToolbarButton>
+        )
       )}
     </div>
   );

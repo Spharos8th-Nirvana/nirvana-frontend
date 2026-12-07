@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { uploadMediaFile } from "@/features/media/utils/upload-media";
+import { MEDIA_MAX_FILE_SIZE, mediaMimeTypeSchema } from "@/features/media/schemas/media";
 import RichTextEditor from "@/shared/components/editor/RichTextEditor";
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { inputClassName } from "@/shared/components/ui/FormField";
@@ -38,6 +41,36 @@ export default function CommunityWriteTemplate({
     save,
   } = useCommunityPostForm(useCategory);
   const isSaving = status === "saving";
+
+  const [imageError, setImageError] = useState<string>();
+
+  const handleImageUpload = async (file: File): Promise<string | null> => {
+    setImageError(undefined);
+
+    if (!mediaMimeTypeSchema.safeParse(file.type).success) {
+      setImageError("JPG, PNG, WebP 이미지만 업로드할 수 있어요.");
+      return null;
+    }
+
+    if (file.size > MEDIA_MAX_FILE_SIZE) {
+      setImageError("이미지는 10MB 이하만 업로드할 수 있어요.");
+      return null;
+    }
+
+    try {
+      const result = await uploadMediaFile(file);
+
+      if (!result.ok) {
+        setImageError(result.error.message);
+        return null;
+      }
+
+      return result.data.mediaUrl;
+    } catch {
+      setImageError("이미지 업로드에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
+      return null;
+    }
+  };
 
   if (status === "draft-saved") {
     return (
@@ -165,6 +198,7 @@ export default function CommunityWriteTemplate({
             labelId="community-content-label"
             invalid={Boolean(errors.content)}
             describedBy={errors.content ? "community-content-error" : "community-content-hint"}
+            onImageUpload={handleImageUpload}
             onChange={(html) => setField("content", html)}
           />
           {errors.content ? (
@@ -173,7 +207,14 @@ export default function CommunityWriteTemplate({
             </p>
           ) : (
             <p id="community-content-hint" className="mt-2 text-xs text-muted">
-              사진은 아직 넣을 수 없어요. 임시저장한 글은 마이페이지 내가 쓴 글에서 볼 수 있어요.
+              JPG, PNG, WebP 이미지를 넣을 수 있어요. 임시저장한 글은 마이페이지 내가 쓴 글에서 볼
+              수 있어요.
+            </p>
+          )}
+
+          {imageError && (
+            <p role="alert" className="mt-2 text-xs text-error">
+              {imageError}
             </p>
           )}
         </div>

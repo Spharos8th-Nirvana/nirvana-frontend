@@ -2,6 +2,7 @@
 
 import { useEffect, useImperativeHandle, type Ref } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
+import Image from "@tiptap/extension-image";
 import StarterKit from "@tiptap/starter-kit";
 import RichTextEditorToolbar, {
   RichTextEditorLinkBar,
@@ -12,13 +13,17 @@ export type RichTextEditorHandle = {
   focus: () => void;
 };
 
+export type RichTextEditorImageUpload = (file: File) => Promise<string | null>;
+
 type RichTextEditorProps = {
   id: string;
   labelId: string;
   invalid?: boolean;
   describedBy?: string;
-  /** 툴바에 "사진 넣기 (준비 중)" 자리를 보일지. 이미지를 받지 않는 곳(커뮤니티)은 숨깁니다. */
+  /** 업로드 기능이 없는 화면에서 사진 버튼 자리를 보여 줄지 */
   showImagePlaceholder?: boolean;
+  /** 이미지 업로드 후 mediaUrl을 돌려줍니다. */
+  onImageUpload?: RichTextEditorImageUpload;
   onChange: (html: string) => void;
   ref?: Ref<RichTextEditorHandle>;
 };
@@ -33,19 +38,27 @@ export default function RichTextEditor({
   invalid = false,
   describedBy,
   showImagePlaceholder = false,
+  onImageUpload,
   onChange,
   ref,
 }: RichTextEditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
-        // 글에 필요한 서식만 남깁니다. 소제목은 한 단계(h3)만 씁니다.
         heading: { levels: [3] },
         code: false,
         codeBlock: false,
         horizontalRule: false,
         strike: false,
-        link: { openOnClick: false, autolink: true, protocols: ["http", "https"] },
+        link: {
+          openOnClick: false,
+          autolink: true,
+          protocols: ["http", "https"],
+        },
+      }),
+      Image.configure({
+        allowBase64: false,
+        inline: false,
       }),
     ],
     // Next.js에서는 서버에서 미리 그리지 않고 브라우저에서 에디터를 만듭니다. (화면 불일치 오류 방지)
@@ -95,7 +108,11 @@ export default function RichTextEditor({
     >
       {editor ? (
         <>
-          <RichTextEditorToolbar editor={editor} showImagePlaceholder={showImagePlaceholder} />
+          <RichTextEditorToolbar
+            editor={editor}
+            showImagePlaceholder={showImagePlaceholder}
+            onImageUpload={onImageUpload}
+          />
           <div className="relative">
             <EditorContent editor={editor} />
             <RichTextEditorLinkBar editor={editor} />
