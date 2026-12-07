@@ -9,7 +9,10 @@ import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { inputClassName } from "@/shared/components/ui/FormField";
 import SelectField from "@/shared/components/ui/SelectField";
 import { countCharacters } from "@/shared/utils/validate-user";
-import { useCommunityPostForm } from "@/features/community/hooks/useCommunityPostForm";
+import {
+  useCommunityPostForm,
+  type CommunityPostEditTarget,
+} from "@/features/community/hooks/useCommunityPostForm";
 import type { CommunityCategory } from "@/features/community/types/community";
 import { POST_TITLE_MAX_LENGTH } from "@/features/community/utils/validate-post";
 
@@ -17,16 +20,19 @@ type CommunityWriteTemplateProps = {
   categories: CommunityCategory[];
   /** 카테고리를 쓰는 게시판인지 (쓰면 꼭 골라야 함) */
   useCategory: boolean;
+  /** 있으면 글 수정 화면: 원래 내용을 채우고 "수정 완료" 하나만 보여 줍니다. */
+  editTarget?: CommunityPostEditTarget;
 };
 
 /** 보조 버튼 (취소, 임시저장) */
 const secondaryButtonClassName =
   "inline-flex items-center justify-center rounded-full border border-border bg-surface px-6 py-4 font-bold text-ink-control transition-colors hover:border-primary hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50";
 
-/** 커뮤니티 글쓰기: 카테고리 + 제목 + HTML 에디터 + 임시저장·등록 */
+/** 커뮤니티 글쓰기·수정: 카테고리 + 제목 + HTML 에디터 + 임시저장·등록 (수정은 수정 완료) */
 export default function CommunityWriteTemplate({
   categories,
   useCategory,
+  editTarget,
 }: CommunityWriteTemplateProps) {
   const {
     values,
@@ -39,8 +45,15 @@ export default function CommunityWriteTemplate({
     editorRef,
     setField,
     save,
-  } = useCommunityPostForm(useCategory);
+  } = useCommunityPostForm(useCategory, editTarget);
   const isSaving = status === "saving";
+  const isEdit = Boolean(editTarget);
+  // 수정을 취소하면 원래 있던 곳으로 (공개 글은 상세, 임시저장 글은 내가 쓴 글)
+  const cancelHref = !editTarget
+    ? "/community"
+    : editTarget.status === "PUBLISHED"
+      ? `/community/${editTarget.postUuid}`
+      : "/mypage/posts";
 
   const [imageError, setImageError] = useState<string>();
 
@@ -104,7 +117,7 @@ export default function CommunityWriteTemplate({
       <Link href="/community" className="text-label-13 text-muted hover:text-primary">
         ← 커뮤니티 목록
       </Link>
-      <h1 className="mt-2 text-2xl font-bold text-ink">글쓰기</h1>
+      <h1 className="mt-2 text-2xl font-bold text-ink">{isEdit ? "글 수정" : "글쓰기"}</h1>
 
       <form
         noValidate
@@ -199,6 +212,7 @@ export default function CommunityWriteTemplate({
             invalid={Boolean(errors.content)}
             describedBy={errors.content ? "community-content-error" : "community-content-hint"}
             onImageUpload={handleImageUpload}
+            initialContent={editTarget?.initialValues.content}
             onChange={(html) => setField("content", html)}
           />
           {errors.content ? (
@@ -226,20 +240,36 @@ export default function CommunityWriteTemplate({
         )}
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Link href="/community" className={secondaryButtonClassName}>
+          <Link href={cancelHref} className={secondaryButtonClassName}>
             취소
           </Link>
-          <button
-            type="button"
-            onClick={() => void save("DRAFT")}
-            disabled={isSaving}
-            className={secondaryButtonClassName}
-          >
-            {savingAs === "DRAFT" ? "저장 중…" : "임시저장"}
-          </button>
-          <button type="submit" disabled={isSaving} className={`${primaryButtonClassName} sm:px-9`}>
-            {savingAs === "PUBLISHED" ? "등록 중…" : "등록"}
-          </button>
+          {isEdit ? (
+            <button
+              type="submit"
+              disabled={isSaving}
+              className={`${primaryButtonClassName} sm:px-9`}
+            >
+              {isSaving ? "저장 중…" : "수정 완료"}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => void save("DRAFT")}
+                disabled={isSaving}
+                className={secondaryButtonClassName}
+              >
+                {savingAs === "DRAFT" ? "저장 중…" : "임시저장"}
+              </button>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className={`${primaryButtonClassName} sm:px-9`}
+              >
+                {savingAs === "PUBLISHED" ? "등록 중…" : "등록"}
+              </button>
+            </>
+          )}
         </div>
       </form>
     </section>

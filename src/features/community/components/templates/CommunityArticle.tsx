@@ -14,6 +14,8 @@ type CommunityArticleProps = {
   viewCount: number;
   /** 본문 HTML. 여기서 sanitizeContentHtml로 정리합니다. */
   contentHtml: string;
+  /** 글 정보 줄 오른쪽 (작성자에게 보이는 수정·삭제 등). 없으면 비웁니다. */
+  actions?: ReactNode;
   /** 본문 아래 (좋아요·글 이동·댓글 등) */
   children: ReactNode;
 };
@@ -27,6 +29,7 @@ export default function CommunityArticle({
   dateText,
   viewCount,
   contentHtml,
+  actions,
   children,
 }: CommunityArticleProps) {
   return (
@@ -92,6 +95,7 @@ export default function CommunityArticle({
             <span>{dateText}</span>
             <span aria-hidden="true">·</span>
             <span>조회수 {viewCount}</span>
+            {actions && <div className="ml-auto flex items-center gap-1">{actions}</div>}
           </div>
         </header>
 

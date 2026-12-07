@@ -30,6 +30,12 @@ export const communityPostSchema = z.object({
   status: z.enum(["DRAFT", "PUBLISHED"]),
 });
 
+/** 글 수정 입력 규칙 (상태는 바꾸지 않음) */
+export const communityPostUpdateSchema = communityPostSchema.omit({ status: true });
+
+/** 주소·요청으로 들어온 글 번호 모양 */
+export const postUuidSchema = z.guid();
+
 export type CommunityPostFormValues = {
   categoryUuid: string;
   title: string;

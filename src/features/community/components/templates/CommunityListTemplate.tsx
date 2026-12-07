@@ -63,14 +63,6 @@ export default function CommunityListTemplate({
             <h1 className="text-2xl font-bold text-ink">커뮤니티</h1>
             <p className="mt-3 text-sm text-muted">마음을 나누고, 일상을 나누는 너바나의 이야기</p>
           </div>
-          {canWrite && (
-            <Link
-              href="/community/write"
-              className="bg-primary px-6 py-3 text-sm font-semibold !text-white transition-colors hover:bg-primary-hover"
-            >
-              글쓰기
-            </Link>
-          )}
         </div>
 
         <CommunityPostControls categories={categories} query={query} />
@@ -81,6 +73,31 @@ export default function CommunityListTemplate({
           firstNumber={firstNumber}
           emptyMessage={emptyMessage}
         />
+
+        {/* 글쓰기 버튼: 목록 아래. 보이는 조건(canWrite)은 화면용이고, 권한은 백엔드가 다시 확인합니다. */}
+        {canWrite && (
+          <div className="mt-6 flex justify-end">
+            <Link
+              href="/community/write"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold !text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-[18px]"
+              >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4L16.5 3.5Z" />
+              </svg>
+              글쓰기
+            </Link>
+          </div>
+        )}
 
         <CommunityPagination
           currentPage={query.page}

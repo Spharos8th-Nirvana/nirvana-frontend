@@ -24,6 +24,8 @@ type RichTextEditorProps = {
   showImagePlaceholder?: boolean;
   /** 이미지 업로드 후 mediaUrl을 돌려줍니다. */
   onImageUpload?: RichTextEditorImageUpload;
+  /** 처음 보여 줄 HTML (글 수정 화면). 처음 한 번만 쓰고, 이후 바뀌어도 다시 넣지 않습니다. */
+  initialContent?: string;
   onChange: (html: string) => void;
   ref?: Ref<RichTextEditorHandle>;
 };
@@ -39,10 +41,12 @@ export default function RichTextEditor({
   describedBy,
   showImagePlaceholder = false,
   onImageUpload,
+  initialContent,
   onChange,
   ref,
 }: RichTextEditorProps) {
   const editor = useEditor({
+    content: initialContent,
     extensions: [
       StarterKit.configure({
         heading: { levels: [3] },

@@ -79,7 +79,7 @@ export type CommunityPostDetail = {
   viewCount: number;
   likeCount: number;
   commentCount: number;
-  /** 내가 쓴 글인지 (수정·삭제 버튼에 씀) */
+  /** 내가 쓴 글인지 (수정·삭제 버튼에 씀). 화면 표시용이고, 권한은 서버가 다시 확인합니다. */
   mine: boolean;
   /** 아직 백엔드에서 채우지 않아 항상 false */
   likedByMe: boolean;
@@ -142,3 +142,30 @@ export type CreateCommunityPostResponse = {
 /** 글쓰기 결과 (Server Action이 화면에 돌려주는 값). 실패 문구에는 서버 내부 정보를 넣지 않습니다. */
 export type CreateCommunityPostResult =
   { ok: true; postUuid: string; status: CommunityPostStatus } | { ok: false; message: string };
+
+/**
+ * 글 수정 요청. PATCH /api/v1/posts/{postUuid}
+ * 제목·본문·카테고리·대표 이미지를 보낸 값으로 모두 바꿉니다. 대표 이미지를 빼고 보내면 비워집니다.
+ * 상태(임시저장·공개)는 바꾸지 않습니다.
+ */
+export type UpdateCommunityPostRequest = {
+  title: string;
+  content: string;
+  categoryUuid?: string;
+  /** 본문 사진 중 하나 */
+  thumbnailMediaUuid?: string;
+};
+
+/** 글 수정 응답 (200) */
+export type UpdateCommunityPostResponse = {
+  postUuid: string;
+  title: string;
+  status: CommunityPostStatus;
+};
+
+/** 글 수정 결과 (Server Action → 화면) */
+export type UpdateCommunityPostResult =
+  { ok: true; postUuid: string; status: CommunityPostStatus } | { ok: false; message: string };
+
+/** 글 삭제 결과 (Server Action → 화면) */
+export type DeleteCommunityPostResult = { ok: true } | { ok: false; message: string };
