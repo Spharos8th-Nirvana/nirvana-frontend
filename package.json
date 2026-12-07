@@ -17,6 +17,8 @@
     "check:toolchain": "node scripts/check-toolchain.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1183.0",
+    "@aws-sdk/s3-request-presigner": "3.1183.0",
     "@tiptap/pm": "3.34.0",
     "@tiptap/react": "3.34.0",
     "@tiptap/starter-kit": "3.34.0",
