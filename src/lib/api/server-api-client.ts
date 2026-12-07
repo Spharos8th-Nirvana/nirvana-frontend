@@ -8,12 +8,19 @@ import {
   type TokenPair,
 } from "@/lib/auth/auth-cookies";
 
+export type ApiErrorDetail = {
+  field: string;
+  reason: string;
+};
+
 export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
-    /** 백엔드 오류 코드 (예: INVALID_CREDENTIALS). 본문이 없으면 비어 있습니다. */
+    /** 백엔드 오류 코드 */
     public readonly code?: string,
+    /** 백엔드가 반환한 필드별 오류 사유 */
+    public readonly details?: ApiErrorDetail[],
   ) {
     super(message);
     this.name = "ApiError";
@@ -40,12 +47,36 @@ function getBackendBaseUrl(): string {
 }
 
 /** 오류 응답 본문 { error: { code } }에서 코드만 꺼냅니다. 본문이 다르면 비워 둡니다. */
-async function readErrorCode(response: Response): Promise<string | undefined> {
+async function readErrorInfo(response: Response): Promise<{
+  code?: string;
+  details?: ApiErrorDetail[];
+}> {
   try {
-    const body = (await response.json()) as { error?: { code?: unknown } };
-    return typeof body.error?.code === "string" ? body.error.code : undefined;
+    const body = (await response.json()) as {
+      error?: {
+        code?: unknown;
+        details?: unknown;
+      };
+    };
+
+    const code = typeof body.error?.code === "string" ? body.error.code : undefined;
+
+    const details = Array.isArray(body.error?.details)
+      ? body.error.details.filter(
+          (detail): detail is ApiErrorDetail =>
+            typeof detail === "object" &&
+            detail !== null &&
+            typeof (detail as { field?: unknown }).field === "string" &&
+            typeof (detail as { reason?: unknown }).reason === "string",
+        )
+      : undefined;
+
+    return {
+      code,
+      details: details?.length ? details : undefined,
+    };
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -131,10 +162,13 @@ export async function serverApiRequest<T>(
   }
 
   if (!response.ok) {
+    const errorInfo = await readErrorInfo(response);
+
     throw new ApiError(
       "Backend API request failed.",
       response.status,
-      await readErrorCode(response),
+      errorInfo.code,
+      errorInfo.details,
     );
   }
 

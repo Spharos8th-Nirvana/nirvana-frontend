@@ -4,7 +4,7 @@ export type MediaPresignedUrlData = {
 };
 
 export type MediaActionError = {
-  code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "SERVICE_UNAVAILABLE";
+  code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "SERVICE_UNAVAILABLE" | "MEDIA_ALREADY_EXISTS";
   message: string;
   details?: Array<{
     field: string;
@@ -16,6 +16,16 @@ export type MediaPresignedUrlActionResult =
   | {
       ok: true;
       data: MediaPresignedUrlData;
+    }
+  | {
+      ok: false;
+      error: MediaActionError;
+    };
+
+export type MediaRegisterActionResult =
+  | {
+      ok: true;
+      data: MediaRegisterResponseItem[];
     }
   | {
       ok: false;
