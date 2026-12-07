@@ -1,0 +1,55 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { requestTokenRefresh } from "@/lib/api/server-api-client";
+import {
+  ACCESS_TOKEN_COOKIE,
+  REFRESH_TOKEN_COOKIE,
+  tokenCookieEntries,
+} from "@/lib/auth/auth-cookies";
+
+/**
+ * 화면을 그리기 전에 로그인 토큰을 미리 재발급합니다.
+ * Server Component는 쿠키를 바꿀 수 없어서, 쿠키를 바꿀 수 있는 이곳에서 먼저 처리합니다.
+ * - Access 쿠키가 없고 Refresh 쿠키만 있으면 → 재발급해서 쿠키 2개를 새로 저장
+ * - 재발급이 거절되면(401) → 쿠키 2개 삭제 (로그인 전 상태)
+ * - 서버 장애 등 그 밖의 오류 → 쿠키를 그대로 두고 화면을 그림
+ */
+export async function proxy(request: NextRequest) {
+  const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+  const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
+
+  if (accessToken || !refreshToken) {
+    return NextResponse.next();
+  }
+
+  let tokens;
+  try {
+    tokens = await requestTokenRefresh(refreshToken);
+  } catch {
+    return NextResponse.next();
+  }
+
+  if (!tokens) {
+    request.cookies.delete(REFRESH_TOKEN_COOKIE);
+    const response = NextResponse.next({ request });
+    response.cookies.delete(REFRESH_TOKEN_COOKIE);
+    return response;
+  }
+
+  const entries = tokenCookieEntries(tokens);
+
+  // 이번 요청의 화면도 새 토큰으로 그리도록 요청 쪽 쿠키를 바꾸고,
+  // 브라우저에도 저장하도록 응답 쪽 쿠키를 바꿉니다.
+  for (const { name, value } of entries) {
+    request.cookies.set(name, value);
+  }
+  const response = NextResponse.next({ request });
+  for (const { name, value, options } of entries) {
+    response.cookies.set(name, value, options);
+  }
+  return response;
+}
+
+export const config = {
+  // 정적 파일·이미지·파비콘처럼 화면이 아닌 요청은 건너뜁니다.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.[a-zA-Z0-9]+$).*)"],
+};
