@@ -18,7 +18,13 @@ export const communityPostSchema = z.object({
       (title) => countCharacters(title) <= POST_TITLE_MAX_LENGTH,
       `제목은 ${POST_TITLE_MAX_LENGTH}자까지 입력할 수 있어요.`,
     ),
-  content: z.string().refine((content) => getPlainText(content) !== "", "내용을 입력해 주세요."),
+  // 글자가 없어도 사진이 있으면 내용이 있는 것으로 봅니다.
+  content: z
+    .string()
+    .refine(
+      (content) => getPlainText(content) !== "" || /<img\s/i.test(content),
+      "내용을 입력해 주세요.",
+    ),
   /** 카테고리 UUID. 카테고리를 쓰는 게시판에서만 보냅니다. */
   categoryUuid: z.guid("카테고리를 다시 골라 주세요.").optional(),
   status: z.enum(["DRAFT", "PUBLISHED"]),
