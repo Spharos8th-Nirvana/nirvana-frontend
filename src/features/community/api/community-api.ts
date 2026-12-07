@@ -23,6 +23,9 @@ import type {
 /** 커뮤니티 화면이 보여 주는 게시판 */
 export const COMMUNITY_BOARD_CODE = "COMMUNITY";
 
+/** 공지사항 게시판 */
+export const NOTICE_BOARD_CODE = "NOTICE";
+
 /** 한 쪽에 보일 글 수 (API 기본값과 같음) */
 export const COMMUNITY_PAGE_SIZE = 20;
 
@@ -51,17 +54,18 @@ export type GetPostsParams = {
   sortBy: CommunityPostSort;
   /** 0부터 */
   page: number;
+  /** 한 쪽 글 수. 없으면 COMMUNITY_PAGE_SIZE (API 최대 100) */
+  size?: number;
 };
-
 /** 게시판의 공개 글 목록 */
 export function getPosts(
   boardCode: string,
-  { categoryUuid, keyword, sortBy, page }: GetPostsParams,
+  { categoryUuid, keyword, sortBy, page, size = COMMUNITY_PAGE_SIZE }: GetPostsParams,
 ): Promise<PageResponse<CommunityPostSummary>> {
   const query = new URLSearchParams({
     sortBy,
     page: String(page),
-    size: String(COMMUNITY_PAGE_SIZE),
+    size: String(size),
   });
   if (categoryUuid) query.set("categoryUuid", categoryUuid);
   if (keyword) query.set("keyword", keyword);

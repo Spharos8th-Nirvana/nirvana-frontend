@@ -1,12 +1,14 @@
 import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
-import type { CommunityNotice } from "@/features/community/data/community-notices";
 import type {
   CommunityCategory,
   CommunityPostSummary,
   PageResponse,
 } from "@/features/community/types/community";
-import type { CommunityListQuery } from "@/features/community/utils/community-list-query";
+import {
+  buildCommunityListHref,
+  type CommunityListQuery,
+} from "@/features/community/utils/community-list-query";
 import CommunityNavigation from "@/features/community/components/molecules/CommunityNavigation";
 import CommunityPagination from "@/features/community/components/molecules/CommunityPagination";
 import CommunityPostControls from "@/features/community/components/molecules/CommunityPostControls";
@@ -19,7 +21,8 @@ type CommunityListTemplateProps = {
   postPage: PageResponse<CommunityPostSummary> | null;
   /** 불러오지 못했을 때 보일 문구 */
   errorMessage: string | null;
-  pinnedNotices: CommunityNotice[];
+  /** 목록 위에 보일 최신 공지 */
+  notices: CommunityPostSummary[];
   /** 글쓰기 버튼을 보일지 (게시판 canWrite) */
   canWrite: boolean;
 };
@@ -29,7 +32,7 @@ export default function CommunityListTemplate({
   categories,
   postPage,
   errorMessage,
-  pinnedNotices,
+  notices,
   canWrite,
 }: CommunityListTemplateProps) {
   const posts = postPage?.content ?? [];
@@ -73,13 +76,17 @@ export default function CommunityListTemplate({
         <CommunityPostControls categories={categories} query={query} />
 
         <CommunityPostTable
-          pinnedNotices={pinnedNotices}
+          notices={notices}
           posts={posts}
           firstNumber={firstNumber}
           emptyMessage={emptyMessage}
         />
 
-        <CommunityPagination query={query} totalPages={postPage?.totalPages ?? 0} />
+        <CommunityPagination
+          currentPage={query.page}
+          totalPages={postPage?.totalPages ?? 0}
+          hrefOf={(page) => buildCommunityListHref({ ...query, page })}
+        />
       </section>
     </main>
   );
