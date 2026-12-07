@@ -17,7 +17,7 @@ export default function RelatedPrograms({ programs }: RelatedProgramsProps) {
 
   return (
     <section aria-labelledby="related-programs-title" className="mt-24">
-      <h2 id="related-programs-title" className="text-2xl font-bold text-ink">
+      <h2 id="related-programs-title" className="text-2xl font-section-title font-normal text-ink">
         이런 쉼도 만나보세요.
       </h2>
 

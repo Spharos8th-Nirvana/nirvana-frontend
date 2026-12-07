@@ -10,8 +10,8 @@ export default function TempleFacilities({
   return (
     <section>
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-primary">시설 안내</h2>
-        <p className="mt-2 text-sm text-muted">
+        <h2 className="text-2xl font-section-title font-normal text-primary">시설 안내</h2>
+        <p className="font-section-description mt-2 text-sm text-muted">
           사찰에서 이용할 수 있는 주요 시설을 소개합니다.
         </p>
       </div>

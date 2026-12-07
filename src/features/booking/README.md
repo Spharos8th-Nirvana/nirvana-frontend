@@ -26,3 +26,13 @@
 - `components/organisms/MyBookingDetailPanel`: 오른쪽에서 밀려 나오는 예약 상세 패널(읽기 전용). 후기 작성은 후기 작성 화면으로 연결(`from=bookings`)했고, 결제하기·예약 취소는 자리만 있습니다.
 - `components/templates/MyBookingsTemplate`: 상태 탭, 목록, 상세 패널을 묶고 고른 탭과 열린 예약을 기억합니다.
 - 화면 조립은 `app/(user)/mypage/page.tsx`가 맡습니다. 주소에 `?booking=예약번호`가 있으면 그 예약의 상세 패널을 연 채로 시작하고, 패널을 닫으면 주소를 `/mypage`로 정리합니다 (후기 작성에서 돌아올 때). 예약 API가 정해지면 임시 데이터 대신 서버에서 조회합니다.
+
+## Toss 결제창 (준비 단계)
+
+- 방식: Toss 결제창(구버전, `tossPayments.payment()`). 결제 담당과 정한 방식입니다. Promise 방식은 모바일에서 못 써서 Redirect 방식만 씁니다.
+- `hooks/useTossPayment`: SDK(`@tosspayments/tosspayments-sdk`)를 불러 카드 결제창을 엽니다. 금액·주문번호·고객 키·성공/실패 주소는 백엔드 결제 준비 응답 값을 그대로 넘깁니다. 화면을 떠나면 결제창을 닫습니다.
+- `utils/payment-params`: 성공·실패 주소에 붙어 온 값의 모양을 확인합니다. 실패 주소의 `message`는 누구나 바꿔 넣을 수 있어서 보여 주지 않고 `code`로 문구를 고릅니다.
+- `components/organisms/PaymentResult`: 성공·실패 화면이 함께 쓰는 결과 영역
+- `app/(user)/payments/success`·`fail`: 백엔드 기본 성공·실패 주소와 같은 경로입니다.
+- 클라이언트 키는 `NEXT_PUBLIC_TOSS_CLIENT_KEY`(브라우저 공개 키)입니다. 시크릿 키는 백엔드에만 둡니다.
+- 아직 안 한 것: 결제 승인 API 호출(백엔드 API 준비 전이라 성공 화면은 "승인 준비 중"만 보여 줌), 예약 신청 → 결제 준비 → 결제창 연결, 가상계좌.

@@ -109,6 +109,7 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
   return (
     <main className="min-h-screen bg-background">
       <PageHero
+        editorialTypography
         title={program.name}
         description={`${program.temple}에서 특별한 시간을 경험해 보세요.`}
         image={program.image}

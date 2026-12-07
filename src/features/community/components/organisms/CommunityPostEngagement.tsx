@@ -2,19 +2,28 @@
 
 import { useComments } from "@/features/community/hooks/useComments";
 import { usePostLike } from "@/features/community/hooks/usePostLike";
+import type { CommunityComment } from "@/features/community/types/community";
 import CommentSection from "@/features/community/components/organisms/CommentSection";
 
 type CommunityPostEngagementProps = {
-  postId: number;
   initialLikeCount: number;
+  /** 글의 댓글 수 (답글 포함) */
+  commentCount: number;
+  initialComments: CommunityComment[];
+  /** 댓글을 불러오지 못했을 때 보일 문구 */
+  commentsErrorMessage: string | null;
 };
 
 export default function CommunityPostEngagement({
-  postId,
   initialLikeCount,
+  commentCount,
+  initialComments,
+  commentsErrorMessage,
 }: CommunityPostEngagementProps) {
-  const { comments, newComment, setNewComment, handleAddComment } = useComments(postId);
+  const { comments, addedCount, newComment, setNewComment, handleAddComment } =
+    useComments(initialComments);
   const { isLiked, likeCount, handleToggleLike } = usePostLike(initialLikeCount);
+  const totalCommentCount = commentCount + addedCount;
 
   return (
     <>
@@ -46,11 +55,13 @@ export default function CommunityPostEngagement({
           <span>좋아요 {likeCount}</span>
         </button>
 
-        <span className="flex items-center">댓글 {comments.length}</span>
+        <span className="flex items-center">댓글 {totalCommentCount}</span>
       </div>
 
       <CommentSection
         comments={comments}
+        commentCount={totalCommentCount}
+        errorMessage={commentsErrorMessage}
         newComment={newComment}
         setNewComment={setNewComment}
         handleAddComment={handleAddComment}

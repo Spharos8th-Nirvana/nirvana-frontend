@@ -33,11 +33,11 @@ const paymentMethods: {
 export default function PaymentMethodSelector({ value, onChange }: PaymentMethodSelectorProps) {
   return (
     <section aria-labelledby="payment-method-title">
-      <h2 id="payment-method-title" className="text-xl font-bold text-ink">
+      <h2 id="payment-method-title" className="text-xl font-section-title font-normal text-ink">
         결제수단
       </h2>
 
-      <p className="mt-2 text-sm text-muted">원하는 결제수단을 선택해 주세요.</p>
+      <p className="font-section-description mt-2 text-sm text-muted">원하는 결제수단을 선택해 주세요.</p>
 
       <fieldset className="mt-5 space-y-3">
         <legend className="sr-only">결제수단 선택</legend>
