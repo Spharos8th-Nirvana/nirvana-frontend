@@ -2,43 +2,63 @@
 
 import { useEffect, useImperativeHandle, type Ref } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
+import Image from "@tiptap/extension-image";
 import StarterKit from "@tiptap/starter-kit";
-import ReviewEditorToolbar, {
-  ReviewEditorLinkBar,
-} from "@/features/review/components/molecules/ReviewEditorToolbar";
-import type { ReviewEditorHandle } from "@/features/review/types/review";
+import RichTextEditorToolbar, {
+  RichTextEditorLinkBar,
+} from "@/shared/components/editor/RichTextEditorToolbar";
 
-type ReviewEditorProps = {
+/** 에디터가 바깥(입력 폼)에 열어 두는 기능. 오류가 났을 때 에디터로 포커스를 옮깁니다. */
+export type RichTextEditorHandle = {
+  focus: () => void;
+};
+
+export type RichTextEditorImageUpload = (file: File) => Promise<string | null>;
+
+type RichTextEditorProps = {
   id: string;
   labelId: string;
   invalid?: boolean;
   describedBy?: string;
+  /** 업로드 기능이 없는 화면에서 사진 버튼 자리를 보여 줄지 */
+  showImagePlaceholder?: boolean;
+  /** 이미지 업로드 후 mediaUrl을 돌려줍니다. */
+  onImageUpload?: RichTextEditorImageUpload;
   onChange: (html: string) => void;
-  ref?: Ref<ReviewEditorHandle>;
+  ref?: Ref<RichTextEditorHandle>;
 };
 
 /**
- * 후기 내용 HTML 에디터 (Tiptap).
+ * 글 내용 HTML 에디터 (Tiptap). 후기 작성과 커뮤니티 글쓰기에서 함께 씁니다.
  * 쓴 내용은 HTML(editor.getHTML())로 바깥에 알립니다. 최종 HTML 정제는 Backend가 합니다.
  */
-export default function ReviewEditor({
+export default function RichTextEditor({
   id,
   labelId,
   invalid = false,
   describedBy,
+  showImagePlaceholder = false,
+  onImageUpload,
   onChange,
   ref,
-}: ReviewEditorProps) {
+}: RichTextEditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
-        // 후기에 필요한 서식만 남깁니다. 소제목은 한 단계(h3)만 씁니다.
         heading: { levels: [3] },
         code: false,
         codeBlock: false,
         horizontalRule: false,
         strike: false,
-        link: { openOnClick: false, autolink: true, protocols: ["http", "https"] },
+        link: {
+          openOnClick: false,
+          autolink: true,
+          protocols: ["http", "https"],
+        },
+      }),
+      Image.configure({
+        allowBase64: false,
+        inline: false,
       }),
     ],
     // Next.js에서는 서버에서 미리 그리지 않고 브라우저에서 에디터를 만듭니다. (화면 불일치 오류 방지)
@@ -50,9 +70,10 @@ export default function ReviewEditor({
         "aria-multiline": "true",
         "aria-labelledby": labelId,
         // 에디터 안의 글 모양. Tailwind 기본값이 목록·제목 모양을 지우므로 여기서 다시 줍니다.
-        // 높이를 고정(h-80)하고 넘치면 안에서 스크롤합니다. 아래 pb-14는 "연결된 주소" 줄이 덮을 자리입니다.
+        // 처음에는 min-h-96, 글이 길어지면 늘어나다가 화면 높이의 70%에서 멈추고 안에서 스크롤합니다.
+        // 아래 pb-14는 "연결된 주소" 줄이 덮을 자리입니다. 사진은 칸 너비를 넘지 않고 높이도 줄여 보여 줍니다.
         class:
-          "h-80 overflow-y-auto px-4 pt-3.5 pb-14 text-body-15 text-ink outline-none [&_a]:text-primary [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-sage-03 [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_h3]:mt-3 [&_h3]:mb-1 [&_h3]:text-lg [&_h3]:font-bold [&_li]:my-0.5 [&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-6",
+          "min-h-96 max-h-[70vh] overflow-y-auto [&_img]:my-3 [&_img]:h-auto [&_img]:max-h-80 [&_img]:max-w-full [&_img]:rounded-lg [&_img.ProseMirror-selectednode]:outline-2 [&_img.ProseMirror-selectednode]:outline-primary px-4 pt-3.5 pb-14 text-body-15 text-ink outline-none [&_a]:text-primary [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-sage-03 [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_h3]:mt-3 [&_h3]:mb-1 [&_h3]:text-lg [&_h3]:font-bold [&_li]:my-0.5 [&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-6",
       },
     },
     onUpdate: ({ editor: current }) => {
@@ -88,15 +109,19 @@ export default function ReviewEditor({
     >
       {editor ? (
         <>
-          <ReviewEditorToolbar editor={editor} />
+          <RichTextEditorToolbar
+            editor={editor}
+            showImagePlaceholder={showImagePlaceholder}
+            onImageUpload={onImageUpload}
+          />
           <div className="relative">
             <EditorContent editor={editor} />
-            <ReviewEditorLinkBar editor={editor} />
+            <RichTextEditorLinkBar editor={editor} />
           </div>
         </>
       ) : (
         // 브라우저에서 에디터가 준비되기 전까지 같은 높이의 자리를 둡니다.
-        <div className="h-[368px]" aria-hidden="true" />
+        <div className="h-[432px]" aria-hidden="true" />
       )}
     </div>
   );

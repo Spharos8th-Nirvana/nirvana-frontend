@@ -11,16 +11,11 @@
 
 ## HTML 에디터 (Tiptap)
 
-- `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit` (버전 고정). 쓴 내용은 `editor.getHTML()`로 꺼냅니다.
-- 쓰는 서식: 굵게 · 기울임 · 밑줄 · 소제목(h3) · 목록 · 인용 · 링크(http·https만). 사진 넣기는 업로드 API가 정해질 때까지 자리만 있습니다.
-- 링크 글자에 커서를 두면 내용 칸 아래에 "연결된 주소" 줄이 겹쳐 나타납니다. 내용 칸은 높이가 고정이라 줄이 나타나도 크기가 바뀌지 않습니다.
-- Next.js에서는 `immediatelyRender: false`로 브라우저에서만 에디터를 만듭니다.
-- 지금은 이 기능 안에 두고, 커뮤니티 글쓰기 등에서 같이 쓰게 되면 `shared`로 옮깁니다.
+- 에디터는 커뮤니티 글쓰기와 함께 쓰려고 `src/shared/components/editor/`로 옮겼습니다 (`RichTextEditor`, `RichTextEditorToolbar`). 후기는 `showImagePlaceholder`로 "사진 넣기 (준비 중)" 자리를 보입니다.
+- 에디터 HTML에서 글자만 꺼내는 `getPlainText`도 `src/shared/utils/html-text.ts`로 옮겼습니다.
 
 ## Component layers
 
-- `components/molecules/ReviewEditorToolbar`: 서식 버튼 묶음(`ReviewEditorToolbar`)과 연결된 주소 줄(`ReviewEditorLinkBar`)
-- `components/organisms/ReviewEditor`: 툴바 + 글 쓰는 칸
 - `components/organisms/WritableReviewList`: 작성할 수 있는 후기 (체험 완료 + 아직 안 씀)
 - `components/organisms/MyReviewList`: 내가 쓴 후기 (내용은 태그를 뺀 글자로 두 줄 미리보기, 수정·삭제는 준비 중)
 - `components/templates/ReviewWriteTemplate`: 체험 요약, 제목, 에디터, 등록 버튼, 완료 화면

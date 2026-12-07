@@ -9,11 +9,14 @@ import type {
   CommunityPostDetailResponse,
   CommunityPostSort,
   CommunityPostSummary,
+  CreateCommunityPostRequest,
+  CreateCommunityPostResponse,
   PageResponse,
 } from "@/features/community/types/community";
 
 /**
- * 커뮤니티 읽기 API (서버에서만 부름). 비회원으로 부르므로 로그인 헤더를 보내지 않습니다.
+ * 커뮤니티 API (서버에서만 부름). 프론트는 로그인 헤더(X-User-Id 등)를 직접 보내지 않습니다.
+ * 읽기는 비회원으로 부릅니다. 글쓰기의 로그인 정보는 로그인 연결 Issue에서 serverApiRequest에 붙입니다.
  * 경로는 팀 API 규칙(07-api.md)의 공개 경로 /api/v1/{리소스}입니다.
  */
 
@@ -79,6 +82,22 @@ export function getPost(postUuid: string): Promise<CommunityPostDetailResponse> 
 export function getComments(postUuid: string): Promise<PageResponse<CommunityComment>> {
   const query = new URLSearchParams({ page: "0", size: String(COMMENT_PAGE_SIZE) });
   return getData(`/api/v1/posts/${encodeURIComponent(postUuid)}/comments?${query}`);
+}
+
+/** 글쓰기 (임시저장 또는 바로 공개) */
+export async function createPost(
+  boardCode: string,
+  request: CreateCommunityPostRequest,
+): Promise<CreateCommunityPostResponse> {
+  const response = await serverApiRequest<ApiResponse<CreateCommunityPostResponse>>(
+    `/api/v1/boards/${encodeURIComponent(boardCode)}/posts`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    },
+  );
+  return response.data;
 }
 
 /** 불러오기에 실패했을 때 화면에 보일 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
