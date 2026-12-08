@@ -1,4 +1,4 @@
-import type { SelectHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { ChevronDownIcon } from "@/shared/components/ui/Icons";
 
 /**
@@ -10,7 +10,9 @@ import { ChevronDownIcon } from "@/shared/components/ui/Icons";
  *   <SelectField surface="subtle" …>…</SelectField>                          // 폼 안의 연한 바탕 입력칸
  *   <SelectField variant="bare" className="text-muted" …>…</SelectField>     // 검색바 안 (테두리·배경 없음)
  */
-type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
+
+// ComponentProps<"select">는 ref도 받습니다. (오류 칸으로 포커스를 옮길 때 씀)
+type SelectFieldProps = ComponentProps<"select"> & {
   /** 모양: box(테두리 있는 입력칸, 기본) / bare(검색바 안, 테두리·배경 없음) */
   variant?: "box" | "bare";
   /** box 모양의 바탕색: white(흰색, 기본) / subtle(폼 안의 연한 바탕) */
