@@ -4,6 +4,9 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 /** Toss 주문번호 규칙: 영문·숫자·`-`·`_`·`=`, 6~64자 */
 const ORDER_ID_PATTERN = /^[A-Za-z0-9_=-]{6,64}$/;
+/** 우리 주문번호 = 결제 번호(paymentUuid), UUID 모양 */
+const PAYMENT_UUID_PATTERN =
+  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 const PAYMENT_KEY_PATTERN = /^[A-Za-z0-9_=-]{1,200}$/;
 const AMOUNT_PATTERN = /^[1-9]\d{0,9}$/;
 const FAIL_CODE_PATTERN = /^[A-Z0-9_]{1,50}$/;
@@ -15,6 +18,7 @@ function pickOne(value: string | string[] | undefined): string | undefined {
 
 /**
  * 성공 주소의 `paymentKey`·`orderId`·`amount`를 꺼냅니다.
+ * 우리 주문번호는 결제 번호(UUID)라서 `orderId`가 UUID 모양인지 확인합니다.
  * 주소는 누구나 고쳐 쓸 수 있으므로 모양만 확인하고, 금액이 맞는지는 백엔드 승인 단계에서 최종 확인합니다.
  */
 export function parsePaymentSuccessParams(query: SearchParams): PaymentSuccessParams | null {
@@ -26,7 +30,7 @@ export function parsePaymentSuccessParams(query: SearchParams): PaymentSuccessPa
     !paymentKey ||
     !PAYMENT_KEY_PATTERN.test(paymentKey) ||
     !orderId ||
-    !ORDER_ID_PATTERN.test(orderId) ||
+    !PAYMENT_UUID_PATTERN.test(orderId) ||
     !amount ||
     !AMOUNT_PATTERN.test(amount)
   ) {

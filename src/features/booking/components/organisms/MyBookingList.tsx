@@ -1,19 +1,14 @@
 import BookingStatusBadge from "@/features/booking/components/molecules/BookingStatusBadge";
-import type { BookingView } from "@/features/booking/types/booking-view";
-import {
-  formatBookingPeriod,
-  formatHeadcount,
-  formatShortDateTime,
-} from "@/features/booking/utils/booking-status";
-
+import type { MyBookingSummary } from "@/features/booking/types/booking-view";
+import { formatBookingDate, formatHeadcount } from "@/features/booking/utils/booking-status";
 /** 넓은 화면(lg, 1024px~)에서 머리글과 각 행이 같은 칸 너비·간격을 씁니다. 그보다 좁으면 카드 모양입니다. */
 const gridClassName =
   "lg:grid lg:grid-cols-[72px_minmax(0,1fr)_170px_110px_150px] lg:items-center lg:gap-x-4";
 
 type MyBookingListProps = {
-  bookings: BookingView[];
+  bookings: MyBookingSummary[];
   emptyMessage: string;
-  onSelect: (booking: BookingView) => void;
+  onSelect: (booking: MyBookingSummary) => void;
 };
 
 export default function MyBookingList({ bookings, emptyMessage, onSelect }: MyBookingListProps) {
@@ -57,19 +52,13 @@ export default function MyBookingList({ bookings, emptyMessage, onSelect }: MyBo
             >
               {booking.programTitle}
             </button>
-            <span className="text-muted">{formatBookingPeriod(booking)}</span>
+            <span className="text-muted">{formatBookingDate(booking.startDate)}</span>
             {/* 휴대폰·태블릿: 인원 줄 오른쪽에 상태 배지 / 넓은 화면: lg:contents로 묶음을 풀어 각자 표의 한 칸이 됩니다. */}
             <div className="flex items-start justify-between gap-4 lg:contents">
               <span className="pt-0.5 text-muted lg:pt-0">{formatHeadcount(booking)}</span>
-              {/* pointer-events-none: 이 칸을 눌러도 위의 덮개가 눌리게 합니다.
-                  넓은 화면에서는 결제 기한을 배지 아래에 겹쳐 띄워서(absolute) 배지가 다른 칸과 같은 높이에 오게 합니다. */}
-              <span className="pointer-events-none relative flex flex-col items-end gap-1">
+              {/* pointer-events-none: 이 칸을 눌러도 위의 덮개가 눌리게 합니다. */}
+              <span className="pointer-events-none">
                 <BookingStatusBadge status={booking.status} />
-                {booking.status === "PENDING_PAYMENT" && booking.expiresAt && (
-                  <span className="text-xs whitespace-nowrap text-error lg:absolute lg:top-full lg:right-0 lg:mt-1">
-                    {formatShortDateTime(booking.expiresAt)}까지 결제
-                  </span>
-                )}
               </span>
             </div>
           </li>

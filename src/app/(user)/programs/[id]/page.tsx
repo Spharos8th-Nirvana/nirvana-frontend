@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
-import { programReviews } from "@/features/program/data/program-reviews";
-import { programs } from "@/features/program/data/programs";
-import { programSchedules } from "@/features/program/data/program-schedules";
+import { getProgramDetail, getPrograms } from "@/features/program/api/program-api";
+import { toProgram } from "@/features/program/utils/program-mapper";
 import {
   formatStay,
   getRemainingSeats,
@@ -16,7 +15,6 @@ import {
   getTotalDuration,
   sortTimetable,
 } from "@/features/program/utils/timetable";
-import { cancellationPolicies } from "@/features/temple/data/cancellation-policies";
 import PageHero from "@/shared/components/layout/PageHero";
 import { formatWon } from "@/shared/utils/format";
 
@@ -56,13 +54,13 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
   const { id } = await params;
   const query = await searchParams;
 
-  const program = programs.find((item) => item.id === Number(id));
+  const detail = await getProgramDetail(id);
 
-  if (!program) {
+  if (!detail) {
     notFound();
   }
 
-  const schedules = programSchedules.filter((schedule) => schedule.programId === program.id);
+  const { program, schedules } = detail;
 
   // 2단계에서 돌아왔다면 이전 선택을 이어서 보여줍니다. 맞지 않는 값은 무시합니다.
   const initialSchedule = schedules.find(
@@ -76,11 +74,13 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
     initialAdultCount + initialYouthCount >= 1 &&
     initialAdultCount + initialYouthCount <= getRemainingSeats(initialSchedule);
 
-  // 사찰 취소·환불 규정 (이용일 기준 며칠 전까지 몇 % 환불)
-  const refundRules =
-    cancellationPolicies.find((policy) => policy.templeId === program.templeId)?.rules ?? [];
+  // 사찰 취소·환불 규정: API가 아직 없어 빈 목록 ("아직 등록되지 않았어요" 안내)
+  const refundRules: { deadlineDaysBefore: number; refundRate: number }[] = [];
 
-  // 하단 "이런 쉼도 만나보세요.": 목록 순서 기준 이전 프로그램, 다음 프로그램 (처음·끝은 순환)
+  // 하단 "이런 쉼도 만나보세요.": 같은 사찰 프로그램 목록에서 이전·다음 프로그램 (처음·끝은 순환)
+  const programs = (await getPrograms(program.templeId)).map((item) =>
+    toProgram(item, { name: program.temple }),
+  );
   const currentIndex = programs.findIndex((item) => item.id === program.id);
   const previousProgram = programs[(currentIndex - 1 + programs.length) % programs.length];
   const nextProgram = programs[(currentIndex + 1) % programs.length];
@@ -90,7 +90,8 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
       item.id !== program.id && list.findIndex((other) => other.id === item.id) === index,
   );
 
-  const reviewCount = programReviews.filter((review) => review.programId === program.id).length;
+  // 후기: API가 아직 없어 빈 목록 ("아직 작성된 후기가 없습니다" 안내)
+  const reviewCount = 0;
 
   // 하루 일정표 (날짜·순서대로)
   const timetable = sortTimetable(program.timetable);
@@ -266,7 +267,7 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
             <SectionDivider />
 
             {/* 참여자 후기 */}
-            <ProgramReviews programId={program.id} />
+            <ProgramReviews reviews={[]} />
           </div>
 
           {/* 오른쪽: 고정 예약 영역 */}

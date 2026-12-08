@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createCommunityPostAction } from "@/actions/community-post";
+import { createCommunityPostAction, updateCommunityPostAction } from "@/actions/community-post";
 import type { RichTextEditorHandle } from "@/shared/components/editor/RichTextEditor";
 import type { CommunityPostStatus } from "@/features/community/types/community";
 import {
@@ -14,17 +14,26 @@ import {
 /** idle: 쓰는 중 / saving: 저장 중 / draft-saved: 임시저장 끝 */
 type FormStatus = "idle" | "saving" | "draft-saved";
 
+/** 글 수정일 때 넘기는 원래 글 정보 */
+export type CommunityPostEditTarget = {
+  postUuid: string;
+  status: CommunityPostStatus;
+  initialValues: CommunityPostFormValues;
+};
+
 /**
- * 커뮤니티 글쓰기 입력 상태, 화면 검사, 저장 요청을 관리합니다.
- * 바로 공개하면 그 글 상세로 이동하고, 임시저장하면 완료 화면을 보여 줍니다.
+ * 커뮤니티 글쓰기·수정 입력 상태, 화면 검사, 저장 요청을 관리합니다.
+ * 새 글: 바로 공개하면 그 글 상세로 이동하고, 임시저장하면 완료 화면을 보여 줍니다.
+ * 수정(editTarget): 공개 글은 상세로, 임시저장 글은 내가 쓴 글로 이동합니다.
  */
-export function useCommunityPostForm(categoryRequired: boolean) {
+export function useCommunityPostForm(
+  categoryRequired: boolean,
+  editTarget?: CommunityPostEditTarget,
+) {
   const router = useRouter();
-  const [values, setValues] = useState<CommunityPostFormValues>({
-    categoryUuid: "",
-    title: "",
-    content: "",
-  });
+  const [values, setValues] = useState<CommunityPostFormValues>(
+    editTarget?.initialValues ?? { categoryUuid: "", title: "", content: "" },
+  );
   const [errors, setErrors] = useState<CommunityPostFormErrors>({});
   const [status, setStatus] = useState<FormStatus>("idle");
   // 지금 저장 중인 방식 (버튼 글자를 "저장 중…"으로 바꿀 때 씀)
@@ -65,6 +74,27 @@ export function useCommunityPostForm(categoryRequired: boolean) {
 
     setStatus("saving");
     setSavingAs(postStatus);
+
+    if (editTarget) {
+      // 수정은 공개 상태를 바꾸지 않습니다. (임시저장 글 공개는 별도 API: 이번 범위 밖)
+      const updated = await updateCommunityPostAction(editTarget.postUuid, {
+        title: values.title.trim(),
+        content: values.content,
+        categoryUuid: values.categoryUuid || undefined,
+      });
+      setSavingAs(null);
+
+      if (!updated.ok) {
+        setStatus("idle");
+        setSubmitError(updated.message);
+        return;
+      }
+      router.push(
+        updated.status === "PUBLISHED" ? `/community/${updated.postUuid}` : "/mypage/posts",
+      );
+      return;
+    }
+
     const result = await createCommunityPostAction({
       title: values.title.trim(),
       content: values.content,

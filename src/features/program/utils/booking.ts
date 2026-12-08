@@ -1,4 +1,4 @@
-import type { ProgramSchedule } from "@/features/program/data/program-schedules";
+import type { ProgramSchedule } from "@/features/program/types/program";
 
 const weekDayLabels = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -96,7 +96,7 @@ export const RESERVATION_PANEL_ID = "reservation";
  * 고른 회차와 인원을 그대로 넘겨서, 돌아갔을 때 선택이 남아 있게 합니다.
  */
 export function buildReservationEditHref(params: {
-  programId: number;
+  programId: string;
   scheduleId: string;
   adultCount: number;
   youthCount: number;
@@ -112,7 +112,7 @@ export function buildReservationEditHref(params: {
 
 /** 2단계(예약 정보 입력) 주소. 회차와 인원만 전달하고 개인정보는 넣지 않습니다. */
 export function buildBookingHref(params: {
-  programId: number;
+  programId: string;
   scheduleId: string;
   adultCount: number;
   youthCount: number;

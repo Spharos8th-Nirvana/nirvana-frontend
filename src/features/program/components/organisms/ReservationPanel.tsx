@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import ReservationCalendar from "@/features/program/components/molecules/ReservationCalendar";
-import type { ProgramSchedule } from "@/features/program/data/program-schedules";
+import type { ProgramSchedule } from "@/features/program/types/program";
 import {
   buildBookingHref,
   calculateTotalPrice,
@@ -17,7 +17,7 @@ import { formatWon } from "@/shared/utils/format";
 import Button from "@/shared/components/ui/Button";
 
 type ReservationPanelProps = {
-  programId: number;
+  programId: string;
   adultPrice: number;
   youthPrice: number;
   youthAllowed: boolean;

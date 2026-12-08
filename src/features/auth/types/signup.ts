@@ -1,7 +1,9 @@
 /**
  * 회원가입 타입.
  * 백엔드 회원가입 연동 문서와 API 명세 기준입니다.
- * - POST /signup/email-verification/send, POST /signup/email-verification/verify, POST /signup (Auth)
+ * - POST /api/v1/auth/signup/email-verification/send   인증번호 발송
+ * - POST /api/v1/auth/signup/email-verification/verify 인증번호 확인
+ * - POST /api/v1/auth/signup                           가입 접수
  * 닉네임은 가입할 때 받지 않습니다. 가입 후 백엔드가 랜덤으로 만들어 Member 프로필에 저장합니다.
  */
 
@@ -24,7 +26,7 @@ export type SignupFormValues = {
   passwordConfirmation: string;
   /** 필수. 공백만 불가, 최대 100자 */
   name: string;
-  /** 필수. 숫자와 맨 앞 + 만, 최대 20자 */
+  /** 필수. 국가번호 없이 국내 휴대폰 번호 숫자 10~11자리 */
   phone: string;
   /** 선택. "" 은 선택 안 함 */
   gender: SignupGender | "";
@@ -35,7 +37,7 @@ export type SignupFormValues = {
   smsMarketingAgree: boolean | null;
 };
 
-/** 가입 요청 (POST /signup) */
+/** 가입 요청 (POST /api/v1/auth/signup) */
 export type SignupRequest = {
   email: string;
   verificationToken: string;
@@ -53,7 +55,8 @@ export type SignupRequest = {
 /** 백엔드 오류 코드 (연동 문서 기준) */
 export type SignupErrorCode =
   | "INVALID_REQUEST"
-  | "INVALID_JSON"
+  | "VALIDATION_FAILED"
+  | "SERVICE_UNAVAILABLE"
   | "EMAIL_ALREADY_USED"
   | "INVALID_EMAIL_VERIFICATION_CODE"
   | "INVALID_EMAIL_VERIFICATION_TOKEN"
@@ -61,10 +64,10 @@ export type SignupErrorCode =
   | "EMAIL_DELIVERY_FAILED"
   | "INTERNAL_SERVER_ERROR";
 
-/** 400 INVALID_REQUEST 일 때 입력란별 오류 */
+/** VALIDATION_FAILED 응답에 담긴 입력칸별 오류입니다. */
 export type SignupErrorDetail = {
   field: string;
-  message: string;
+  reason: string;
 };
 
 export type SignupError = {

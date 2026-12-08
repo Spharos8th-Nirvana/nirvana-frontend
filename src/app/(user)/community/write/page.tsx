@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import PageHero from "@/shared/components/layout/PageHero";
 import {
@@ -8,6 +7,7 @@ import {
   getCategories,
   getLoadErrorMessage,
 } from "@/features/community/api/community-api";
+import CommunityGuardMessage from "@/features/community/components/molecules/CommunityGuardMessage";
 import CommunityWriteTemplate from "@/features/community/components/templates/CommunityWriteTemplate";
 import type { CommunityBoard, CommunityCategory } from "@/features/community/types/community";
 
@@ -54,19 +54,23 @@ export default async function CommunityWritePage() {
 
       <div className="mx-auto max-w-5xl px-6 py-16">
         {"message" in form ? (
-          <div className="py-4 text-center">
-            <p className="text-muted">{form.message}</p>
-            <div className="mt-6 flex justify-center gap-6 text-sm">
-              {form.needsLogin && (
-                <Link href="/login" className="font-semibold text-primary hover:underline">
-                  로그인하기
-                </Link>
-              )}
-              <Link href="/community" className="text-primary hover:underline">
-                목록으로 돌아가기
-              </Link>
-            </div>
-          </div>
+          form.needsLogin ? (
+            <CommunityGuardMessage
+              icon="lock"
+              title="로그인이 필요해요"
+              description={form.message}
+              actions={[
+                { href: "/community", label: "목록으로" },
+                { href: "/login", label: "로그인하기", primary: true },
+              ]}
+            />
+          ) : (
+            <CommunityGuardMessage
+              title="글쓰기 화면을 열 수 없어요"
+              description={form.message}
+              actions={[{ href: "/community", label: "목록으로", primary: true }]}
+            />
+          )
         ) : (
           <CommunityWriteTemplate
             categories={form.categories}

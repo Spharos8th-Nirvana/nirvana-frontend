@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import type { Program } from "@/features/program/data/programs";
+import type { Program } from "@/features/program/types/program";
 import SelectField from "@/shared/components/ui/SelectField";
 
 type TempleProgramsProps = {

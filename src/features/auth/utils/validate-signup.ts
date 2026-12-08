@@ -38,7 +38,8 @@ export function validateVerificationCode(value: string): string | undefined {
     : `인증번호 숫자 ${VERIFICATION_CODE_LENGTH}자리를 입력해 주세요.`;
 }
 
-export type SignupFormField = "password" | "passwordConfirmation" | "name" | "phone";
+export type SignupFormField =
+  "password" | "passwordConfirmation" | "name" | "countryCode" | "phone";
 
 export type SignupFormErrors = Partial<Record<SignupFormField, string>>;
 

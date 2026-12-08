@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ProgramGallery from "@/features/program/components/organisms/ProgramGallery";
-import type { Program } from "@/features/program/data/programs";
+import type { Program } from "@/features/program/types/program";
 import { formatStay } from "@/features/program/utils/booking";
 
 type ProgramOverviewProps = {
@@ -9,7 +9,13 @@ type ProgramOverviewProps = {
 };
 
 /** 선 아이콘 공통 속성 (lucide 스타일) */
-function LineIcon({ children, className = "h-4 w-4 text-muted" }: { children: ReactNode; className?: string }) {
+function LineIcon({
+  children,
+  className = "h-4 w-4 text-muted",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -110,8 +116,12 @@ export default function ProgramOverview({ program }: ProgramOverviewProps) {
 
           {/* 연락처 */}
           <dl className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
-            <ContactItem icon={<MailIcon />} label="담당자 이메일" value={program.contactEmail} />
-            <ContactItem icon={<PhoneIcon />} label="사찰 전화번호" value={program.templePhone} />
+            {program.contactEmail && (
+              <ContactItem icon={<MailIcon />} label="담당자 이메일" value={program.contactEmail} />
+            )}
+            {program.templePhone && (
+              <ContactItem icon={<PhoneIcon />} label="사찰 전화번호" value={program.templePhone} />
+            )}
           </dl>
         </div>
 

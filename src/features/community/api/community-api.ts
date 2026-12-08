@@ -12,11 +12,13 @@ import type {
   CreateCommunityPostRequest,
   CreateCommunityPostResponse,
   PageResponse,
+  UpdateCommunityPostRequest,
+  UpdateCommunityPostResponse,
 } from "@/features/community/types/community";
 
 /**
  * 커뮤니티 API (서버에서만 부름). 프론트는 로그인 헤더(X-User-Id 등)를 직접 보내지 않습니다.
- * 읽기는 비회원으로 부릅니다. 글쓰기의 로그인 정보는 로그인 연결 Issue에서 serverApiRequest에 붙입니다.
+ * 로그인 쿠키가 있으면 serverApiRequest가 Bearer 토큰을 붙입니다(없으면 비회원으로 부름).
  * 경로는 팀 API 규칙(07-api.md)의 공개 경로 /api/v1/{리소스}입니다.
  */
 
@@ -98,6 +100,29 @@ export async function createPost(
     },
   );
   return response.data;
+}
+
+/** 글 수정 (작성자 본인만, 백엔드가 최종 확인) */
+export async function updatePost(
+  postUuid: string,
+  request: UpdateCommunityPostRequest,
+): Promise<UpdateCommunityPostResponse> {
+  const response = await serverApiRequest<ApiResponse<UpdateCommunityPostResponse>>(
+    `/api/v1/posts/${encodeURIComponent(postUuid)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    },
+  );
+  return response.data;
+}
+
+/** 글 삭제 (작성자 본인·ADMIN, 삭제 표시만. 이미 지운 글도 204) */
+export async function deletePost(postUuid: string): Promise<void> {
+  await serverApiRequest<void>(`/api/v1/posts/${encodeURIComponent(postUuid)}`, {
+    method: "DELETE",
+  });
 }
 
 /** 불러오기에 실패했을 때 화면에 보일 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
