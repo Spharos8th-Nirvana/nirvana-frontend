@@ -141,7 +141,18 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
         <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">
           {/* 저장 결과는 화면 읽기 프로그램에도 알려 줍니다. */}
           <p role="status" className="text-sm sm:mr-auto">
-            {status === "saved" && <span className="text-primary">저장했어요.</span>}
+            {status === "saved" && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 font-medium text-primary">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-4">
+                  <path
+                    fillRule="evenodd"
+                    d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                변경한 내용을 저장했어요.
+              </span>
+            )}
             {submitError && <span className="text-error">{submitError}</span>}
           </p>
           <Button type="submit" disabled={!isChanged || status === "saving"} className="sm:px-9">
