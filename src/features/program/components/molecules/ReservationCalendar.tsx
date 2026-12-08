@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ProgramSchedule } from "@/features/program/data/program-schedules";
+import type { ProgramSchedule } from "@/features/program/types/program";
 import { isScheduleAvailable } from "@/features/program/utils/booking";
 
 type ReservationCalendarProps = {
@@ -112,7 +112,8 @@ export default function ReservationCalendar({
           const available = daySchedules.some(isScheduleAvailable);
           const soldOut = daySchedules.length > 0 && !available;
 
-          const isRangeEdge = Boolean(rangeStart) && (dateKey === rangeStart || dateKey === rangeEnd);
+          const isRangeEdge =
+            Boolean(rangeStart) && (dateKey === rangeStart || dateKey === rangeEnd);
           const isInRange = Boolean(rangeStart) && dateKey > rangeStart && dateKey < rangeEnd;
 
           return (

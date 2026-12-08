@@ -1,4 +1,4 @@
-import type { ProgramTimetableItem } from "@/features/program/data/programs";
+import type { ProgramTimetableItem } from "@/features/program/types/program";
 
 const dayNames = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째", "일곱째"];
 
