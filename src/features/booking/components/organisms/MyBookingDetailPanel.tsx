@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BookingStatusBadge from "@/features/booking/components/molecules/BookingStatusBadge";
-import type { BookingStatus, BookingView } from "@/features/booking/types/booking-view";
+import { getMyBookingDetailAction } from "@/actions/my-booking";
+import type {
+  BookingStatus,
+  MyBookingDetailResult,
+  MyBookingSummary,
+} from "@/features/booking/types/booking-view";
 import {
-  formatBookingPeriod,
-  formatDateTime,
+  formatBookingDate,
   formatHeadcount,
-  formatTime,
-  paymentStatusLabels,
+  formatPhone,
 } from "@/features/booking/utils/booking-status";
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { formatWon } from "@/shared/utils/format";
@@ -22,17 +25,43 @@ const statusActionLabels: Partial<Record<BookingStatus, string>> = {
 };
 
 type MyBookingDetailPanelProps = {
-  booking: BookingView;
+  /** 목록에서 고른 예약. 제목·상태는 바로 보여 주고, 나머지는 상세를 불러와서 보여 줍니다. */
+  booking: MyBookingSummary;
   onClose: () => void;
 };
 
 /**
  * 예약 상세 패널 (읽기 전용).
  * 오른쪽에서 밀려 나오고, 닫기·패널 밖·Esc를 누르면 다시 밀려 들어간 뒤 사라집니다.
+ * 열릴 때 예약 상세(예약번호·금액·예약자·참가자)를 서버에서 불러옵니다.
  */
 export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDetailPanelProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isClosing, setIsClosing] = useState(false);
+  // null이면 불러오는 중입니다.
+  const [result, setResult] = useState<MyBookingDetailResult | null>(null);
+
+  useEffect(() => {
+    // 응답이 오기 전에 패널이 닫히면 결과를 버립니다.
+    let ignore = false;
+
+    getMyBookingDetailAction(booking.bookingUuid)
+      .then((nextResult) => {
+        if (!ignore) setResult(nextResult);
+      })
+      .catch(() => {
+        if (!ignore) {
+          setResult({
+            ok: false,
+            message: "예약 상세를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+          });
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [booking.bookingUuid]);
 
   const requestClose = useCallback(() => {
     // 움직임 줄이기 설정을 켠 사용자는 애니메이션이 없으므로 바로 닫습니다.
@@ -63,25 +92,17 @@ export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDeta
 
   const actionLabel = statusActionLabels[booking.status];
 
-  const detailRows = [
-    { label: "예약 번호", value: booking.bookingNumber },
-    { label: "체험 일정", value: formatBookingPeriod(booking) },
-    {
-      label: "체험 시간",
-      value: `${formatTime(booking.startTime)} – ${formatTime(booking.endTime)}`,
-    },
-    { label: "인원", value: formatHeadcount(booking) },
-    { label: "결제 금액", value: formatWon(booking.totalPrice) },
-    { label: "결제 상태", value: paymentStatusLabels[booking.paymentStatus] },
-    ...(booking.status === "PENDING_PAYMENT" && booking.expiresAt
-      ? [{ label: "결제 기한", value: `${formatDateTime(booking.expiresAt)}까지` }]
-      : []),
-    ...(booking.refundAmount > 0
-      ? [{ label: "환불 금액", value: formatWon(booking.refundAmount) }]
-      : []),
-    { label: "예약자", value: `${booking.contactName} · ${booking.contactPhone}` },
-    { label: "요청 사항", value: booking.requestNote ?? "없음" },
-  ];
+  const detail = result?.ok ? result.booking : null;
+  const detailRows = detail
+    ? [
+        { label: "예약 번호", value: detail.bookingNumber },
+        { label: "체험 날짜", value: formatBookingDate(detail.startDate) },
+        { label: "인원", value: formatHeadcount(detail) },
+        { label: "결제 금액", value: formatWon(detail.totalPrice) },
+        { label: "예약자", value: `${detail.contact.name} · ${formatPhone(detail.contact.phone)}` },
+        { label: "요청 사항", value: detail.contact.requestNote || "없음" },
+      ]
+    : [];
 
   return (
     <div className="fixed inset-0 z-[60] flex justify-end">
@@ -132,39 +153,55 @@ export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDeta
             </button>
           </header>
 
-          <dl className="divide-y divide-border px-6">
-            {detailRows.map((row) => (
-              <div key={row.label} className="grid grid-cols-[88px_1fr] gap-4 py-3 text-sm">
-                <dt className="text-muted">{row.label}</dt>
-                <dd className="break-words text-ink">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {!result && (
+            <p role="status" className="px-6 py-10 text-center text-sm text-muted">
+              예약 상세를 불러오는 중이에요…
+            </p>
+          )}
 
-          <div className="px-6 py-6">
-            <h3 className="text-sm font-semibold text-ink">
-              참가자 {booking.participants.length}명
-            </h3>
-            <ul className="mt-3 space-y-2">
-              {booking.participants.map((participant, index) => (
-                <li
-                  key={`${participant.name}-${index}`}
-                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-default bg-subtle px-4 py-3 text-sm"
-                >
-                  <span className="min-w-0 break-words text-ink">
-                    {participant.name}
-                    {participant.isRepresentative && (
-                      <span className="ml-2 text-xs font-semibold text-primary">대표</span>
-                    )}
-                  </span>
-                  <span className="shrink-0 whitespace-nowrap text-muted">
-                    {participant.type === "ADULT" ? "성인" : "청소년"} · {participant.age}세 ·{" "}
-                    {formatWon(participant.price)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {result && !result.ok && (
+            <p role="alert" className="px-6 py-10 text-center text-sm text-error">
+              {result.message}
+            </p>
+          )}
+
+          {detail && (
+            <>
+              <dl className="divide-y divide-border px-6">
+                {detailRows.map((row) => (
+                  <div key={row.label} className="grid grid-cols-[88px_1fr] gap-4 py-3 text-sm">
+                    <dt className="text-muted">{row.label}</dt>
+                    <dd className="break-words text-ink">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="px-6 py-6">
+                <h3 className="text-sm font-semibold text-ink">
+                  참가자 {detail.participants.length}명
+                </h3>
+                <ul className="mt-3 space-y-2">
+                  {detail.participants.map((participant, index) => (
+                    <li
+                      key={`${participant.name}-${index}`}
+                      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-default bg-subtle px-4 py-3 text-sm"
+                    >
+                      <span className="min-w-0 break-words text-ink">
+                        {participant.name}
+                        {participant.representative && (
+                          <span className="ml-2 text-xs font-semibold text-primary">대표</span>
+                        )}
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap text-muted">
+                        {participant.type === "ADULT" ? "성인" : "청소년"} · {participant.age}세 ·{" "}
+                        {formatWon(participant.price)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
         </div>
 
         {/* 상태에 맞는 다음 행동 버튼. 패널 아래쪽에 고정됩니다. */}

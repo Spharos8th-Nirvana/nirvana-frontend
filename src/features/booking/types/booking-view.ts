@@ -1,20 +1,37 @@
 /**
- * 마이페이지 예약 내역 타입.
- * DB nirvana_booking_query.bookingViews(예약 화면용 조회 테이블) 칸 이름을 그대로 씁니다.
- * 실제 응답 타입은 예약 API(Swagger) 확정 후 맞춥니다.
+ * 마이페이지 예약 내역 타입. 예약 API 응답 칸 이름을 그대로 씁니다.
+ * - 목록: GET /api/v1/bookings/me
+ * - 상세: GET /api/v1/bookings/{bookingUuid}/detail
+ * 화면에서 쓰지 않는 칸(상태 이력, 환불 안내, 결제 기한)은 타입에 넣지 않았습니다.
  */
 import type { Gender, ParticipantType } from "@/features/booking/types/booking";
 
-/** DB ENUM('PENDING_PAYMENT', 'CONFIRMED', 'COMPLETED', 'CANCELED', 'NOSHOW') */
+/** 예약 상태 (백엔드 BookingStatus) */
 export type BookingStatus = "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELED" | "NOSHOW";
 
-/** DB ENUM('UNPAID', 'PENDING', 'PAID', 'FAILED', 'CANCELED', 'PARTIAL_REFUNDED', 'REFUNDED') */
-export type PaymentStatus =
-  "UNPAID" | "PENDING" | "PAID" | "FAILED" | "CANCELED" | "PARTIAL_REFUNDED" | "REFUNDED";
+/** 내 예약 목록 한 줄 */
+export type MyBookingSummary = {
+  bookingUuid: string;
+  templeName: string;
+  programTitle: string;
+  /** 체험 날짜 (한국 날짜), 예: "2026-12-13" */
+  startDate: string;
+  adultCount: number;
+  youthCount: number;
+  status: BookingStatus;
+};
 
-/** bookingViews.participants(JSON) 한 명. bookingParticipants 칸을 따릅니다. */
-export type BookingViewParticipant = {
-  isRepresentative: boolean;
+/** 예약자 정보 */
+export type MyBookingContact = {
+  name: string;
+  /** 숫자만, 예: "01012345678" */
+  phone: string;
+  requestNote: string | null;
+};
+
+/** 참가자 한 명 */
+export type MyBookingParticipant = {
+  representative: boolean;
   name: string;
   age: number;
   gender: Gender | null;
@@ -22,28 +39,14 @@ export type BookingViewParticipant = {
   price: number;
 };
 
-/** bookingViews 한 행 = 예약 내역 화면의 예약 하나 */
-export type BookingView = {
-  bookingUuid: string;
+/** 예약 상세 (목록 칸 + 예약번호·금액·예약자·참가자) */
+export type MyBookingDetail = MyBookingSummary & {
   bookingNumber: string;
-  templeName: string;
-  programTitle: string;
-  /** DATE, 예: "2026-12-13" */
-  operationStartDate: string;
-  operationEndDate: string;
-  /** TIME, 예: "14:00:00" */
-  startTime: string;
-  endTime: string;
-  adultCount: number;
-  youthCount: number;
   totalPrice: number;
-  status: BookingStatus;
-  paymentStatus: PaymentStatus;
-  refundAmount: number;
-  contactName: string;
-  contactPhone: string;
-  requestNote: string | null;
-  participants: BookingViewParticipant[];
-  /** 결제 기한 (신청 시각 + 3시간). 결제 대기일 때만 의미가 있습니다. */
-  expiresAt: string | null;
+  contact: MyBookingContact;
+  participants: MyBookingParticipant[];
 };
+
+/** 예약 상세 불러오기 결과 (화면 문구는 서버에서 정함) */
+export type MyBookingDetailResult =
+  { ok: true; booking: MyBookingDetail } | { ok: false; message: string };
