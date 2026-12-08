@@ -3,14 +3,19 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { programs } from "@/features/program/data/programs";
+import type { Program } from "@/features/program/types/program";
 import { formatWon } from "@/shared/utils/format";
 
-const categories = ["전체", "템플스테이", "사찰음식", "선무도", "마음챙김"];
+type PopularProgramsProps = {
+  programs: Program[];
+};
 
-export function PopularPrograms() {
-  const [favoritePrograms, setFavoritePrograms] = useState<number[]>([]);
+export function PopularPrograms({ programs }: PopularProgramsProps) {
+  const [favoritePrograms, setFavoritePrograms] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("전체");
+
+  // 분류 버튼은 받은 프로그램에 실제로 있는 분류만 보여 줍니다.
+  const categories = ["전체", ...new Set(programs.map((program) => program.category))];
 
   const filteredPrograms =
     selectedCategory === "전체"

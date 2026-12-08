@@ -2,12 +2,11 @@ import type { MyPost } from "@/features/community/types/my-post";
 
 /**
  * 내가 쓴 글 임시 데이터 (로그인 임시 계정이 쓴 글). API 연결 후 삭제합니다.
- * 공개 글의 postId는 community-posts.ts의 글과 같아서 누르면 그 글 상세로 갑니다.
+ * postUuid는 임시 값이라 커뮤니티에서 보기를 누르면 "게시글을 찾을 수 없습니다"가 나옵니다.
  */
 export const myPosts: MyPost[] = [
   {
     postUuid: "p-0005",
-    postId: 5,
     boardCode: "COMMUNITY",
     categoryName: "절밥 세끼",
     title: "집에서도 만들어 본 연잎밥 후기",
@@ -28,7 +27,6 @@ export const myPosts: MyPost[] = [
   },
   {
     postUuid: "p-0101",
-    postId: 101,
     boardCode: "COMMUNITY",
     categoryName: "절로 가는 길",
     title: "다음 달 송광사 가는 길 정리 (아직 쓰는 중)",
@@ -47,7 +45,6 @@ export const myPosts: MyPost[] = [
   },
   {
     postUuid: "p-0102",
-    postId: 102,
     boardCode: "COMMUNITY",
     categoryName: "속세 수다방",
     title: "운영 정책으로 숨겨진 글 예시",
@@ -62,7 +59,6 @@ export const myPosts: MyPost[] = [
   },
   {
     postUuid: "p-0002",
-    postId: 2,
     boardCode: "COMMUNITY",
     categoryName: "마음 수행 중",
     title: "아침 명상을 시작하고 달라진 점",
@@ -84,7 +80,6 @@ export const myPosts: MyPost[] = [
   {
     // 후기도 posts에 저장되지만 후기 관리 메뉴에서 보므로 게시글 목록에서는 뺍니다.
     postUuid: "r-0001",
-    postId: 0,
     boardCode: "REVIEW",
     categoryName: null,
     title: "새벽 예불에서 찾은 고요",

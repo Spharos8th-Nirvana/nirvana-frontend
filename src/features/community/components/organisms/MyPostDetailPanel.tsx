@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import DeletePostButton from "@/features/community/components/molecules/DeletePostButton";
 import type { MyPost } from "@/features/community/types/my-post";
 import { canOpenInCommunity, getPostBadges, getPostDate } from "@/features/community/utils/my-post";
 
@@ -10,9 +12,9 @@ type MyPostDetailPanelProps = {
   onClose: () => void;
 };
 
-/** 수정·삭제 버튼 자리 (커뮤니티 글쓰기·수정·삭제 Issue에서 연결) */
+/** 수정·삭제 버튼 (로그인·작성자 확인은 수정 화면과 Server Action에서 다시 함) */
 const actionButtonClassName =
-  "rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold transition-colors hover:border-primary hover:bg-subtle";
 
 /**
  * 내가 쓴 글 미리보기 패널. 예약 상세 패널과 같은 방식으로
@@ -20,6 +22,7 @@ const actionButtonClassName =
  * post.content는 서버에서 정리(sanitize)한 HTML입니다.
  */
 export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelProps) {
+  const router = useRouter();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -117,11 +120,11 @@ export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelPr
           />
         </div>
 
-        {/* 아래 고정: 커뮤니티에서 보기(공개 글만) + 수정·삭제(준비 중) */}
+        {/* 아래 고정: 커뮤니티에서 보기(공개 글만) + 수정·삭제 */}
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
           {canOpenInCommunity(post) ? (
             <Link
-              href={`/community/${post.postId}`}
+              href={`/community/${post.postUuid}`}
               className="text-sm font-medium text-primary underline underline-offset-4"
             >
               커뮤니티에서 보기
@@ -134,22 +137,20 @@ export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelPr
             </p>
           )}
           <div className="flex gap-2">
-            <button
-              type="button"
-              disabled
-              title="준비 중"
+            <Link
+              href={`/community/${post.postUuid}/edit`}
               className={`${actionButtonClassName} text-ink-control`}
             >
               수정
-            </button>
-            <button
-              type="button"
-              disabled
-              title="준비 중"
+            </Link>
+            <DeletePostButton
+              postUuid={post.postUuid}
               className={`${actionButtonClassName} text-error`}
-            >
-              삭제
-            </button>
+              onDeleted={() => {
+                onClose();
+                router.refresh();
+              }}
+            />
           </div>
         </footer>
       </section>
