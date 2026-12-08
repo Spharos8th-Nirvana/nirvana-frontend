@@ -142,7 +142,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
           {/* 저장 결과는 화면 읽기 프로그램에도 알려 줍니다. */}
           <p role="status" className="text-sm sm:mr-auto">
             {status === "saved" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 font-medium text-primary">
+              <span className="inline-flex origin-left items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 font-medium text-primary transition duration-200 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
                 <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-4">
                   <path
                     fillRule="evenodd"
