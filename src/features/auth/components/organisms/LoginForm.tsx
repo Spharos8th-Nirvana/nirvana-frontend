@@ -30,8 +30,13 @@ const fieldInputIds = {
  * SNS 로그인과 비밀번호 찾기는 자리만 두고 비활성으로 표시합니다. (흐름·API 확정 후 연결)
  * 아이디(이메일) 찾기는 두지 않습니다. 이메일이 아이디이고, 휴대폰 인증이 없어 본인 확인 방법이 없기 때문입니다.
  */
-export default function LoginForm() {
-  const form = useLoginForm();
+type LoginFormProps = {
+  /** 로그인 뒤 이동할 주소 (검사를 마친 우리 사이트 안 주소) */
+  redirectTo?: string;
+};
+
+export default function LoginForm({ redirectTo }: LoginFormProps) {
+  const form = useLoginForm(redirectTo);
   const { values, errors } = form;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

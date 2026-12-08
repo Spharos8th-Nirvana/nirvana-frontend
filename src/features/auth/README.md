@@ -30,7 +30,9 @@
 | 방식         | 이메일·비밀번호. 백엔드가 응답 본문으로 토큰을 주면 Next 서버(`actions/auth.ts`)가 HttpOnly·SameSite=Lax 쿠키에 보관한다(배포에서는 Secure)         |
 | 토큰 전달    | Next 서버가 쿠키의 Access 토큰을 `Authorization: Bearer`로 Gateway에 보낸다(`lib/api/server-api-client.ts`). 브라우저 JavaScript는 토큰을 못 읽는다 |
 | 재발급       | 화면을 그리기 전: Access 쿠키가 끝났고 Refresh 쿠키만 있으면 `proxy.ts`가 미리 재발급. Server Action: 401이면 재발급 1번 → 원래 요청 1번 다시       |
-| 재발급 실패  | 쿠키 2개 삭제(로그인 전 상태). 로그인이 필요한 화면 막기는 다음 Issue                                                                               |
+| 재발급 실패  | 쿠키 2개 삭제(로그인 전 상태)                                                                                                                       |
+| 로그인 필요  | 마이페이지(`/mypage` 이하)에 로그인 없이 들어오면 `proxy.ts`가 `/login?next=원래 주소`로 보낸다. 로그인 성공 시 `next`로 돌아가고 없으면 홈         |
+| 돌아갈 주소  | `next`는 우리 사이트 안 주소만 허용(`utils/redirect-path.ts`). `//`·`/\`로 시작하거나 다른 사이트·`/login`이면 홈으로 이동(Open Redirect 방지)      |
 | 로그아웃     | `POST /api/v1/auth/logout` → 쿠키 삭제 → 홈. 백엔드 요청이 실패해도 쿠키는 지운다                                                                   |
 | 헤더 상태    | `(user)/layout.tsx`가 `GET /api/v1/auth/me`로 확인해서 헤더에 로그인 전·후를 넘긴다                                                                 |
 | 실패 안내    | 비밀번호 틀림은 "이메일 또는 비밀번호를 확인해 주세요." — 어느 쪽이 틀렸는지 알려 주지 않는다. 정지·심사 중·잠김은 각각 안내(`hooks/useLoginForm`)  |
