@@ -64,7 +64,7 @@ export default function ProgramFilterSidebar({
   const selectedCount = (filters.nights ? 1 : 0) + filters.categories.length + filters.regions.length + (filters.languageOnly ? 1 : 0);
 
   return (
-    <aside aria-label="상세 필터" className="md:sticky md:top-24">
+    <aside aria-label="상세 필터" className="self-start md:sticky md:top-24">
       <div className="mb-4 hidden items-baseline justify-between md:flex">
         <h2 className="text-lg font-bold text-primary">상세 필터</h2>
         {selectedCount > 0 && <button type="button" onClick={reset} className="text-sm text-muted underline-offset-4 hover:text-primary hover:underline">초기화</button>}
