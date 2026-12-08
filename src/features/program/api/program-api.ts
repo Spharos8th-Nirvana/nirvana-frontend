@@ -47,6 +47,12 @@ async function getProgram(programUuid: string): Promise<ProgramDetailResponse | 
   }
 }
 
+/** 언어 안내 필터용 프로그램 상세 정보. 상세 응답의 확정된 필드를 사용합니다. */
+export async function getProgramLanguageSupport(programUuid: string): Promise<boolean> {
+  const program = await getProgram(programUuid);
+  return program?.languageSupport === true;
+}
+
 /** 오늘부터 열려 있는 회차 (최대 100개, 시작일 순) */
 async function getProgramSchedules(programUuid: string): Promise<ProgramScheduleResponse[]> {
   const page = await serverApiData<PageResponse<ProgramScheduleResponse>>(
@@ -55,15 +61,37 @@ async function getProgramSchedules(programUuid: string): Promise<ProgramSchedule
   return page.content;
 }
 
+/** 목록의 날짜·인원 검색용 회차 정보. 잔여석 조회는 선택적으로 시도합니다. */
+export async function getProgramSchedulesForSearch(
+  programUuid: string,
+  includeAvailability: boolean,
+  selectedDate?: string,
+): Promise<{
+  schedules: ProgramScheduleResponse[];
+  availability: ScheduleAvailabilityResponse[] | null;
+}> {
+  const schedules = await getProgramSchedules(programUuid);
+  if (!includeAvailability) {
+    return { schedules, availability: null };
+  }
+
+  const availability = await getScheduleAvailability(
+    programUuid,
+    selectedDate ? { from: selectedDate, to: selectedDate } : undefined,
+  ).catch(() => null);
+  return { schedules, availability };
+}
+
 /** 회차별 남은 자리 (예약 서비스, 로그인 필요 없음) */
 async function getScheduleAvailability(
   programUuid: string,
+  dateRange?: { from: string; to: string },
 ): Promise<ScheduleAvailabilityResponse[]> {
   const today = new Date();
   const query = new URLSearchParams({
     programUuid,
-    from: formatKoreanDate(today),
-    to: formatKoreanDate(new Date(today.getTime() + AVAILABILITY_DAYS * 24 * 60 * 60 * 1000)),
+    from: dateRange?.from ?? formatKoreanDate(today),
+    to: dateRange?.to ?? formatKoreanDate(new Date(today.getTime() + AVAILABILITY_DAYS * 24 * 60 * 60 * 1000)),
   });
 
   return serverApiData<ScheduleAvailabilityResponse[]>(

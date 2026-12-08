@@ -9,7 +9,7 @@ import type {
 } from "@/features/program/types/program";
 
 /** 분류 코드 → 화면 이름 (백엔드 ProgramCategory 주석 기준) */
-const CATEGORY_LABELS: Record<ProgramCategoryCode, string> = {
+export const PROGRAM_CATEGORY_LABELS: Record<ProgramCategoryCode, string> = {
   OVERNIGHT: "숙박형",
   DAY: "당일형",
   EXPERIENCE: "체험형",
@@ -22,6 +22,7 @@ export const DEFAULT_PROGRAM_IMAGE = "https://images.unsplash.com/photo-15196813
 /** 프로그램 화면에 쓰는 사찰 정보 (사찰 목록·상세 응답 모두 넣을 수 있음) */
 type ProgramTemple = {
   name: string;
+  region?: string;
   address?: string;
   addressDetail?: string | null;
   contactNumber?: string | null;
@@ -37,8 +38,9 @@ export function toProgram(
   return {
     id: program.programUuid,
     templeId: program.templeUuid,
-    category: CATEGORY_LABELS[program.category] ?? program.category,
+    category: PROGRAM_CATEGORY_LABELS[program.category] ?? program.category,
     categoryCode: program.category,
+    templeRegionCode: temple?.region ?? "",
     temple: temple?.name ?? "",
     name: program.name,
     adultPrice: program.adultPrice,

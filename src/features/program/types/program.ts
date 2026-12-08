@@ -67,6 +67,8 @@ export type Program = {
   id: string;
   /** templeUuid */
   templeId: string;
+  /** 사찰 API의 지역 코드 */
+  templeRegionCode: string;
   /** 화면 표시용 분류 이름 (예: 숙박형) */
   category: string;
   categoryCode: ProgramCategoryCode;
