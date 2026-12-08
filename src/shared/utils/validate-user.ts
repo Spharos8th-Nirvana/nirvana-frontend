@@ -13,8 +13,8 @@ export const PASSWORD_REQUIRED_KINDS = 3;
 export const PASSWORD_MAX_BYTES = 72;
 export const PASSWORD_SPECIAL_CHARACTERS = "!@#$%^&*";
 
-/** 숫자와 맨 앞 + 만 허용 */
-const PHONE_PATTERN = /^\+?\d+$/;
+/** 국가번호 없이 010·011·016·017·018·019로 시작하는 숫자 10~11자리만 허용 */
+const PHONE_PATTERN = /^01[016789][0-9]{7,8}$/;
 /** 대한민국 이름: 한글 음절만 (띄어쓰기·기호 불가) */
 const KOREAN_NAME_PATTERN = /^[가-힣]+$/;
 /** 한글 (음절·자모 모두) */
@@ -53,11 +53,9 @@ export const passwordRules = [
   },
 ] as const;
 
-/** 휴대폰 입력에서 숫자와 맨 앞 + 만 남깁니다. (하이픈·공백 자동 제거) */
+/** 휴대폰 번호에서 공백과 하이픈만 제거합니다. 국가번호나 잘못된 문자는 검사 단계에서 거절합니다. */
 export function normalizePhoneInput(value: string): string {
-  const trimmed = value.trim();
-  const plus = trimmed.startsWith("+") ? "+" : "";
-  return plus + trimmed.replace(/\D/g, "");
+  return value.replace(/[\s-]/g, "");
 }
 
 /** 필수 글자 칸: 비었는지, 너무 긴지 */
@@ -111,18 +109,14 @@ export function validateName(value: string, countryCode: string): string | undef
     : "문자와 공백, - ' . 만 입력할 수 있어요. (숫자·이모지 불가)";
 }
 
-/** 휴대폰 검사 (normalizePhoneInput으로 정리한 값) */
+/** 정리된 휴대폰 번호가 국내 번호 규칙에 맞는지 검사 */
 export function validatePhone(value: string): string | undefined {
   if (!value) {
     return "휴대폰 번호를 입력해 주세요.";
   }
 
   if (!PHONE_PATTERN.test(value)) {
-    return "숫자로 입력해 주세요. (해외 번호는 맨 앞 + 가능)";
-  }
-
-  if (value.length > PHONE_MAX_LENGTH) {
-    return `휴대폰 번호는 ${PHONE_MAX_LENGTH}자까지 입력할 수 있어요.`;
+    return "01로 시작하는 휴대폰 번호를 숫자 10~11자리로 입력해 주세요. (국가번호 제외)";
   }
 
   return undefined;

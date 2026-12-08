@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { sendVerificationCode, verifyCode } from "@/features/auth/api/signup-api";
-import type { SignupErrorCode } from "@/features/auth/types/signup";
+import { sendSignupVerificationCodeAction, verifySignupEmailAction } from "@/actions/signup";
+import type { SignupError } from "@/features/auth/types/signup";
 import {
   VERIFICATION_CODE_LENGTH,
   validateEmail,
@@ -14,14 +14,19 @@ const COMMON_ERROR_MESSAGE = "잠시 후 다시 시도해 주세요.";
 
 type VerificationStatus = "idle" | "sending" | "sent" | "verifying";
 
-function getSendErrorMessage(code: SignupErrorCode): string {
-  switch (code) {
+function getSendErrorMessage(error: SignupError): string {
+  switch (error.code) {
+    case "VALIDATION_FAILED": {
+      // 여러 입력 오류가 와도 이메일 칸에는 이메일에 해당하는 이유를 표시합니다.
+      const emailDetail = error.details?.find((detail) => detail.field === "email");
+      return emailDetail?.reason ?? "이메일 입력값을 확인해 주세요.";
+    }
+    case "INVALID_REQUEST":
+      return "인증번호 발송 요청 형식에 오류가 있어요.";
     case "EMAIL_ALREADY_USED":
       return "이미 가입된 이메일이에요. 다른 이메일을 입력하거나 로그인해 주세요.";
     case "EMAIL_RESEND_TOO_SOON":
       return "인증번호는 1분 후에 다시 받을 수 있어요.";
-    case "INVALID_REQUEST":
-      return "이메일 형식을 확인해 주세요.";
     case "EMAIL_DELIVERY_FAILED":
       return "인증 메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.";
     default:
@@ -92,10 +97,11 @@ export function useEmailVerification({ initialEmail, onVerified }: UseEmailVerif
 
     const isResend = isSent;
     setStatus("sending");
-    const result = await sendVerificationCode(trimmedEmail);
+    // 처음 발송할 때와 재발송할 때 모두 같은 Server Action을 사용합니다.
+    const result = await sendSignupVerificationCodeAction(trimmedEmail);
 
     if (!result.ok) {
-      setEmailError(getSendErrorMessage(result.error.code));
+      setEmailError(getSendErrorMessage(result.error));
       setStatus(isResend ? "sent" : "idle");
       return;
     }
@@ -128,16 +134,30 @@ export function useEmailVerification({ initialEmail, onVerified }: UseEmailVerif
 
     setStatus("verifying");
     const trimmedEmail = email.trim();
-    const result = await verifyCode(trimmedEmail, code);
+    const result = await verifySignupEmailAction(trimmedEmail, code);
 
     if (!result.ok) {
-      // 오입력·만료·5회 실패가 모두 같은 코드로 오므로 재발송을 함께 안내합니다.
-      setCodeError(
-        result.error.code === "INVALID_EMAIL_VERIFICATION_CODE"
-          ? "인증번호가 맞지 않거나 만료됐어요. 계속 안 되면 인증번호를 다시 받아 주세요."
-          : COMMON_ERROR_MESSAGE,
-      );
+      const { code, details } = result.error;
       setStatus("sent");
+
+      if (code === "VALIDATION_FAILED") {
+        // 이메일과 인증번호가 모두 잘못되면 각 입력칸 아래에 해당 이유를 표시합니다.
+        const emailReason = details?.find((detail) => detail.field === "email")?.reason;
+        const codeReason = details?.find((detail) => detail.field === "code")?.reason;
+
+        setEmailError(emailReason);
+        setCodeError(codeReason ?? (emailReason ? undefined : "입력값을 확인해 주세요."));
+        return;
+      }
+
+      setEmailError(undefined);
+      if (code === "INVALID_EMAIL_VERIFICATION_CODE") {
+        setCodeError("인증번호가 맞지 않거나 만료됐어요. 인증번호를 다시 확인해 주세요.");
+      } else if (code === "INVALID_REQUEST") {
+        setCodeError("인증번호 확인 요청 형식에 오류가 있어요.");
+      } else {
+        setCodeError(COMMON_ERROR_MESSAGE);
+      }
       return;
     }
 

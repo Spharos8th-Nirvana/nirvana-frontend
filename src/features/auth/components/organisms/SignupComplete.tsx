@@ -12,7 +12,8 @@ const secondaryLinkClass =
 
 /**
  * ④ 가입 완료.
- * 가입 응답(202 Accepted)에는 userUuid만 오고, 닉네임은 가입 후 백엔드가 Kafka로 만들기 때문에 입력한 이름으로 인사합니다.
+ * Auth는 가입 접수 시 201 Created와 userUuid, status를 반환합니다.
+ * 응답에 닉네임이 없어 가입 폼에 입력한 이름으로 인사합니다.
  * 자동 로그인은 없으므로 로그인 화면으로 안내합니다.
  */
 export default function SignupComplete({ summary }: SignupCompleteProps) {
@@ -43,9 +44,6 @@ export default function SignupComplete({ summary }: SignupCompleteProps) {
           </div>
         ))}
       </dl>
-
-      {/* API 연결 전 임시 동작이라는 안내 */}
-      <p className="mt-4 text-xs text-muted/70">임시 화면이에요. 실제 가입은 아직 되지 않아요.</p>
 
       <div className="mt-8 flex flex-col gap-2 sm:flex-row">
         <Link href="/login" className={`${primaryButtonClassName} flex-1`}>
