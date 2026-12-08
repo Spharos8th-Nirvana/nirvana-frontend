@@ -1,4 +1,3 @@
-import { MOCK_LOGIN_PASSWORD } from "@/features/auth/api/login-api";
 import type { PasswordChangeResult, WithdrawalResult } from "@/features/auth/types/account";
 
 /**
@@ -8,18 +7,21 @@ import type { PasswordChangeResult, WithdrawalResult } from "@/features/auth/typ
 
 const MOCK_DELAY_MS = 600;
 
+/** 임시 동작에서 "지금 비밀번호"로 인정하는 값 (화면 확인용) */
+const MOCK_CURRENT_PASSWORD = "nirvana12!";
+
 function waitForMockResponse() {
   return new Promise<void>((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
 }
 
-/** 비밀번호 변경. 임시 동작에서는 로그인 확인용 비밀번호가 "지금 비밀번호"입니다. */
+/** 비밀번호 변경. 임시 동작에서는 `nirvana12!`가 "지금 비밀번호"입니다. */
 export async function changePassword(
   currentPassword: string,
   newPassword: string,
 ): Promise<PasswordChangeResult> {
   await waitForMockResponse();
   void newPassword;
-  if (currentPassword !== MOCK_LOGIN_PASSWORD) {
+  if (currentPassword !== MOCK_CURRENT_PASSWORD) {
     return { ok: false, reason: "wrong-current" };
   }
   return { ok: true };

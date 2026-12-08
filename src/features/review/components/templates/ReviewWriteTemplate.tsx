@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import ReviewEditor from "@/features/review/components/organisms/ReviewEditor";
 import { useReviewForm } from "@/features/review/hooks/useReviewForm";
 import type { ReviewEligibility, ReviewWriteFrom } from "@/features/review/types/review";
 import { getReviewBackLink } from "@/features/review/utils/review-navigation";
 import { countCharacters, REVIEW_TITLE_MAX_LENGTH } from "@/features/review/utils/validate-review";
+import RichTextEditor from "@/shared/components/editor/RichTextEditor";
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { inputClassName } from "@/shared/components/ui/FormField";
 
@@ -121,12 +121,13 @@ export default function ReviewWriteTemplate({ eligibility, from }: ReviewWriteTe
               *
             </span>
           </p>
-          <ReviewEditor
+          <RichTextEditor
             ref={editorRef}
             id="review-content"
             labelId="review-content-label"
             invalid={Boolean(errors.content)}
             describedBy={errors.content ? "review-content-error" : "review-content-hint"}
+            showImagePlaceholder
             onChange={setContent}
           />
           {errors.content ? (

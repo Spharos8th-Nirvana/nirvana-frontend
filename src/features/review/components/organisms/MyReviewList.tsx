@@ -1,6 +1,6 @@
 import type { MyReview } from "@/features/review/types/review";
 import { formatReviewDate } from "@/features/review/utils/review-navigation";
-import { getPlainText } from "@/features/review/utils/validate-review";
+import { getPlainText } from "@/shared/utils/html-text";
 
 type MyReviewListProps = {
   reviews: MyReview[];
