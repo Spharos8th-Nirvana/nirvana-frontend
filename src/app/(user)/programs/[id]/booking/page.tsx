@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 // 예약 전체 흐름을 담당하는 Template
 import BookingFlowTemplate from "@/features/booking/components/templates/BookingFlowTemplate";
-import { bookingTerms } from "@/features/booking/data/booking-terms";
-import { programSchedules } from "@/features/program/data/program-schedules";
-import { programs } from "@/features/program/data/programs";
+import { getBookingTerms } from "@/features/booking/api/booking-terms-api";
+import { getProgramDetail } from "@/features/program/api/program-api";
 import {
   buildReservationEditHref,
   calculateTotalPrice,
@@ -15,7 +14,6 @@ import {
   isScheduleAvailable,
   parseCountParam,
 } from "@/features/program/utils/booking";
-import { cancellationPolicies } from "@/features/temple/data/cancellation-policies";
 import PageHero from "@/shared/components/layout/PageHero";
 
 export const metadata: Metadata = {
@@ -31,15 +29,14 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
   const { id } = await params;
   const query = await searchParams;
 
-  const program = programs.find((item) => item.id === Number(id));
-  if (!program) {
+  const detail = await getProgramDetail(id);
+  if (!detail) {
     notFound();
   }
 
+  const { program, schedules } = detail;
   const programPath = `/programs/${program.id}`;
-  const schedule = programSchedules.find(
-    (item) => item.programId === program.id && item.id === query.schedule,
-  );
+  const schedule = schedules.find((item) => item.id === query.schedule);
   const adultCount = parseCountParam(query.adults);
   const youthCount = parseCountParam(query.youth) ?? 0;
 
@@ -56,8 +53,11 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
     redirect(programPath);
   }
 
-  const refundRules =
-    cancellationPolicies.find((policy) => policy.templeId === program.templeId)?.rules ?? [];
+  // 동의할 약관 (프로그램 약관이 있으면 그것, 없으면 공통 약관)
+  const terms = await getBookingTerms(program.id);
+
+  // 취소·환불 규정: API가 아직 없어 빈 목록
+  const refundRules: { deadlineDaysBefore: number; refundRate: number }[] = [];
 
   // 1단계로 돌아가는 주소. 고른 회차·인원을 그대로 넘겨 선택이 유지되게 합니다.
   const editHref = buildReservationEditHref({
@@ -70,6 +70,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
   return (
     <main className="min-h-screen bg-background">
       <PageHero
+        editorialTypography
         title="고요한 하루를 예약하세요."
         description={`${program.temple} · ${program.name}`}
         image={program.image}
@@ -96,7 +97,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
               totalPrice: calculateTotalPrice(program, { adultCount, youthCount }),
               editHref,
             }}
-            terms={bookingTerms}
+            terms={terms}
             refundRules={refundRules}
             genderRequired={program.categoryCode === "OVERNIGHT"}
           />

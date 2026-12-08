@@ -1,4 +1,6 @@
-import { programs } from "@/features/program/data/programs";
+import { getPrograms } from "@/features/program/api/program-api";
+import { toProgram } from "@/features/program/utils/program-mapper";
+import { getTemples } from "@/features/temple/api/temple-api";
 import PageHero from "@/shared/components/layout/PageHero";
 import ProgramFilter from "@/features/program/components/organisms/ProgramFilter";
 import { CalendarIcon, SearchIcon, UsersIcon } from "@/shared/components/ui/Icons";
@@ -19,6 +21,13 @@ export default async function ProgramsPage({ searchParams }: ProgramsPageProps) 
   const date = params.date ?? "";
   const people = params.people ?? "";
 
+  // 프로그램 목록에는 사찰 이름이 없어서, 사찰 목록에서 templeUuid로 찾아 붙입니다.
+  const [programResponses, temples] = await Promise.all([getPrograms(), getTemples()]);
+  const templeByUuid = new Map(temples.map((temple) => [temple.templeUuid, temple]));
+  const programs = programResponses.map((program) =>
+    toProgram(program, templeByUuid.get(program.templeUuid)),
+  );
+
   // 검색어에 맞는 프로그램 찾기
   const filteredPrograms = programs.filter((program) => {
     const searchKeyword = keyword.trim().toLowerCase();
@@ -37,24 +46,23 @@ export default async function ProgramsPage({ searchParams }: ProgramsPageProps) 
     <main className="min-h-screen bg-background">
       {/* 공통 메인 비주얼 */}
       <PageHero
+        editorialTypography
         title="체험 프로그램 찾기"
         description="템플스테이, 명상, 요가, 사찰 음식, 문화 활동을 검색하고 예약하세요."
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
       />
 
-      <div className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-10">
-        {/* 검색 조건 */}
-
+      <div className="mx-auto w-full max-w-[1280px] px-5 pb-16 md:px-10">
         {/* 검색 영역 */}
-        <section className="px-5 py-20 md:px-10">
+        <section className="px-5 pt-36 pb-20 md:px-10">
           <div className="w-full">
             {/* 검색 영역 제목 */}
             <div className="text-center">
-              <p className="text-sm font-semibold text-primary">FILTER</p>
+              <h2 className="text-3xl font-section-title font-normal text-primary">
+                조건으로 체험 찾기
+              </h2>
 
-              <h2 className="mt-4 text-3xl font-bold text-primary">조건으로 체험 찾기</h2>
-
-              <p className="mt-5 text-sm text-muted">
+              <p className="font-section-description mt-3 text-sm text-muted">
                 지역, 날짜, 인원, 가격, 1박/당일을 선택하세요.
               </p>
             </div>

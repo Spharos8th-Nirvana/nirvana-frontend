@@ -1,15 +1,46 @@
 import { HeroSection } from "@/features/home/components/organisms/HeroSection";
+import { ProgramSearch } from "@/features/home/components/organisms/ProgramSearch";
 import { PopularPrograms } from "@/features/home/components/organisms/PopularPrograms";
 import { RecommendedTemples } from "@/features/home/components/organisms/RecommendedTemples";
 import { CommunityStories } from "@/features/home/components/organisms/CommunityStories";
 import { NoticeEvents } from "@/features/home/components/organisms/NoticeEvents";
+import { getPrograms } from "@/features/program/api/program-api";
+import { toProgram } from "@/features/program/utils/program-mapper";
+import { getTemples } from "@/features/temple/api/temple-api";
 
-export default function HomePage() {
+// 빌드할 때 백엔드를 부르지 않고, 요청이 올 때마다 새로 불러옵니다.
+export const dynamic = "force-dynamic";
+
+/** 홈에 보여 줄 개수. 인기·추천 API가 없어 목록 앞에서부터 보여 줍니다. */
+const HOME_PROGRAM_COUNT = 6;
+const HOME_TEMPLE_COUNT = 3;
+
+/** 홈은 사찰·프로그램을 못 불러와도 나머지 화면은 보여 주도록 빈 목록으로 바꿉니다. */
+async function getHomeData() {
+  try {
+    const [programResponses, temples] = await Promise.all([getPrograms(), getTemples()]);
+    const templeByUuid = new Map(temples.map((temple) => [temple.templeUuid, temple]));
+
+    return {
+      programs: programResponses
+        .slice(0, HOME_PROGRAM_COUNT)
+        .map((program) => toProgram(program, templeByUuid.get(program.templeUuid))),
+      temples: temples.slice(0, HOME_TEMPLE_COUNT),
+    };
+  } catch {
+    return { programs: [], temples: [] };
+  }
+}
+
+export default async function HomePage() {
+  const { programs, temples } = await getHomeData();
+
   return (
     <main>
       <HeroSection />
-      <PopularPrograms />
-      <RecommendedTemples />
+      <ProgramSearch />
+      <PopularPrograms programs={programs} />
+      <RecommendedTemples temples={temples} />
       <CommunityStories />
       <NoticeEvents />
     </main>

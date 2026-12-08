@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { temples } from "@/features/temple/data/temples";
+import type { TempleSummaryResponse } from "@/features/temple/types/temple";
 
-export function RecommendedTemples() {
+type RecommendedTemplesProps = {
+  temples: TempleSummaryResponse[];
+};
+
+export function RecommendedTemples({ temples }: RecommendedTemplesProps) {
   return (
     <section className="bg-background px-4 py-14 sm:px-6 sm:py-16 md:px-10 md:py-20 lg:py-28">
       <div className="mx-auto max-w-6xl">
@@ -12,20 +16,20 @@ export function RecommendedTemples() {
           </p>
 
           <div className="mt-3 flex items-end justify-between text-left">
-            <h2 className="font-serif text-2xl font-bold text-primary sm:text-3xl md:text-4xl">
+            <h2 className="font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
               추천 사찰
             </h2>
           </div>
 
           <div className="mt-3 flex items-end justify-between gap-4 sm:mt-4">
-            <p className="text-xs leading-6 text-muted sm:text-sm">
+            <p className="font-section-description text-xs leading-6 text-muted sm:text-sm">
               한국의 아름다운 사찰을 만나보세요.
               <br />각 사찰이 이야기를 가진 특별한 체험을 확인하세요.
             </p>
 
             <Link
               href="/temples"
-              className="shrink-0 text-xs font-medium text-primary transition-all duration-200 hover:font-bold sm:text-sm"
+              className="shrink-0 text-sm font-medium text-primary transition-all duration-200 hover:font-bold sm:text-base"
             >
               모두 둘러보기 →
             </Link>
@@ -36,11 +40,11 @@ export function RecommendedTemples() {
         <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-6">
           {temples.map((temple) => (
             <article
-              key={temple.id}
+              key={temple.templeUuid}
               className="group relative overflow-hidden border border-border bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg"
             >
               <Link
-                href={`/temples/${temple.id}`}
+                href={`/temples/${temple.templeUuid}`}
                 aria-label={`${temple.name} 상세 페이지로 이동`}
                 className="absolute inset-0 z-10"
               />
@@ -58,20 +62,8 @@ export function RecommendedTemples() {
                 </h3>
 
                 <p className="mt-2 min-h-12 text-xs leading-6 text-muted sm:text-sm">
-                  {temple.description}
+                  {temple.address}
                 </p>
-
-                {/* 특징 태그 */}
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {temple.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="bg-sage-05 px-2 py-1 text-[10px] text-primary sm:text-xs"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
               </div>
             </article>
           ))}

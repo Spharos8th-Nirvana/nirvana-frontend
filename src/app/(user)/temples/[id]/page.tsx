@@ -1,48 +1,36 @@
 import { notFound } from "next/navigation";
-import { temples } from "@/features/temple/data/temples";
+import { getTemple } from "@/features/temple/api/temple-api";
 import PageHero from "@/shared/components/layout/PageHero";
 import TempleImageSlider from "@/features/temple/components/organisms/TempleImageSlider";
 import TempleDetailTabs from "@/features/temple/components/organisms/TempleDetailTabs";
-import { templeFacilities } from "@/features/temple/data/temple-facilities";
-import { programs } from "@/features/program/data/programs";
-import { templeReviews } from "@/features/temple/data/temple-reviews";
-import { templeNotices } from "@/features/temple/data/temple-notices";
+import { getPrograms } from "@/features/program/api/program-api";
+import { toProgram } from "@/features/program/utils/program-mapper";
 
 type TempleDetailPageProps = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string }>;
 };
 
-export default async function TempleDetailPage({
-  params,
-  searchParams,
-}: TempleDetailPageProps) {
+export default async function TempleDetailPage({ params, searchParams }: TempleDetailPageProps) {
   const { id } = await params;
   const { tab } = await searchParams;
 
-  const temple = temples.find((item) => item.id === Number(id));
+  const temple = await getTemple(id);
 
   if (!temple) {
     notFound();
   }
-  const facilities = templeFacilities.filter(
-    (facility) => facility.templeId === temple.id,
+  const templePrograms = (await getPrograms(temple.templeUuid)).map((program) =>
+    toProgram(program, temple),
   );
-  const templePrograms = programs.filter(
-    (program) => program.templeId === temple.id,
-  );
-  const reviews = templeReviews.filter(
-    (review) => review.templeId === temple.id,
-  );
-  const notices = templeNotices.filter(
-    (notice) => notice.templeId === temple.id,
-  );
+  const address = [temple.address, temple.addressDetail].filter(Boolean).join(" ");
 
   return (
     <main className="min-h-screen bg-background">
       <PageHero
+        editorialTypography
         title={temple.name}
-        description={temple.description}
+        description={address}
         image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
       />
 
@@ -50,17 +38,18 @@ export default async function TempleDetailPage({
         <TempleImageSlider templeName={temple.name} />
 
         <TempleDetailTabs
-          templeId={temple.id}
+          templeId={temple.templeUuid}
           initialTab={tab}
           templeName={temple.name}
-          address={temple.address}
-          phone={temple.phone}
-          introduction={temple.introduction}
-          directions={temple.directions}
-          facilities={facilities}
+          address={address}
+          phone={temple.contactNumber ?? ""}
+          introduction={temple.introduction ?? ""}
+          // 아래는 API가 아직 없어 빈 값 (각 탭이 "준비 중" 안내를 보여 줌)
+          directions=""
+          facilities={[]}
           programs={templePrograms}
-          reviews={reviews}
-          notices={notices}
+          reviews={[]}
+          notices={[]}
         />
       </section>
     </main>

@@ -50,7 +50,7 @@ export default function BookingReview({ booker, participants, sameAsBooker }: Bo
         aria-labelledby="booking-review-booker-title"
         className="rounded-lg border border-border bg-white p-6"
       >
-        <h2 id="booking-review-booker-title" className="text-xl font-bold text-ink">
+        <h2 id="booking-review-booker-title" className="text-xl font-section-title font-normal text-ink">
           예약자 정보
         </h2>
 
@@ -78,7 +78,7 @@ export default function BookingReview({ booker, participants, sameAsBooker }: Bo
       {/* 참가자 정보 */}
       <section aria-labelledby="booking-review-participant-title" className="space-y-4">
         <div>
-          <h2 id="booking-review-participant-title" className="text-xl font-bold text-ink">
+          <h2 id="booking-review-participant-title" className="text-xl font-section-title font-normal text-ink">
             참가자 정보
           </h2>
 

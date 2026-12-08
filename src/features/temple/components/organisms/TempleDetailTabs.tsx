@@ -5,7 +5,7 @@ import TempleIntroduction from "@/features/temple/components/organisms/TempleInt
 import TempleFacilities from "@/features/temple/components/organisms/TempleFacilities";
 import type { TempleFacility } from "@/features/temple/data/temple-facilities";
 import TemplePrograms from "@/features/temple/components/organisms/TemplePrograms";
-import type { Program } from "@/features/program/data/programs";
+import type { Program } from "@/features/program/types/program";
 import TempleReviews from "@/features/temple/components/organisms/TempleReviews";
 import type { TempleReview } from "@/features/temple/data/temple-reviews";
 import TempleNotices from "@/features/temple/components/organisms/TempleNotices";
@@ -20,7 +20,7 @@ const tabs = [
 ];
 
 type TempleDetailTabsProps = {
-  templeId: number;
+  templeId: string;
   templeName: string;
   address: string;
   phone: string;

@@ -13,7 +13,7 @@ const footerMenus = [
   {
     title: "지원",
     links: [
-      { label: "자주 묻는 질문", href: "/support/faq" },
+      { label: "자주 묻는 질문", href: "/community/faq" },
       { label: "1:1 문의", href: "/support/inquiry" },
       { label: "이용약관", href: "/terms" },
       { label: "개인정보처리방침", href: "/privacy" },

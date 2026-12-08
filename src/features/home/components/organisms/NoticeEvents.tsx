@@ -35,11 +35,11 @@ export function NoticeEvents() {
             NOTICE & EVENT
           </p>
 
-          <h2 className="mt-3 font-serif text-2xl font-bold text-primary sm:text-3xl md:text-4xl">
+          <h2 className="mt-3 font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
             새로운 소식, 특별한 경험
           </h2>
 
-          <p className="mt-3 text-xs leading-6 text-muted sm:mt-4 sm:text-sm">
+          <p className="font-section-description mt-3 text-xs leading-6 text-muted sm:mt-4 sm:text-sm">
             너바나의 새로운 소식과 특별한 사찰 체험을 만나보세요.
           </p>
         </div>
@@ -49,13 +49,11 @@ export function NoticeEvents() {
           {/* 공지사항 */}
           <div className="min-w-0">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-serif text-lg font-semibold text-primary sm:text-xl">
-                공지사항
-              </h3>
+              <h3 className="font-serif text-lg font-semibold text-primary sm:text-xl">공지사항</h3>
 
               <Link
                 href="/community/notices"
-                className="shrink-0 text-[10px] text-muted hover:text-sage-07 sm:text-xs"
+                className="shrink-0 text-sm font-medium text-muted hover:text-sage-07"
               >
                 전체 보기 →
               </Link>
@@ -63,19 +61,16 @@ export function NoticeEvents() {
 
             <div className="border-t border-border">
               {notices.map((notice) => (
+                // 임시 공지라 실제 공지 주소가 없어 공지 목록으로 보냅니다. (홈 공지 연결은 다음 Issue)
                 <Link
                   key={notice.id}
-                  href={`/community/notices/${notice.id}`}
+                  href="/community/notices"
                   className="flex min-h-12 items-center justify-between gap-2 border-b border-border py-3 transition-colors hover:text-sage-07 sm:gap-3"
                 >
                   <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                    <span className="shrink-0 bg-sage-05 px-2 py-1 text-[10px] text-muted">
-                      공지
-                    </span>
+                    <span className="shrink-0 bg-sage-05 px-2 py-1 text-xs text-muted">공지</span>
 
-                    <span className="truncate text-xs text-primary sm:text-sm">
-                      {notice.title}
-                    </span>
+                    <span className="truncate text-xs text-primary sm:text-sm">{notice.title}</span>
                   </div>
 
                   <time className="shrink-0 text-[10px] text-muted/70 sm:text-xs">
@@ -95,7 +90,7 @@ export function NoticeEvents() {
 
               <Link
                 href="/events"
-                className="shrink-0 text-[10px] text-muted hover:text-sage-07 sm:text-xs"
+                className="shrink-0 text-sm font-medium text-muted hover:text-sage-07"
               >
                 전체 보기 →
               </Link>

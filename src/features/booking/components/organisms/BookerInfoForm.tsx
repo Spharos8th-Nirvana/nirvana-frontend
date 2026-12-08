@@ -42,10 +42,10 @@ export default function BookerInfoForm({
     <section aria-labelledby="booker-title">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="booker-title" className="text-2xl font-bold text-ink">
+          <h2 id="booker-title" className="text-2xl font-section-title font-normal text-ink">
             예약자 정보
           </h2>
-          <p className="mt-2 text-sm text-muted">예약 안내를 받을 정보를 입력해 주세요.</p>
+          <p className="font-section-description mt-2 text-sm text-muted">예약 안내를 받을 정보를 입력해 주세요.</p>
         </div>
         <p className="text-xs text-muted">
           <span className="text-error">*</span> 필수 입력 항목

@@ -1,63 +1,47 @@
 import { useState } from "react";
-import { communityComments } from "@/features/community/data/community-comments";
-import type { CommunityComment } from "@/features/community/types/comment";
+import type { CommunityComment } from "@/features/community/types/community";
 
-// 댓글 상태와 등록 기능을 관리하는 Custom Hook
-export function useComments(postId: number) {
-  // 현재 게시글에 해당하는 댓글 목록
-  const [comments, setComments] = useState<CommunityComment[]>(() =>
-    communityComments.filter((comment) => comment.postId === postId).sort((a, b) => a.id - b.id),
-  );
-
-  // 새 댓글 입력 내용
+/**
+ * 댓글 목록과 새 댓글 입력을 관리합니다.
+ * 목록은 서버에서 API로 받아 넘겨 줍니다. 댓글 등록은 아직 임시 동작이라 화면에만 더합니다.
+ * (로그인 연결 후 댓글 작성 API와 연결)
+ */
+export function useComments(initialComments: CommunityComment[]) {
+  const [comments, setComments] = useState(initialComments);
+  // 화면에 임시로 더한 댓글 수 (댓글 수 표시에 더함)
+  const [addedCount, setAddedCount] = useState(0);
   const [newComment, setNewComment] = useState("");
 
-  // 댓글 등록
   const handleAddComment = () => {
-    // 공백만 입력한 경우 등록하지 않음
-    if (!newComment.trim()) {
+    const content = newComment.trim();
+    if (!content) {
       return;
     }
 
-    // 기존 댓글 중 가장 큰 ID 다음 번호 사용
-    const newId =
-      Math.max(0, ...communityComments.map((comment) => comment.id)) +
-      comments.length -
-      communityComments.filter((comment) => comment.postId === postId).length +
-      1;
-
-    // 현재 시간 생성
-    const now = new Date();
-    const createdAt = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 19);
-
-    // 새 댓글 데이터 생성
+    // 기록 시각은 UTC로 만듭니다. (팀 규칙 6.16)
+    const now = new Date().toISOString();
     const newCommentData: CommunityComment = {
-      id: newId,
-      uuid: `comment-uuid-${newId}`,
-      postId,
+      commentUuid: crypto.randomUUID(),
+      content,
+      authorName: "나",
       authorType: "USER",
-      authorUuid: "user-uuid-current",
-      nickname: "나",
-      content: newComment.trim(),
-      hidden: false,
-      deleted: false,
-      createdAt,
-      updatedAt: createdAt,
+      createdAt: now,
+      updatedAt: now,
       depth: 0,
-      parentId: null,
+      deleted: false,
+      hidden: false,
+      mine: true,
+      replies: [],
     };
 
-    // 댓글 목록에 추가
     setComments((prevComments) => [...prevComments, newCommentData]);
-
-    // 입력창 초기화
+    setAddedCount((prevCount) => prevCount + 1);
     setNewComment("");
   };
 
   return {
     comments,
+    addedCount,
     newComment,
     setNewComment,
     handleAddComment,

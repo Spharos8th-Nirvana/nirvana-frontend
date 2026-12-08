@@ -46,7 +46,7 @@ export default function BookingSummary({
       aria-labelledby="summary-title"
       className="rounded-lg border border-border bg-white p-6"
     >
-      <h2 id="summary-title" className="text-xl font-bold text-ink">
+      <h2 id="summary-title" className="text-xl font-section-title font-normal text-ink">
         선택한 체험
       </h2>
 
@@ -87,9 +87,8 @@ export default function BookingSummary({
       <p className="mt-1 text-xs text-muted">{breakdown}</p>
 
       <Button onClick={onSubmit} disabled={!canSubmit} className="mt-6 w-full">
-        <span aria-hidden="true">결제 정보 확인</span>
+        결제 정보 확인
       </Button>
-
       <div className="mt-3 text-xs" aria-live="polite">
         {submitted ? (
           <p className="rounded-md bg-subtle px-3 py-2 text-ink">

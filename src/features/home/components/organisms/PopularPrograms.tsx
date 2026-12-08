@@ -3,14 +3,19 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { programs } from "@/features/program/data/programs";
+import type { Program } from "@/features/program/types/program";
 import { formatWon } from "@/shared/utils/format";
 
-const categories = ["전체", "템플스테이", "사찰음식", "선무도", "마음챙김"];
+type PopularProgramsProps = {
+  programs: Program[];
+};
 
-export function PopularPrograms() {
-  const [favoritePrograms, setFavoritePrograms] = useState<number[]>([]);
+export function PopularPrograms({ programs }: PopularProgramsProps) {
+  const [favoritePrograms, setFavoritePrograms] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("전체");
+
+  // 분류 버튼은 받은 프로그램에 실제로 있는 분류만 보여 줍니다.
+  const categories = ["전체", ...new Set(programs.map((program) => program.category))];
 
   const filteredPrograms =
     selectedCategory === "전체"
@@ -26,20 +31,20 @@ export function PopularPrograms() {
             CURATED FOR YOU
           </p>
 
-          <div className="mt-3 flex items-end justify-between">
-            <h2 className="font-serif text-2xl font-bold text-primary sm:text-3xl md:text-4xl">
+          <div className="mt-3 flex items-end justify-between gap-4">
+            <h2 className="font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
               지금 인기 있는 체험
             </h2>
 
             <Link
               href="/programs"
-              className="shrink-0 text-xs font-medium text-primary transition-all duration-200 hover:font-bold sm:text-sm"
+              className="shrink-0 text-sm font-medium text-primary transition-all duration-200 hover:font-bold sm:text-base"
             >
               모두 둘러보기 →
             </Link>
           </div>
 
-          <p className="mt-3 text-xs leading-6 text-muted sm:text-sm">
+          <p className="font-section-description mt-3 text-xs leading-6 text-muted sm:text-sm">
             많은 이들이 찾는 특별한 사찰 체험을 만나보세요.
           </p>
         </div>
@@ -52,7 +57,7 @@ export function PopularPrograms() {
                 key={category}
                 type="button"
                 onClick={() => setSelectedCategory(category)}
-                className={`shrink-0 rounded-full border px-4 py-2 text-xs transition-colors duration-200 sm:px-5 ${
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 sm:px-5 sm:text-base ${
                   selectedCategory === category
                     ? "border-primary bg-primary text-white"
                     : "border-border bg-transparent text-primary hover:border-primary"

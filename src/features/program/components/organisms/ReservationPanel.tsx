@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import ReservationCalendar from "@/features/program/components/molecules/ReservationCalendar";
-import type { ProgramSchedule } from "@/features/program/data/program-schedules";
+import type { ProgramSchedule } from "@/features/program/types/program";
 import {
   buildBookingHref,
   calculateTotalPrice,
@@ -17,7 +17,7 @@ import { formatWon } from "@/shared/utils/format";
 import Button from "@/shared/components/ui/Button";
 
 type ReservationPanelProps = {
-  programId: number;
+  programId: string;
   adultPrice: number;
   youthPrice: number;
   youthAllowed: boolean;
@@ -148,7 +148,7 @@ export default function ReservationPanel({
 
   return (
     <div className="sticky top-28 self-start rounded-lg border border-border bg-white p-6">
-      <h2 className="text-lg font-bold text-ink">나의 고요를 예약하세요</h2>
+      <h2 className="text-lg font-section-title font-normal text-ink">나의 고요를 예약하세요</h2>
 
       {/* 입실일 선택 */}
       <div className="mt-6">

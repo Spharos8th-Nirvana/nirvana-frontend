@@ -9,9 +9,7 @@ type TermsAgreementProps = {
 
 function formatRefundRule(rule: RefundRule) {
   const when =
-    rule.deadlineDaysBefore === 0
-      ? "이용일 당일"
-      : `이용일 ${rule.deadlineDaysBefore}일 전까지`;
+    rule.deadlineDaysBefore === 0 ? "이용일 당일" : `이용일 ${rule.deadlineDaysBefore}일 전까지`;
   return { when, rate: `${rule.refundRate}% 환불` };
 }
 
@@ -22,16 +20,16 @@ export default function TermsAgreement({
   refundRules,
   onToggle,
 }: TermsAgreementProps) {
-  const sortedRules = [...refundRules].sort(
-    (a, b) => b.deadlineDaysBefore - a.deadlineDaysBefore,
-  );
+  const sortedRules = [...refundRules].sort((a, b) => b.deadlineDaysBefore - a.deadlineDaysBefore);
 
   return (
     <section aria-labelledby="terms-title">
-      <h2 id="terms-title" className="text-2xl font-bold text-ink">
+      <h2 id="terms-title" className="text-2xl font-section-title font-normal text-ink">
         약관 확인 및 동의
       </h2>
-      <p className="mt-2 text-sm text-muted">필수 항목을 확인한 뒤 다음 단계로 진행해 주세요.</p>
+      <p className="font-section-description mt-2 text-sm text-muted">
+        필수 항목을 확인한 뒤 다음 단계로 진행해 주세요.
+      </p>
 
       {/* 취소·환불 규정 (사찰 정책 안내) */}
       <div className="mt-6 rounded-lg border border-border bg-white p-6">
@@ -86,7 +84,6 @@ export default function TermsAgreement({
                   <span className="hidden group-open:inline">▴</span>
                 </summary>
                 <p className="mt-2 leading-6 text-muted">{term.content}</p>
-                <p className="mt-1 text-muted/70">버전 {term.version}</p>
               </details>
             </li>
           );
