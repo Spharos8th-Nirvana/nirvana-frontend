@@ -87,9 +87,8 @@ export default function BookingSummary({
       <p className="mt-1 text-xs text-muted">{breakdown}</p>
 
       <Button onClick={onSubmit} disabled={!canSubmit} className="mt-6 w-full">
-        <span aria-hidden="true">결제 정보 확인</span>
+        결제 정보 확인
       </Button>
-
       <div className="mt-3 text-xs" aria-live="polite">
         {submitted ? (
           <p className="rounded-md bg-subtle px-3 py-2 text-ink">

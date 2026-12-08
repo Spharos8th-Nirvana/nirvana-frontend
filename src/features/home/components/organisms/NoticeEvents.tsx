@@ -49,9 +49,7 @@ export function NoticeEvents() {
           {/* 공지사항 */}
           <div className="min-w-0">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-serif text-lg font-semibold text-primary sm:text-xl">
-                공지사항
-              </h3>
+              <h3 className="font-serif text-lg font-semibold text-primary sm:text-xl">공지사항</h3>
 
               <Link
                 href="/community/notices"
@@ -63,19 +61,16 @@ export function NoticeEvents() {
 
             <div className="border-t border-border">
               {notices.map((notice) => (
+                // 임시 공지라 실제 공지 주소가 없어 공지 목록으로 보냅니다. (홈 공지 연결은 다음 Issue)
                 <Link
                   key={notice.id}
-                  href={`/community/notices/${notice.id}`}
+                  href="/community/notices"
                   className="flex min-h-12 items-center justify-between gap-2 border-b border-border py-3 transition-colors hover:text-sage-07 sm:gap-3"
                 >
                   <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                    <span className="shrink-0 bg-sage-05 px-2 py-1 text-xs text-muted">
-                      공지
-                    </span>
+                    <span className="shrink-0 bg-sage-05 px-2 py-1 text-xs text-muted">공지</span>
 
-                    <span className="truncate text-xs text-primary sm:text-sm">
-                      {notice.title}
-                    </span>
+                    <span className="truncate text-xs text-primary sm:text-sm">{notice.title}</span>
                   </div>
 
                   <time className="shrink-0 text-[10px] text-muted/70 sm:text-xs">

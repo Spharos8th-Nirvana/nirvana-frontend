@@ -1,0 +1,159 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { ApiError } from "@/lib/api/server-api-client";
+import { getOwnedCommunityPost, getOwnedPostMessage } from "@/dal/community-post";
+import {
+  COMMUNITY_BOARD_CODE,
+  createPost,
+  deletePost,
+  updatePost,
+} from "@/features/community/api/community-api";
+import type {
+  CreateCommunityPostResult,
+  DeleteCommunityPostResult,
+  UpdateCommunityPostResult,
+} from "@/features/community/types/community";
+import {
+  communityPostSchema,
+  communityPostUpdateSchema,
+} from "@/features/community/utils/validate-post";
+
+/** 백엔드 오류 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
+function getCreateErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.code === "MEDIA_NOT_ATTACHABLE") {
+      return "글에 넣을 수 없는 사진이 있어요. 사진을 다시 올려 주세요.";
+    }
+    if (error.code === "MEDIA_SERVICE_UNAVAILABLE") {
+      return "사진을 확인하지 못해 저장하지 않았어요. 잠시 뒤 다시 시도해 주세요.";
+    }
+    if (error.status === 401) return "로그인이 필요해요. 로그인한 뒤 다시 시도해 주세요.";
+    if (error.status === 403) return "글을 쓸 수 있는 권한이 없어요.";
+    if (error.status === 400) return "입력한 내용을 확인해 주세요.";
+    if (error.status === 404) return "게시판을 찾을 수 없어요.";
+    return "글을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+  }
+  return "서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요.";
+}
+
+/**
+ * 커뮤니티 글쓰기 (임시저장 또는 바로 공개).
+ * 외부에서 직접 부를 수 있는 입구라서 입력값을 여기서 다시 검사합니다.
+ * 로그인 토큰은 serverApiRequest가 쿠키에서 꺼내 붙이고, 권한은 백엔드가 확인합니다(canWrite).
+ */
+export async function createCommunityPostAction(
+  input: unknown,
+): Promise<CreateCommunityPostResult> {
+  const parsed = communityPostSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: "입력한 내용을 확인해 주세요." };
+  }
+
+  try {
+    const post = await createPost(COMMUNITY_BOARD_CODE, parsed.data);
+    revalidatePath("/community");
+    return { ok: true, postUuid: post.postUuid, status: post.status };
+  } catch (error) {
+    // 서버 터미널에만 남깁니다. (서버 주소가 담길 수 있는 자세한 원인은 남기지 않음)
+    console.error(
+      "[community] 글을 저장하지 못했습니다.",
+      String(error),
+      error instanceof ApiError ? { status: error.status, code: error.code } : "",
+    );
+    return { ok: false, message: getCreateErrorMessage(error) };
+  }
+}
+
+/** 수정·삭제 실패 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
+function getChangeErrorMessage(error: unknown, action: "수정" | "삭제"): string {
+  if (error instanceof ApiError) {
+    if (error.code === "MEDIA_NOT_ATTACHABLE") {
+      return "글에 넣을 수 없는 사진이 있어요. 사진을 다시 올려 주세요.";
+    }
+    if (error.code === "MEDIA_SERVICE_UNAVAILABLE") {
+      return "사진을 확인하지 못해 저장하지 않았어요. 잠시 뒤 다시 시도해 주세요.";
+    }
+    if (error.code === "POST_ALREADY_DELETED") return "이미 삭제된 글이에요.";
+    if (error.status === 401) return "로그인이 필요해요. 로그인한 뒤 다시 시도해 주세요.";
+    if (error.status === 403) return `내가 쓴 글만 ${action}할 수 있어요.`;
+    if (error.status === 404) return "게시글을 찾을 수 없어요.";
+    if (error.status === 400) return "입력한 내용을 확인해 주세요.";
+    return `글을 ${action}하지 못했어요. 잠시 뒤 다시 시도해 주세요.`;
+  }
+  return "서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요.";
+}
+
+function logChangeError(action: string, error: unknown) {
+  // 서버 터미널에만 남깁니다. (서버 주소가 담길 수 있는 자세한 원인은 남기지 않음)
+  console.error(
+    `[community] 글을 ${action}하지 못했습니다.`,
+    String(error),
+    error instanceof ApiError ? { status: error.status, code: error.code } : "",
+  );
+}
+
+/**
+ * 커뮤니티 글 수정. 외부에서 직접 부를 수 있는 입구라서
+ * ① 입력값 ② 로그인 ③ 내가 쓴 커뮤니티 글인지를 여기서 다시 확인한 뒤 백엔드에 보냅니다.
+ * 백엔드도 작성자 본인인지 최종 확인합니다(ADMIN도 남의 글은 수정 불가).
+ */
+export async function updateCommunityPostAction(
+  postUuid: string,
+  input: unknown,
+): Promise<UpdateCommunityPostResult> {
+  const parsed = communityPostUpdateSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: "입력한 내용을 확인해 주세요." };
+  }
+
+  try {
+    const owned = await getOwnedCommunityPost(postUuid);
+    if (!owned.ok) return { ok: false, message: getOwnedPostMessage(owned.reason) };
+    if (owned.post.boardCode !== COMMUNITY_BOARD_CODE) {
+      return { ok: false, message: "커뮤니티 글만 여기서 수정할 수 있어요." };
+    }
+
+    // 대표 이미지는 빼고 보내면 비워지므로, 본문에 그 사진이 남아 있으면 그대로 둡니다.
+    const thumbnailMediaUuid = owned.post.thumbnailMediaUuid;
+    const post = await updatePost(postUuid, {
+      ...parsed.data,
+      thumbnailMediaUuid:
+        thumbnailMediaUuid && parsed.data.content.includes(thumbnailMediaUuid)
+          ? thumbnailMediaUuid
+          : undefined,
+    });
+    revalidatePath("/community");
+    revalidatePath(`/community/${postUuid}`);
+    revalidatePath("/mypage/posts");
+    return { ok: true, postUuid: post.postUuid, status: post.status };
+  } catch (error) {
+    logChangeError("수정", error);
+    return { ok: false, message: getChangeErrorMessage(error, "수정") };
+  }
+}
+
+/**
+ * 커뮤니티 글 삭제. 로그인과 내가 쓴 글인지를 확인한 뒤 백엔드에 보냅니다.
+ * 백엔드는 작성자 본인과 ADMIN만 허용하고, 삭제 표시만 합니다.
+ */
+export async function deleteCommunityPostAction(
+  postUuid: string,
+): Promise<DeleteCommunityPostResult> {
+  try {
+    const owned = await getOwnedCommunityPost(postUuid);
+    if (!owned.ok) return { ok: false, message: getOwnedPostMessage(owned.reason) };
+    if (owned.post.boardCode !== COMMUNITY_BOARD_CODE) {
+      return { ok: false, message: "커뮤니티 글만 여기서 삭제할 수 있어요." };
+    }
+
+    await deletePost(postUuid);
+    revalidatePath("/community");
+    revalidatePath(`/community/${postUuid}`);
+    revalidatePath("/mypage/posts");
+    return { ok: true };
+  } catch (error) {
+    logChangeError("삭제", error);
+    return { ok: false, message: getChangeErrorMessage(error, "삭제") };
+  }
+}
