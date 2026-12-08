@@ -49,13 +49,22 @@ export type ParticipantInfo = {
   email: string;
 };
 
-/** 예약 약관. DB nirvana_booking.bookingTerms */
-export type BookingTerm = {
-  id: string;
-  code: string;
+/** GET /api/v1/booking-terms 한 줄 (버전 번호는 백엔드가 보여 주지 않음) */
+export type BookingTermsResponse = {
+  bookingTermsUuid: string;
+  code: "PRIVACY_REQUIRED" | "THIRD_PARTY_PROVISION" | "PRIVACY_OPTIONAL";
   title: string;
   content: string;
-  version: string;
+  required: boolean;
+};
+
+/** 예약 약관 화면용 모양 */
+export type BookingTerm = {
+  /** bookingTermsUuid. 예약 신청 때 동의한 약관으로 보냅니다. */
+  id: string;
+  code: BookingTermsResponse["code"];
+  title: string;
+  content: string;
   required: boolean;
 };
 
