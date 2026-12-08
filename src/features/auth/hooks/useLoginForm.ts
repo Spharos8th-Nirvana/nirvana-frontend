@@ -35,8 +35,9 @@ function validateLogin(values: LoginFormValues): LoginErrors {
  * 로그인 화면의 상태와 동작.
  * 화면(LoginForm)은 그리기만 하고, 입력 검사·로그인 요청은 여기서 처리합니다.
  * 토큰 저장은 서버(loginAction)가 하므로 화면은 성공 여부만 받습니다.
+ * @param redirectTo 로그인 뒤 이동할 주소 (로그인 화면이 검사해서 넘겨 줌. 기본은 홈)
  */
-export function useLoginForm() {
+export function useLoginForm(redirectTo = "/") {
   const router = useRouter();
   const [values, setValues] = useState<LoginFormValues>({ email: "", password: "" });
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -73,8 +74,8 @@ export function useLoginForm() {
     }
 
     if (result.ok) {
-      // 홈으로 이동하면서 헤더 등 서버 화면을 로그인 상태로 다시 그립니다.
-      router.replace("/");
+      // 원래 보던 화면(없으면 홈)으로 이동하면서 헤더 등 서버 화면을 로그인 상태로 다시 그립니다.
+      router.replace(redirectTo);
       router.refresh();
       return null;
     }
