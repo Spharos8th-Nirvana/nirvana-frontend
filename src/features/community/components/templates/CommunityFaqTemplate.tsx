@@ -1,4 +1,3 @@
-import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
 import FaqSpeechBubble from "@/features/community/components/atoms/FaqSpeechBubble";
 import CommunityNavigation from "@/features/community/components/molecules/CommunityNavigation";
@@ -25,7 +24,9 @@ export default function CommunityFaqTemplate({ faqs }: CommunityFaqTemplateProps
         <div className="flex items-start justify-between gap-6">
           <div className="mb-10">
             <h1 className="text-2xl font-bold text-ink">자주 묻는 질문</h1>
-            <p className="mt-3 text-sm text-muted">템플스테이를 준비하며 자주 받는 질문에 답해 드려요.</p>
+            <p className="mt-3 text-sm text-muted">
+              템플스테이를 준비하며 자주 받는 질문에 답해 드려요.
+            </p>
           </div>
           <div className="hidden md:block">
             <FaqSpeechBubble />
@@ -33,17 +34,6 @@ export default function CommunityFaqTemplate({ faqs }: CommunityFaqTemplateProps
         </div>
 
         <CommunityFaqList faqs={faqs} />
-
-        <div className="mt-12 flex flex-col items-center gap-4 text-center md:mt-16">
-          <p className="text-sm text-muted">찾는 답이 없나요? 직접 물어보세요.</p>
-          <Link
-            href="/support/inquiry"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
-          >
-            1:1 문의하기
-            <span aria-hidden="true">→</span>
-          </Link>
-        </div>
       </section>
     </main>
   );
