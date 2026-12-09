@@ -34,6 +34,8 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
                 category: category.categoryUuid,
                 page: 1,
               })}
+              // 조건만 바뀌므로 화면을 맨 위로 올리지 않고 지금 위치에 둡니다.
+              scroll={false}
               aria-current={isActive ? "page" : undefined}
               className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
                 isActive
@@ -53,6 +55,7 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
         {/* 검색하면 1쪽부터 다시 봅니다. 고른 카테고리·정렬은 그대로 둡니다. */}
         <Form
           action="/community"
+          scroll={false}
           className="flex w-full max-w-xl items-center rounded-full border border-border bg-white p-1 pl-5 transition-colors focus-within:border-primary sm:w-auto"
         >
           {query.category && <input type="hidden" name="category" value={query.category} />}
