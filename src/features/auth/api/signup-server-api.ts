@@ -3,6 +3,12 @@ import type { SignupRequest } from "@/features/auth/types/signup";
 
 import { serverApiRequest } from "@/lib/api/server-api-client";
 
+/**
+ * 가입 이메일 인증은 일반 회원과 사찰 운영자가 같은 API를 쓰고 accountType으로 나눕니다.
+ * 이 화면은 일반 회원 가입이므로 항상 USER를 보냅니다.
+ */
+const SIGNUP_ACCOUNT_TYPE = "USER";
+
 /** 가입 전 요청이므로 로그인 토큰 없이 인증번호 발송을 요청합니다. */
 export async function sendSignupVerificationEmail(email: string): Promise<void> {
   // Auth는 발송 성공 시 본문이 없는 204를 반환합니다.
@@ -11,7 +17,7 @@ export async function sendSignupVerificationEmail(email: string): Promise<void> 
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, accountType: SIGNUP_ACCOUNT_TYPE }),
     },
     { auth: false },
   );
@@ -41,7 +47,7 @@ export async function registerUser(request: SignupRequest) {
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
+      body: JSON.stringify({ ...request, accountType: SIGNUP_ACCOUNT_TYPE }),
     },
     { auth: false },
   );
