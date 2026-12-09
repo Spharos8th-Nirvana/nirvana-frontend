@@ -29,7 +29,7 @@ export async function verifySignupEmail(request: { email: string; code: string }
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
+      body: JSON.stringify({ ...request, accountType: SIGNUP_ACCOUNT_TYPE }),
     },
     { auth: false },
   );
@@ -47,7 +47,7 @@ export async function registerUser(request: SignupRequest) {
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...request, accountType: SIGNUP_ACCOUNT_TYPE }),
+      body: JSON.stringify(request),
     },
     { auth: false },
   );
