@@ -2,6 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requestSocialCallback } from "@/features/auth/api/social-login-api";
 import type { SocialLoginError } from "@/features/auth/types/social";
+import {
+  WITHDRAWAL_PENDING_PATH,
+  WITHDRAWN_PENDING_STATUS,
+} from "@/features/auth/utils/redirect-path";
 import { isSocialProvider } from "@/features/auth/utils/social-login";
 import { ApiError } from "@/lib/api/server-api-client";
 import { saveTokenCookies } from "@/lib/auth/auth-cookies";
@@ -67,7 +71,10 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
     if ("accessToken" in result) {
       await saveTokenCookies(result);
-      return NextResponse.redirect(new URL(loginCookie.next, request.url));
+      // 탈퇴 대기 계정은 다른 기능을 쓸 수 없어서 탈퇴 대기 안내 화면으로 보냅니다.
+      const nextPath =
+        result.status === WITHDRAWN_PENDING_STATUS ? WITHDRAWAL_PENDING_PATH : loginCookie.next;
+      return NextResponse.redirect(new URL(nextPath, request.url));
     }
 
     await saveSocialSignupCookie({

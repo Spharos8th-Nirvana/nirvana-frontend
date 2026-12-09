@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import PasswordChangeForm from "@/features/auth/components/organisms/PasswordChangeForm";
 import WithdrawalSection from "@/features/auth/components/organisms/WithdrawalSection";
+import { WITHDRAWAL_PENDING_PATH } from "@/features/auth/utils/redirect-path";
 import { getMarketingConsent, getMyProfile } from "@/features/member/api/profile-api";
 import MarketingConsentForm from "@/features/member/components/organisms/MarketingConsentForm";
 import ProfileForm from "@/features/member/components/organisms/ProfileForm";
@@ -51,6 +53,10 @@ export default async function ProfilePage() {
       error instanceof ApiError ? { status: error.status, code: error.code } : String(error),
     );
 
+    // 탈퇴 대기 계정은 Gateway가 회원정보 API를 막습니다. → 탈퇴 대기 안내로
+    if (error instanceof ApiError && error.code === "ACCOUNT_WITHDRAWAL_PENDING") {
+      redirect(WITHDRAWAL_PENDING_PATH);
+    }
     if (error instanceof ApiError && error.status === 401) {
       return <ProfileNotice message="로그인이 끝났어요. 다시 로그인해 주세요." showLogin />;
     }
