@@ -10,9 +10,9 @@ type CommunityPaginationProps = {
   hrefOf: (page: number) => string;
 };
 
-/** 한 번에 보일 쪽 번호 수 (넓은 화면). «, »도 이만큼 건너뜁니다. */
+/** 한 번에 보일 쪽 번호 수 (넓은 화면). 넓은 화면의 «, »도 이만큼 건너뜁니다. */
 const PAGE_WINDOW = 10;
-/** 좁은 화면에서 보일 쪽 번호 수. 10쪽 묶음 안에서 5쪽씩 나눠 보여 줍니다. */
+/** 좁은 화면에서 보일 쪽 번호 수. 10쪽 묶음 안에서 5쪽씩 나눠 보여 주고, 좁은 화면의 «, »도 이만큼 건너뜁니다. */
 const MOBILE_PAGE_WINDOW = 5;
 
 /** 화살표 모양 (24×24 기준 선) */
@@ -102,13 +102,17 @@ export default function CommunityPagination({
   // 쪽을 옮겨도 위쪽 큰 사진을 건너뛰고 메뉴 줄부터 보이게 합니다.
   const pageHref = (page: number) => `${hrefOf(page)}${COMMUNITY_MENU_HASH}`;
 
-  // «, »는 앞뒤 10쪽 묶음의 첫 쪽으로 갑니다. 갈 묶음이 있을 때만 보입니다.
+  // «, »는 앞뒤 묶음의 첫 쪽으로 갑니다. 갈 묶음이 있을 때만 보입니다.
+  // 넓은 화면은 10쪽 묶음, 좁은 화면은 5쪽 묶음이라 따로 계산합니다.
   const hasPrevGroup = firstPage > 1;
   const hasNextGroup = lastPage < totalPages;
+  const hasMobilePrevGroup = mobileFirstPage > 1;
+  const hasMobileNextGroup = mobileLastPage < totalPages;
 
   // 좁은 화면은 칸이 최대 9개라 32px 동그라미, 넓은 화면은 40px입니다.
   // 이전/다음은 좁은 화면에서 화살표만, 넓은 화면에서 글자만 보입니다.
-  const groupStepClassName = "flex size-8 sm:size-10";
+  const mobileGroupStepClassName = "flex size-8 sm:hidden";
+  const groupStepClassName = "hidden size-10 sm:flex";
   const stepClassName = "flex size-8 sm:h-10 sm:w-auto sm:px-4";
 
   return (
@@ -116,6 +120,15 @@ export default function CommunityPagination({
       aria-label="게시글 페이지"
       className="mt-8 flex items-center justify-center gap-0.5 sm:gap-2"
     >
+      {hasMobilePrevGroup && (
+        <PageStep
+          href={pageHref(mobileFirstPage - MOBILE_PAGE_WINDOW)}
+          className={mobileGroupStepClassName}
+        >
+          <ArrowIcon direction="prevGroup" />
+          <span className="sr-only">이전 {MOBILE_PAGE_WINDOW}쪽</span>
+        </PageStep>
+      )}
       {hasPrevGroup && (
         <PageStep href={pageHref(firstPage - PAGE_WINDOW)} className={groupStepClassName}>
           <ArrowIcon direction="prevGroup" />
@@ -155,6 +168,12 @@ export default function CommunityPagination({
         <ArrowIcon direction="next" className="sm:hidden" />
       </PageStep>
 
+      {hasMobileNextGroup && (
+        <PageStep href={pageHref(mobileLastPage + 1)} className={mobileGroupStepClassName}>
+          <ArrowIcon direction="nextGroup" />
+          <span className="sr-only">다음 {MOBILE_PAGE_WINDOW}쪽</span>
+        </PageStep>
+      )}
       {hasNextGroup && (
         <PageStep href={pageHref(lastPage + 1)} className={groupStepClassName}>
           <ArrowIcon direction="nextGroup" />
