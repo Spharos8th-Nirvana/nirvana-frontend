@@ -9,6 +9,8 @@ import type {
   CommunityPostDetailResponse,
   CommunityPostSort,
   CommunityPostSummary,
+  CreateCommentRequest,
+  CreateCommentResponse,
   CreateCommunityPostRequest,
   CreateCommunityPostResponse,
   PageResponse,
@@ -124,6 +126,22 @@ export async function deletePost(postUuid: string): Promise<void> {
   await serverApiRequest<void>(`/api/v1/posts/${encodeURIComponent(postUuid)}`, {
     method: "DELETE",
   });
+}
+
+/** 댓글·답글 작성 (로그인한 사람만, 공개 글에만) */
+export async function createComment(
+  postUuid: string,
+  request: CreateCommentRequest,
+): Promise<CreateCommentResponse> {
+  const response = await serverApiRequest<ApiResponse<CreateCommentResponse>>(
+    `/api/v1/posts/${encodeURIComponent(postUuid)}/comments`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    },
+  );
+  return response.data;
 }
 
 /**
