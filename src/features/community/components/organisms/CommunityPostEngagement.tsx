@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useComments } from "@/features/community/hooks/useComments";
 import { usePostLike } from "@/features/community/hooks/usePostLike";
 import type { CommunityComment } from "@/features/community/types/community";
@@ -7,7 +8,10 @@ import CommentSection from "@/features/community/components/organisms/CommentSec
 import CommunityArticleNav from "@/features/community/components/molecules/CommunityArticleNav";
 
 type CommunityPostEngagementProps = {
+  postUuid: string;
   initialLikeCount: number;
+  /** 내가 좋아요를 눌렀는지 (게시글 상세의 likedByMe) */
+  initialLiked: boolean;
   /** 글의 댓글 수 (답글 포함) */
   commentCount: number;
   initialComments: CommunityComment[];
@@ -22,7 +26,9 @@ type CommunityPostEngagementProps = {
 };
 
 export default function CommunityPostEngagement({
+  postUuid,
   initialLikeCount,
+  initialLiked,
   commentCount,
   initialComments,
   commentsErrorMessage,
@@ -32,7 +38,11 @@ export default function CommunityPostEngagement({
 }: CommunityPostEngagementProps) {
   const { comments, addedCount, newComment, setNewComment, handleAddComment } =
     useComments(initialComments);
-  const { isLiked, likeCount, handleToggleLike } = usePostLike(initialLikeCount);
+  const { isLiked, likeCount, isPending, errorMessage, needsLogin, handleToggleLike } = usePostLike(
+    postUuid,
+    initialLikeCount,
+    initialLiked,
+  );
   const totalCommentCount = commentCount + addedCount;
 
   return (
@@ -43,8 +53,9 @@ export default function CommunityPostEngagement({
           <button
             type="button"
             aria-pressed={isLiked}
-            onClick={handleToggleLike}
-            className={`flex items-center gap-1.5 rounded-full px-1 py-1.5 transition-colors ${
+            onClick={() => void handleToggleLike()}
+            disabled={isPending}
+            className={`flex items-center gap-1.5 rounded-full px-1 py-1.5 transition-colors disabled:cursor-wait disabled:opacity-60 ${
               isLiked ? "font-semibold text-[#C0533F]" : "text-muted hover:text-ink"
             }`}
           >
@@ -83,6 +94,20 @@ export default function CommunityPostEngagement({
         </div>
 
         <CommunityArticleNav listHref={listHref} newerHref={newerHref} olderHref={olderHref} />
+
+        {errorMessage && (
+          <p role="alert" className="w-full text-sm text-error">
+            {errorMessage}
+            {needsLogin && (
+              <Link
+                href={`/login?next=${encodeURIComponent(`/community/${postUuid}`)}`}
+                className="ml-2 font-semibold text-primary underline underline-offset-2"
+              >
+                로그인하기
+              </Link>
+            )}
+          </p>
+        )}
       </div>
 
       <CommentSection

@@ -132,7 +132,9 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
         }
       >
         <CommunityPostEngagement
+          postUuid={post.postUuid}
           initialLikeCount={post.likeCount}
+          initialLiked={post.likedByMe}
           commentCount={post.commentCount}
           initialComments={comments}
           commentsErrorMessage={
