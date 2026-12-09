@@ -1,49 +1,40 @@
-import { useState } from "react";
-import type { CommunityComment } from "@/features/community/types/community";
+import { useState, useTransition } from "react";
+import { createCommentAction } from "@/actions/community-post";
 
 /**
- * 댓글 목록과 새 댓글 입력을 관리합니다.
- * 목록은 서버에서 API로 받아 넘겨 줍니다. 댓글 등록은 아직 임시 동작이라 화면에만 더합니다.
- * (로그인 연결 후 댓글 작성 API와 연결)
+ * 새 댓글 입력과 등록을 관리합니다.
+ * 등록하면 Server Action이 글 상세를 다시 그려, 댓글 목록과 댓글 수는 서버 값으로 바뀝니다.
  */
-export function useComments(initialComments: CommunityComment[]) {
-  const [comments, setComments] = useState(initialComments);
-  // 화면에 임시로 더한 댓글 수 (댓글 수 표시에 더함)
-  const [addedCount, setAddedCount] = useState(0);
+export function useComments(postUuid: string) {
   const [newComment, setNewComment] = useState("");
+  const [isPending, startTransition] = useTransition();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [needsLogin, setNeedsLogin] = useState(false);
 
   const handleAddComment = () => {
-    const content = newComment.trim();
-    if (!content) {
+    if (isPending || !newComment.trim()) {
       return;
     }
+    setErrorMessage(null);
+    setNeedsLogin(false);
 
-    // 기록 시각은 UTC로 만듭니다. (팀 규칙 6.16)
-    const now = new Date().toISOString();
-    const newCommentData: CommunityComment = {
-      commentUuid: crypto.randomUUID(),
-      content,
-      authorName: "나",
-      authorType: "USER",
-      createdAt: now,
-      updatedAt: now,
-      depth: 0,
-      deleted: false,
-      hidden: false,
-      mine: true,
-      replies: [],
-    };
-
-    setComments((prevComments) => [...prevComments, newCommentData]);
-    setAddedCount((prevCount) => prevCount + 1);
-    setNewComment("");
+    startTransition(async () => {
+      const result = await createCommentAction(postUuid, newComment);
+      if (!result.ok) {
+        setErrorMessage(result.message);
+        setNeedsLogin(result.needsLogin === true);
+        return;
+      }
+      setNewComment("");
+    });
   };
 
   return {
-    comments,
-    addedCount,
     newComment,
     setNewComment,
+    isPending,
+    errorMessage,
+    needsLogin,
     handleAddComment,
   };
 }

@@ -54,7 +54,14 @@ export function isSameProfile(a: ProfileFormValues, b: ProfileFormValues): boole
   );
 }
 
-/** "2026-11-27T14:20:00" → "2026.11.27" */
+/** 한국 날짜를 "2026-12-08" 모양으로 만듭니다. (en-CA가 연-월-일 순서) */
+const koreaDateFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
+
+/** UTC 시각 "2026-12-07T15:20:00Z" → 한국 날짜 "2026.12.08" */
 export function formatConsentDate(dateTime: string): string {
-  return dateTime.slice(0, 10).replaceAll("-", ".");
+  const date = new Date(dateTime);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  return koreaDateFormatter.format(date).replaceAll("-", ".");
 }

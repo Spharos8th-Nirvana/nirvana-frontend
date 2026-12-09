@@ -1,23 +1,29 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { ApiError } from "@/lib/api/server-api-client";
 import { getOwnedCommunityPost, getOwnedPostMessage } from "@/dal/community-post";
 import {
   COMMUNITY_BOARD_CODE,
+  createComment,
   createPost,
   deletePost,
+  setPostLike,
   updatePost,
 } from "@/features/community/api/community-api";
 import type {
+  CreateCommentResult,
   CreateCommunityPostResult,
   DeleteCommunityPostResult,
+  TogglePostLikeResult,
   UpdateCommunityPostResult,
 } from "@/features/community/types/community";
 import {
   communityPostSchema,
   communityPostUpdateSchema,
 } from "@/features/community/utils/validate-post";
+import { createCommentSchema } from "@/features/community/utils/validate-comment";
 
 /** 백엔드 오류 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
 function getCreateErrorMessage(error: unknown): string {
@@ -155,5 +161,103 @@ export async function deleteCommunityPostAction(
   } catch (error) {
     logChangeError("삭제", error);
     return { ok: false, message: getChangeErrorMessage(error, "삭제") };
+  }
+}
+
+/** 좋아요 요청 입력: 어느 글에, 켤지(true) 끌지(false) */
+const postLikeInputSchema = z.object({
+  postUuid: z.uuid(),
+  like: z.boolean(),
+});
+
+/** 좋아요 실패 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
+function getLikeErrorMessage(error: unknown): { message: string; needsLogin?: boolean } {
+  if (error instanceof ApiError) {
+    if (error.status === 401) {
+      return { message: "로그인한 뒤 좋아요를 누를 수 있어요.", needsLogin: true };
+    }
+    if (error.status === 403) return { message: "좋아요는 회원만 누를 수 있어요." };
+    if (error.code === "POST_NOT_LIKEABLE")
+      return { message: "지금은 좋아요를 누를 수 없는 글이에요." };
+    if (error.code === "LIKE_NOT_ALLOWED") return { message: "좋아요를 쓰지 않는 게시판이에요." };
+    if (error.status === 404) return { message: "게시글을 찾을 수 없어요." };
+    return { message: "좋아요를 반영하지 못했어요. 잠시 뒤 다시 시도해 주세요." };
+  }
+  return { message: "서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요." };
+}
+
+/**
+ * 게시글 좋아요 켜기·끄기.
+ * 로그인 토큰은 serverApiRequest가 쿠키에서 꺼내 붙이고, 로그인·USER 여부는 Gateway와 백엔드가 확인합니다.
+ * 응답의 좋아요 수와 상태를 그대로 돌려줘 화면을 서버 값에 맞춥니다.
+ */
+export async function togglePostLikeAction(
+  postUuid: unknown,
+  like: unknown,
+): Promise<TogglePostLikeResult> {
+  const parsed = postLikeInputSchema.safeParse({ postUuid, like });
+  if (!parsed.success) {
+    return { ok: false, message: "게시글을 찾을 수 없어요." };
+  }
+
+  try {
+    const result = await setPostLike(parsed.data.postUuid, parsed.data.like);
+    return { ok: true, likeCount: result.likeCount, liked: result.liked };
+  } catch (error) {
+    // 서버 터미널에만 남깁니다. (서버 주소가 담길 수 있는 자세한 원인은 남기지 않음)
+    console.error(
+      "[community] 좋아요를 반영하지 못했습니다.",
+      String(error),
+      error instanceof ApiError ? { status: error.status, code: error.code } : "",
+    );
+    return { ok: false, ...getLikeErrorMessage(error) };
+  }
+}
+
+/** 댓글 쓰기 실패 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
+function getCommentErrorMessage(error: unknown): { message: string; needsLogin?: boolean } {
+  if (error instanceof ApiError) {
+    if (error.status === 401) {
+      return { message: "로그인한 뒤 댓글을 쓸 수 있어요.", needsLogin: true };
+    }
+    if (error.status === 403) return { message: "댓글을 쓸 수 있는 권한이 없어요." };
+    if (error.code === "POST_NOT_COMMENTABLE")
+      return { message: "지금은 댓글을 쓸 수 없는 글이에요." };
+    if (error.code === "COMMENT_NOT_ALLOWED") return { message: "댓글을 쓰지 않는 게시판이에요." };
+    if (error.status === 404) return { message: "게시글을 찾을 수 없어요." };
+    if (error.status === 400) return { message: "입력한 내용을 확인해 주세요." };
+    return { message: "댓글을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요." };
+  }
+  return { message: "서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요." };
+}
+
+/**
+ * 댓글 쓰기. 입력값을 다시 검사하고, 로그인 토큰은 serverApiRequest가 쿠키에서 붙입니다.
+ * 성공하면 글 상세를 다시 그려 서버의 댓글 목록·댓글 수를 그대로 보여 줍니다.
+ */
+export async function createCommentAction(
+  postUuid: unknown,
+  content: unknown,
+): Promise<CreateCommentResult> {
+  const parsed = createCommentSchema.safeParse({ postUuid, content });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "입력한 내용을 확인해 주세요.",
+    };
+  }
+
+  try {
+    await createComment(parsed.data.postUuid, { content: parsed.data.content });
+    revalidatePath(`/community/${parsed.data.postUuid}`);
+    return { ok: true };
+  } catch (error) {
+    // 서버 터미널에만 남깁니다. (서버 주소나 댓글 내용은 남기지 않음)
+    console.error(
+      "[community] 댓글을 저장하지 못했습니다.",
+      String(error),
+      error instanceof ApiError ? { status: error.status, code: error.code } : "",
+    );
+    return { ok: false, ...getCommentErrorMessage(error) };
   }
 }

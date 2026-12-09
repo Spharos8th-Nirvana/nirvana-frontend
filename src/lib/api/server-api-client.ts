@@ -36,7 +36,8 @@ export type ServerApiOptions = {
   auth?: boolean;
 };
 
-function getBackendBaseUrl(): string {
+/** 백엔드(Gateway) 주소. 서버에서만 읽고 화면에는 보내지 않습니다. */
+export function getBackendBaseUrl(): string {
   const baseUrl = process.env.BACKEND_API_BASE_URL;
 
   if (!baseUrl) {

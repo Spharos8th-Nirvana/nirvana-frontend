@@ -45,4 +45,6 @@ export type MyAccount = {
  */
 export type LoginFailureReason = "invalid" | "suspended" | "pending" | "locked" | "error";
 
-export type LoginResult = { ok: true } | { ok: false; reason: LoginFailureReason };
+/** 로그인 결과. withdrawalPending이면 탈퇴 대기 안내 화면으로 보냅니다. */
+export type LoginResult =
+  { ok: true; withdrawalPending: boolean } | { ok: false; reason: LoginFailureReason };

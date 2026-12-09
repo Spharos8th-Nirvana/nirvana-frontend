@@ -132,9 +132,11 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
         }
       >
         <CommunityPostEngagement
+          postUuid={post.postUuid}
           initialLikeCount={post.likeCount}
+          initialLiked={post.likedByMe}
           commentCount={post.commentCount}
-          initialComments={comments}
+          comments={comments}
           commentsErrorMessage={
             commentsResult.status === "rejected" ? "댓글을 불러오지 못했어요." : null
           }

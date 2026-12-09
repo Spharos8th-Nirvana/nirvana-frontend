@@ -81,7 +81,7 @@ export type CommunityPostDetail = {
   commentCount: number;
   /** 내가 쓴 글인지 (수정·삭제 버튼에 씀). 화면 표시용이고, 권한은 서버가 다시 확인합니다. */
   mine: boolean;
-  /** 아직 백엔드에서 채우지 않아 항상 false */
+  /** 내가 좋아요를 눌렀는지. 백엔드가 아직 항상 false로 줍니다(12/09 확인, 채우면 그대로 맞게 보임). */
   likedByMe: boolean;
   /** 아직 백엔드에서 채우지 않아 항상 false */
   pinned: boolean;
@@ -169,3 +169,33 @@ export type UpdateCommunityPostResult =
 
 /** 글 삭제 결과 (Server Action → 화면) */
 export type DeleteCommunityPostResult = { ok: true } | { ok: false; message: string };
+
+/** 좋아요·취소 응답. PUT·DELETE /api/v1/posts/{postUuid}/like (반영된 뒤의 수와 내 상태) */
+export type PostLikeResponse = {
+  likeCount: number;
+  liked: boolean;
+};
+
+/** 좋아요 결과 (Server Action → 화면). needsLogin이면 로그인 안내를 보여 줍니다. */
+export type TogglePostLikeResult =
+  | { ok: true; likeCount: number; liked: boolean }
+  | { ok: false; message: string; needsLogin?: boolean };
+
+/** 댓글·답글 작성 요청. POST /api/v1/posts/{postUuid}/comments (일반 텍스트, 2000자 이내) */
+export type CreateCommentRequest = {
+  content: string;
+  /** 답글일 때만 보냅니다. */
+  parentCommentUuid?: string;
+};
+
+/** 댓글 작성 응답 (201) */
+export type CreateCommentResponse = {
+  commentUuid: string;
+  content: string;
+  authorName: string;
+  depth: number;
+};
+
+/** 댓글 작성 결과 (Server Action → 화면). needsLogin이면 로그인 안내를 보여 줍니다. */
+export type CreateCommentResult =
+  { ok: true } | { ok: false; message: string; needsLogin?: boolean };

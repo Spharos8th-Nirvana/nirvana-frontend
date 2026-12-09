@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { updateMyProfile } from "@/features/member/api/profile-api";
+import { updateMyProfileAction } from "@/actions/profile";
 import type {
   MyProfile,
   ProfileFormErrors,
@@ -63,7 +63,13 @@ export function useProfileForm(initialProfile: MyProfile) {
     }
 
     setStatus("saving");
-    const result = await updateMyProfile(values);
+    const result = await updateMyProfileAction(values).catch(() => null);
+
+    if (!result) {
+      setStatus("idle");
+      setSubmitError("서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
 
     if (result.ok) {
       const next = toProfileFormValues(result.profile);
@@ -77,6 +83,10 @@ export function useProfileForm(initialProfile: MyProfile) {
     if (result.reason === "nickname-taken") {
       setErrors({ nickname: "이미 쓰고 있는 닉네임이에요. 다른 닉네임을 입력해 주세요." });
       document.getElementById(profileInputIds.nickname)?.focus();
+      return;
+    }
+    if (result.reason === "login-required") {
+      setSubmitError("로그인이 끝났어요. 다시 로그인해 주세요.");
       return;
     }
     setSubmitError("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");

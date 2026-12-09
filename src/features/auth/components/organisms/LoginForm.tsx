@@ -14,7 +14,7 @@ import FormField, { inputBaseClassName } from "@/shared/components/ui/FormField"
 /** 로그인 입력 칸: 연한 바탕 위라서 흰색 (회원가입과 같음) */
 const loginInputClass = `${inputBaseClassName} bg-white`;
 
-/** SNS 로그인 버튼 자리. 흐름이 정해지면 연결합니다. 버튼 색은 각 회사 로그인 버튼 색을 따릅니다. */
+/** SNS 로그인 버튼. 버튼 색은 각 회사 로그인 버튼 색을 따릅니다. */
 const socialProviders = [
   { id: "google", name: "구글", Logo: GoogleLogo, buttonClass: "border border-border bg-white" },
   { id: "naver", name: "네이버", Logo: NaverLogo, buttonClass: "bg-[#03C75A]" },
@@ -26,12 +26,20 @@ const fieldInputIds = {
 } as const;
 
 /**
- * 이메일 로그인.
- * SNS 로그인과 비밀번호 찾기는 자리만 두고 비활성으로 표시합니다. (흐름·API 확정 후 연결)
+ * 이메일 로그인과 SNS 로그인.
+ * SNS 버튼은 /login/{제공자}로 이동하고, Route Handler가 제공자 로그인 화면으로 보냅니다.
+ * 비밀번호 찾기는 자리만 두고 비활성으로 표시합니다. (API 확정 후 연결)
  * 아이디(이메일) 찾기는 두지 않습니다. 이메일이 아이디이고, 휴대폰 인증이 없어 본인 확인 방법이 없기 때문입니다.
  */
-export default function LoginForm() {
-  const form = useLoginForm();
+type LoginFormProps = {
+  /** 로그인 뒤 이동할 주소 (검사를 마친 우리 사이트 안 주소) */
+  redirectTo?: string;
+  /** SNS 로그인이 실패해 돌아왔을 때 보일 문구 */
+  socialErrorMessage?: string | null;
+};
+
+export default function LoginForm({ redirectTo = "/", socialErrorMessage }: LoginFormProps) {
+  const form = useLoginForm(redirectTo);
   const { values, errors } = form;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -101,7 +109,7 @@ export default function LoginForm() {
         </Link>
       </div>
 
-      {/* SNS 로그인 자리 */}
+      {/* SNS 로그인 */}
       <div className="mt-12">
         <div className="flex items-center gap-4 text-xs text-muted">
           <span aria-hidden="true" className="h-px flex-1 bg-border" />
@@ -111,24 +119,25 @@ export default function LoginForm() {
         <ul className="mt-6 flex justify-center gap-8">
           {socialProviders.map(({ id, name, Logo, buttonClass }) => (
             <li key={id} className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                disabled
+              {/* 다른 사이트로 나가는 이동이라 Link 대신 a를 씁니다. (미리 불러오기 안 함) */}
+              <a
+                href={`/login/${id}?next=${encodeURIComponent(redirectTo)}`}
                 aria-label={`${name} 로그인`}
-                aria-describedby="login-social-notice"
-                className={`flex size-12 items-center justify-center rounded-full disabled:cursor-not-allowed ${buttonClass}`}
+                className={`flex size-12 items-center justify-center rounded-full ${buttonClass}`}
               >
                 <Logo className={id === "naver" ? "size-4" : "size-6"} />
-              </button>
+              </a>
               <span aria-hidden="true" className="text-xs text-muted">
                 {name}
               </span>
             </li>
           ))}
         </ul>
-        <p id="login-social-notice" className="mt-4 text-center text-xs text-muted/70">
-          SNS 로그인은 준비 중이에요.
-        </p>
+        {socialErrorMessage && (
+          <p role="alert" className="mt-4 text-center text-sm text-error">
+            {socialErrorMessage}
+          </p>
+        )}
       </div>
     </section>
   );
