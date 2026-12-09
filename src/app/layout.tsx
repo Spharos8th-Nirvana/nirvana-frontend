@@ -42,8 +42,14 @@ type RootLayoutProps = Readonly<{
 }>;
 
 export default function RootLayout({ children }: RootLayoutProps) {
+  // data-scroll-behavior: 페이지를 옮길 때는 부드러운 스크롤을 잠깐 끄고 바로 자리를 잡습니다.
+  // (같은 페이지 안에서 움직일 때는 globals.css의 smooth가 그대로 적용)
   return (
-    <html lang="ko" className={`${pretendard.variable} ${cafe24Dangdanghae.variable} ${aritaDotum.variable}`}>
+    <html
+      lang="ko"
+      data-scroll-behavior="smooth"
+      className={`${pretendard.variable} ${cafe24Dangdanghae.variable} ${aritaDotum.variable}`}
+    >
       <body>{children}</body>
     </html>
   );
