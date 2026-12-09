@@ -14,7 +14,6 @@ const footerMenus = [
     title: "지원",
     links: [
       { label: "자주 묻는 질문", href: "/community/faq" },
-      { label: "1:1 문의", href: "/support/inquiry" },
       { label: "이용약관", href: "/terms" },
       { label: "개인정보처리방침", href: "/privacy" },
     ],
@@ -37,10 +36,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-border pb-8 sm:grid-cols-4 sm:gap-8 sm:pb-10 md:pb-12">
           {/* 로고 및 소개 */}
           <div className="col-span-2 sm:col-span-1">
-            <Link
-              href="/"
-              className="font-serif text-2xl font-bold tracking-wide text-primary"
-            >
+            <Link href="/" className="font-serif text-2xl font-bold tracking-wide text-primary">
               NIRVANA
             </Link>
 
@@ -82,8 +78,6 @@ export function SiteFooter() {
             <Link href="/privacy" className="font-semibold">
               개인정보처리방침
             </Link>
-
-            <Link href="/support/inquiry">문의하기</Link>
           </div>
 
           <div className="flex items-center gap-4 text-[11px] text-muted sm:text-xs">
@@ -94,9 +88,7 @@ export function SiteFooter() {
 
         {/* 저작권 */}
         <div className="mt-4 border-t border-border pt-4 sm:mt-5 sm:pt-5">
-          <p className="text-[10px] text-muted/70">
-            © 2026 NIRVANA. All rights reserved.
-          </p>
+          <p className="text-[10px] text-muted/70">© 2026 NIRVANA. All rights reserved.</p>
         </div>
       </div>
     </footer>
