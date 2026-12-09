@@ -27,7 +27,8 @@ export default function CommunitySortSelect({ query }: CommunitySortSelectProps)
         className="h-11 rounded-full! pl-4"
         onChange={(event) => {
           const sort = event.target.value === "likes" ? "likes" : "latest";
-          router.push(buildCommunityListHref({ ...query, sort, page: 1 }));
+          // 정렬만 바뀌므로 화면을 맨 위로 올리지 않습니다.
+          router.push(buildCommunityListHref({ ...query, sort, page: 1 }), { scroll: false });
         }}
       >
         <option value="latest">최신순</option>
