@@ -180,3 +180,22 @@ export type PostLikeResponse = {
 export type TogglePostLikeResult =
   | { ok: true; likeCount: number; liked: boolean }
   | { ok: false; message: string; needsLogin?: boolean };
+
+/** 댓글·답글 작성 요청. POST /api/v1/posts/{postUuid}/comments (일반 텍스트, 2000자 이내) */
+export type CreateCommentRequest = {
+  content: string;
+  /** 답글일 때만 보냅니다. */
+  parentCommentUuid?: string;
+};
+
+/** 댓글 작성 응답 (201) */
+export type CreateCommentResponse = {
+  commentUuid: string;
+  content: string;
+  authorName: string;
+  depth: number;
+};
+
+/** 댓글 작성 결과 (Server Action → 화면). needsLogin이면 로그인 안내를 보여 줍니다. */
+export type CreateCommentResult =
+  { ok: true } | { ok: false; message: string; needsLogin?: boolean };

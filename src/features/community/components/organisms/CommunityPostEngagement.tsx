@@ -14,7 +14,8 @@ type CommunityPostEngagementProps = {
   initialLiked: boolean;
   /** 글의 댓글 수 (답글 포함) */
   commentCount: number;
-  initialComments: CommunityComment[];
+  /** 서버에서 받은 댓글 목록 (댓글을 쓰면 서버가 다시 그려 줌) */
+  comments: CommunityComment[];
   /** 댓글을 불러오지 못했을 때 보일 문구 */
   commentsErrorMessage: string | null;
   /** 목록 주소 */
@@ -30,20 +31,19 @@ export default function CommunityPostEngagement({
   initialLikeCount,
   initialLiked,
   commentCount,
-  initialComments,
+  comments,
   commentsErrorMessage,
   listHref,
   newerHref,
   olderHref,
 }: CommunityPostEngagementProps) {
-  const { comments, addedCount, newComment, setNewComment, handleAddComment } =
-    useComments(initialComments);
+  const commentForm = useComments(postUuid);
   const { isLiked, likeCount, isPending, errorMessage, needsLogin, handleToggleLike } = usePostLike(
     postUuid,
     initialLikeCount,
     initialLiked,
   );
-  const totalCommentCount = commentCount + addedCount;
+  const loginHref = `/login?next=${encodeURIComponent(`/community/${postUuid}`)}`;
 
   return (
     <>
@@ -89,7 +89,7 @@ export default function CommunityPostEngagement({
             >
               <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
             </svg>
-            댓글 {totalCommentCount}
+            댓글 {commentCount}
           </span>
         </div>
 
@@ -100,7 +100,7 @@ export default function CommunityPostEngagement({
             {errorMessage}
             {needsLogin && (
               <Link
-                href={`/login?next=${encodeURIComponent(`/community/${postUuid}`)}`}
+                href={loginHref}
                 className="ml-2 font-semibold text-primary underline underline-offset-2"
               >
                 로그인하기
@@ -112,11 +112,14 @@ export default function CommunityPostEngagement({
 
       <CommentSection
         comments={comments}
-        commentCount={totalCommentCount}
+        commentCount={commentCount}
         errorMessage={commentsErrorMessage}
-        newComment={newComment}
-        setNewComment={setNewComment}
-        handleAddComment={handleAddComment}
+        newComment={commentForm.newComment}
+        setNewComment={commentForm.setNewComment}
+        handleAddComment={commentForm.handleAddComment}
+        isSubmitting={commentForm.isPending}
+        submitErrorMessage={commentForm.errorMessage}
+        loginHref={commentForm.needsLogin ? loginHref : null}
       />
     </>
   );
