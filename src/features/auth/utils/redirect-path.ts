@@ -1,6 +1,15 @@
 /** 주소가 우리 사이트 안인지 판별할 때만 쓰는 가짜 기준 주소 */
 const BASE_ORIGIN = "http://nirvana.local";
 
+/**
+ * 탈퇴 대기(WITHDRAWN_PENDING) 계정이 로그인하면 보내는 안내 화면.
+ * 탈퇴 대기 계정은 Gateway에서 내 계정 조회·탈퇴 취소·로그아웃만 쓸 수 있습니다.
+ */
+export const WITHDRAWAL_PENDING_PATH = "/mypage/withdrawal";
+
+/** 로그인 응답·내 계정의 status 중 탈퇴 대기 값 */
+export const WITHDRAWN_PENDING_STATUS = "WITHDRAWN_PENDING";
+
 /** 로그인이 필요한 화면 (이 주소와 그 아래 주소) */
 const LOGIN_REQUIRED_PATHS = ["/mypage"];
 

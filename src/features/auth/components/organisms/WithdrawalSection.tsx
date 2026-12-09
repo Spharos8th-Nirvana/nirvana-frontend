@@ -1,19 +1,24 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { requestWithdrawal } from "@/features/auth/api/account-api";
+import { requestWithdrawalAction } from "@/actions/withdrawal";
+import { WITHDRAWAL_PENDING_PATH } from "@/features/auth/utils/redirect-path";
 
-type WithdrawalStatus = "idle" | "submitting" | "requested" | "error";
-
-/** 회원 탈퇴: 안내 → 확인 창(동의 체크) → 탈퇴 신청 */
+/**
+ * 회원 탈퇴: 안내 → 확인 창(동의 체크) → 탈퇴 신청
+ * 신청하면 계정이 탈퇴 대기가 되어 다른 기능을 쓸 수 없으므로 탈퇴 대기 안내 화면으로 이동합니다.
+ */
 export default function WithdrawalSection() {
+  const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [acknowledged, setAcknowledged] = useState(false);
-  const [status, setStatus] = useState<WithdrawalStatus>("idle");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const openDialog = () => {
     setAcknowledged(false);
-    setStatus("idle");
+    setErrorMessage("");
     dialogRef.current?.showModal();
   };
 
@@ -22,29 +27,18 @@ export default function WithdrawalSection() {
   };
 
   const handleConfirm = async () => {
-    setStatus("submitting");
-    const result = await requestWithdrawal();
-    setStatus(result.ok ? "requested" : "error");
-    if (result.ok) {
-      closeDialog();
+    setIsSubmitting(true);
+    setErrorMessage("");
+    const result = await requestWithdrawalAction();
+    if (!result.ok) {
+      setIsSubmitting(false);
+      setErrorMessage(result.message);
+      return;
     }
+    closeDialog();
+    router.replace(WITHDRAWAL_PENDING_PATH);
+    router.refresh();
   };
-
-  if (status === "requested") {
-    return (
-      <section
-        aria-labelledby="withdrawal-title"
-        className="rounded-default border border-border bg-surface p-5 md:p-7"
-      >
-        <h3 id="withdrawal-title" className="text-base font-bold text-ink">
-          회원 탈퇴
-        </h3>
-        <p role="status" className="mt-2 text-sm text-ink">
-          탈퇴 신청을 받았어요. 처리되면 로그인할 수 없어요.
-        </p>
-      </section>
-    );
-  }
 
   return (
     <section
@@ -83,8 +77,11 @@ export default function WithdrawalSection() {
           id="withdrawal-dialog-desc"
           className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted"
         >
-          <li>탈퇴 신청 후에는 로그인할 수 없어요.</li>
-          <li>예약 내역, 후기, 패스포트 기록을 더 이상 볼 수 없어요.</li>
+          <li>신청 후 7일 동안은 탈퇴 신청을 취소할 수 있어요.</li>
+          <li>그동안에는 예약, 후기 등 다른 기능을 쓸 수 없어요.</li>
+          <li>
+            7일이 지나면 탈퇴가 완료되고, 예약 내역·후기·패스포트 기록을 더 이상 볼 수 없어요.
+          </li>
           <li>진행 중인 예약이 있다면 먼저 확인해 주세요.</li>
         </ul>
 
@@ -98,9 +95,9 @@ export default function WithdrawalSection() {
           안내를 확인했고 탈퇴에 동의해요.
         </label>
 
-        {status === "error" && (
+        {errorMessage && (
           <p role="alert" className="mt-3 text-sm text-error">
-            탈퇴 신청을 하지 못했어요. 잠시 후 다시 시도해 주세요.
+            {errorMessage}
           </p>
         )}
 
@@ -115,10 +112,10 @@ export default function WithdrawalSection() {
           <button
             type="button"
             onClick={handleConfirm}
-            disabled={!acknowledged || status === "submitting"}
+            disabled={!acknowledged || isSubmitting}
             className="h-11 rounded-full bg-error px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {status === "submitting" ? "신청 중…" : "탈퇴 신청"}
+            {isSubmitting ? "신청 중…" : "탈퇴 신청"}
           </button>
         </div>
       </dialog>
