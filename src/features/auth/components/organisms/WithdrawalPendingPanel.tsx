@@ -51,18 +51,18 @@ export default function WithdrawalPendingPanel() {
         </p>
       )}
 
-      <div className="mt-8 flex flex-col gap-2 sm:flex-row">
-        <Button onClick={handleCancel} disabled={isCancelling} className="sm:flex-1">
-          {isCancelling ? "취소하는 중…" : "탈퇴 신청 취소"}
-        </Button>
-        <form action={logoutAction} className="sm:flex-1">
+      <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <form action={logoutAction}>
           <button
             type="submit"
-            className="h-full min-h-12 w-full rounded-full border border-border bg-white px-6 text-sm font-bold text-ink transition-colors hover:border-primary hover:bg-subtle"
+            className="w-full rounded-full border border-border bg-white px-6 py-4 font-bold text-ink transition-colors hover:border-primary hover:bg-subtle sm:px-9"
           >
             로그아웃
           </button>
         </form>
+        <Button onClick={handleCancel} disabled={isCancelling} className="sm:px-9">
+          {isCancelling ? "취소하는 중…" : "탈퇴 신청 취소"}
+        </Button>
       </div>
     </section>
   );
