@@ -5,13 +5,16 @@ import {
   sendSignupVerificationEmail,
   verifySignupEmail,
 } from "@/features/auth/api/signup-server-api";
+import { registerSocialUser } from "@/features/auth/api/social-login-api";
 import {
   signupEmailSchema,
   signupRequestSchema,
+  socialSignupRequestSchema,
   verifySignupEmailSchema,
 } from "@/features/auth/schemas/signup";
 import type { SignupErrorCode, SignupResult } from "@/features/auth/types/signup";
 import { ApiError } from "@/lib/api/server-api-client";
+import { clearSocialSignupCookie, getSocialSignupCookie } from "@/lib/auth/social-cookies";
 
 const COMMON_ERROR_MESSAGE = "잠시 후 다시 시도해 주세요.";
 
@@ -23,6 +26,7 @@ const signupErrorCodes: readonly SignupErrorCode[] = [
   "EMAIL_DELIVERY_FAILED",
   "INVALID_EMAIL_VERIFICATION_CODE",
   "INVALID_EMAIL_VERIFICATION_TOKEN",
+  "INVALID_SOCIAL_SIGNUP_TOKEN",
   "SERVICE_UNAVAILABLE",
   "INTERNAL_SERVER_ERROR",
 ];
@@ -133,6 +137,48 @@ export async function submitSignupAction(
     const data = await registerUser(parsed.data);
     return { ok: true, data };
   } catch (error) {
+    return toSignupFailure(error);
+  }
+}
+
+/**
+ * SNS 가입. 가입 증빙은 쿠키에서 꺼내 붙이고(화면으로 보내지 않음), 성공하면 쿠키를 지웁니다.
+ * 자동 로그인은 없어서 가입 뒤 SNS 로그인을 한 번 더 합니다.
+ */
+export async function submitSocialSignupAction(
+  request: unknown,
+): Promise<SignupResult<{ userUuid: string }>> {
+  const signupCookie = await getSocialSignupCookie();
+  if (!signupCookie) {
+    return {
+      ok: false,
+      error: { code: "INVALID_SOCIAL_SIGNUP_TOKEN", message: COMMON_ERROR_MESSAGE },
+    };
+  }
+
+  const parsed = socialSignupRequestSchema.safeParse(request);
+  if (!parsed.success) {
+    const details = parsed.error.issues.flatMap((issue) => {
+      const field = issue.path[0];
+      return typeof field === "string" ? [{ field, reason: issue.message }] : [];
+    });
+    return {
+      ok: false,
+      error: { code: "VALIDATION_FAILED", message: "가입 정보를 확인해 주세요.", details },
+    };
+  }
+
+  try {
+    const data = await registerSocialUser({
+      ...parsed.data,
+      socialSignupToken: signupCookie.socialSignupToken,
+    });
+    await clearSocialSignupCookie();
+    return { ok: true, data: { userUuid: data.userUuid } };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "INVALID_SOCIAL_SIGNUP_TOKEN") {
+      await clearSocialSignupCookie();
+    }
     return toSignupFailure(error);
   }
 }

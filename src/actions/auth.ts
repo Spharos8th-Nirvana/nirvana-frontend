@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { login, logout, toLoginFailureReason } from "@/features/auth/api/login-api";
 import type { LoginRequest, LoginResult } from "@/features/auth/types/login";
+import { WITHDRAWN_PENDING_STATUS } from "@/features/auth/utils/redirect-path";
 import { validateEmail } from "@/features/auth/utils/validate-signup";
 import { clearTokenCookies, getRefreshToken, saveTokenCookies } from "@/lib/auth/auth-cookies";
 
@@ -24,7 +25,7 @@ export async function loginAction(request: LoginRequest): Promise<LoginResult> {
   try {
     const tokens = await login({ email, password });
     await saveTokenCookies(tokens);
-    return { ok: true };
+    return { ok: true, withdrawalPending: tokens.status === WITHDRAWN_PENDING_STATUS };
   } catch (error) {
     return { ok: false, reason: toLoginFailureReason(error) };
   }

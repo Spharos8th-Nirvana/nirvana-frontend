@@ -2,6 +2,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { loginAction } from "@/actions/auth";
 import type { LoginFailureReason, LoginFormValues, LoginResult } from "@/features/auth/types/login";
+import { WITHDRAWAL_PENDING_PATH } from "@/features/auth/utils/redirect-path";
 import { validateEmail } from "@/features/auth/utils/validate-signup";
 
 type LoginField = keyof LoginFormValues;
@@ -75,7 +76,8 @@ export function useLoginForm(redirectTo = "/") {
 
     if (result.ok) {
       // 원래 보던 화면(없으면 홈)으로 이동하면서 헤더 등 서버 화면을 로그인 상태로 다시 그립니다.
-      router.replace(redirectTo);
+      // 탈퇴 대기 계정은 다른 기능을 쓸 수 없어서 탈퇴 대기 안내 화면으로 보냅니다.
+      router.replace(result.withdrawalPending ? WITHDRAWAL_PENDING_PATH : redirectTo);
       router.refresh();
       return null;
     }

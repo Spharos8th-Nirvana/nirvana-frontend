@@ -5,7 +5,12 @@ type PageHeroProps = {
   editorialTypography?: boolean;
 };
 
-export default function PageHero({ title, description, image, editorialTypography }: PageHeroProps) {
+export default function PageHero({
+  title,
+  description,
+  image,
+  editorialTypography = true,
+}: PageHeroProps) {
   const titleFont = editorialTypography ? "font-section-title font-normal" : "font-bold";
   const descriptionFont = editorialTypography ? "font-section-description" : "";
 
@@ -22,7 +27,9 @@ export default function PageHero({ title, description, image, editorialTypograph
       <div className="relative z-10 text-center text-white">
         <h1 className={`text-3xl md:text-[40px] ${titleFont}`}>{title}</h1>
 
-        <p className={`mx-auto mt-5 max-w-xl text-xs leading-6 text-white/90 sm:text-sm md:mt-6 md:text-base ${descriptionFont}`}>
+        <p
+          className={`mx-auto mt-5 max-w-xl text-xs leading-6 text-white/90 sm:text-sm md:mt-6 md:text-base ${descriptionFont}`}
+        >
           {description}
         </p>
       </div>

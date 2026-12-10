@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { changePassword } from "@/features/auth/api/account-api";
+import { changePasswordAction } from "@/actions/password";
 import type {
   PasswordChangeErrors,
+  PasswordChangeFailReason,
   PasswordChangeField,
   PasswordChangeValues,
 } from "@/features/auth/types/account";
-import { validatePassword, validatePasswordConfirmation } from "@/shared/utils/validate-user";
+import { validatePasswordChange } from "@/features/auth/utils/validate-password-change";
 
 type SubmitStatus = "idle" | "saving" | "saved";
 
@@ -31,30 +32,12 @@ export const passwordInputIds: Record<PasswordChangeField, string> = {
   newPasswordConfirmation: "password-new-confirm",
 };
 
-function validatePasswordChange(values: PasswordChangeValues): PasswordChangeErrors {
-  const errors: PasswordChangeErrors = {};
-
-  if (!values.currentPassword) {
-    errors.currentPassword = "지금 비밀번호를 입력해 주세요.";
-  }
-
-  const newPasswordError = validatePassword(values.newPassword);
-  if (newPasswordError) {
-    errors.newPassword = newPasswordError;
-  } else if (values.newPassword === values.currentPassword) {
-    errors.newPassword = "지금 비밀번호와 다른 비밀번호를 입력해 주세요.";
-  }
-
-  const confirmationError = validatePasswordConfirmation(
-    values.newPassword,
-    values.newPasswordConfirmation,
-  );
-  if (confirmationError) {
-    errors.newPasswordConfirmation = confirmationError;
-  }
-
-  return errors;
-}
+/** 저장 실패 이유 → 화면 아래 안내 문구 (지금 비밀번호 틀림은 입력 칸 아래에 따로 보여 줍니다) */
+const submitErrorMessages: Record<Exclude<PasswordChangeFailReason, "wrong-current">, string> = {
+  "login-required": "로그인이 끝났어요. 다시 로그인해 주세요.",
+  "social-account": "SNS로 가입한 계정은 비밀번호를 바꿀 수 없어요.",
+  error: "비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.",
+};
 
 /** 비밀번호 변경 입력 상태, 화면 검사, 저장을 관리합니다. */
 export function usePasswordChangeForm() {
@@ -86,7 +69,7 @@ export function usePasswordChangeForm() {
     }
 
     setStatus("saving");
-    const result = await changePassword(values.currentPassword, values.newPassword);
+    const result = await changePasswordAction(values);
 
     if (result.ok) {
       // 바꾼 비밀번호가 화면에 남지 않도록 칸을 비웁니다.
@@ -101,7 +84,7 @@ export function usePasswordChangeForm() {
       document.getElementById(passwordInputIds.currentPassword)?.focus();
       return;
     }
-    setSubmitError("비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.");
+    setSubmitError(submitErrorMessages[result.reason]);
   };
 
   return { values, errors, status, submitError, changeValue, handleSubmit };
