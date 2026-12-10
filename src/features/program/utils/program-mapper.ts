@@ -9,11 +9,12 @@ import type {
 } from "@/features/program/types/program";
 
 /** 분류 코드 → 화면 이름 (백엔드 ProgramCategory 주석 기준) */
-const CATEGORY_LABELS: Record<ProgramCategoryCode, string> = {
-  OVERNIGHT: "숙박형",
-  DAY: "당일형",
-  EXPERIENCE: "체험형",
-  REST: "휴식형",
+export const PROGRAM_CATEGORY_LABELS: Record<ProgramCategoryCode, string> = {
+  TEMPLE_STAY: "템플스테이",
+  TEMPLE_FOOD: "사찰음식",
+  MINDFULNESS: "마음챙김",
+  SEON_MUDO: "선무도",
+  OTHER: "그 밖의 수행",
 };
 
 /** 사진 API가 생기기 전까지 쓰는 기본 사진 (next.config.ts에 허용된 주소) */
@@ -22,6 +23,7 @@ export const DEFAULT_PROGRAM_IMAGE = "https://images.unsplash.com/photo-15196813
 /** 프로그램 화면에 쓰는 사찰 정보 (사찰 목록·상세 응답 모두 넣을 수 있음) */
 type ProgramTemple = {
   name: string;
+  region?: string;
   address?: string;
   addressDetail?: string | null;
   contactNumber?: string | null;
@@ -37,8 +39,9 @@ export function toProgram(
   return {
     id: program.programUuid,
     templeId: program.templeUuid,
-    category: CATEGORY_LABELS[program.category] ?? program.category,
+    category: PROGRAM_CATEGORY_LABELS[program.category] ?? program.category,
     categoryCode: program.category,
+    templeRegionCode: temple?.region ?? "",
     temple: temple?.name ?? "",
     name: program.name,
     adultPrice: program.adultPrice,

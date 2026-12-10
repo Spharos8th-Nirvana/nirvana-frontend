@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getMyAccount } from "@/features/auth/api/login-api";
 import { SiteHeader } from "@/shared/components/layout/SiteHeader";
 import { SiteFooter } from "@/shared/components/layout/SiteFooter";
+import FavoriteToast from "@/shared/components/ui/FavoriteToast";
 
 type UserLayoutProps = Readonly<{
   children: ReactNode;
@@ -16,6 +17,7 @@ export default async function UserLayout({ children }: UserLayoutProps) {
       <SiteHeader isLoggedIn={myAccount !== null} />
       {children}
       <SiteFooter />
+      <FavoriteToast />
     </>
   );
 }

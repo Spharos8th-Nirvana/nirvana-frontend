@@ -1,5 +1,6 @@
-/** 프로그램 분류 코드. 숙박형(OVERNIGHT)은 참가자 성별을 필수로 받습니다. */
-export type ProgramCategoryCode = "OVERNIGHT" | "DAY" | "EXPERIENCE" | "REST";
+/** 프로그램 분류 코드 (12/10 5개로 교체). 템플스테이(TEMPLE_STAY)는 참가자 성별을 필수로 받습니다. */
+export type ProgramCategoryCode =
+  "TEMPLE_STAY" | "TEMPLE_FOOD" | "MINDFULNESS" | "SEON_MUDO" | "OTHER";
 
 /* ---------- 백엔드 응답 (program-temple, booking-payment) ---------- */
 
@@ -67,6 +68,8 @@ export type Program = {
   id: string;
   /** templeUuid */
   templeId: string;
+  /** 사찰 API의 지역 코드 */
+  templeRegionCode: string;
   /** 화면 표시용 분류 이름 (예: 숙박형) */
   category: string;
   categoryCode: ProgramCategoryCode;

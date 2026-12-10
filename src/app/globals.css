@@ -116,6 +116,11 @@ body:has([data-site-header]):not(:has([data-page-hero])) {
   font-family: var(--font-sans);
 }
 
+@keyframes favorite-toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @layer base {
   /* 기본 링크 스타일 */
   a {
