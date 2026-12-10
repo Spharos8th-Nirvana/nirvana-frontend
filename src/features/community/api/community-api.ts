@@ -9,9 +9,12 @@ import type {
   CommunityPostDetailResponse,
   CommunityPostSort,
   CommunityPostSummary,
+  CreateCommentRequest,
+  CreateCommentResponse,
   CreateCommunityPostRequest,
   CreateCommunityPostResponse,
   PageResponse,
+  PostLikeResponse,
   UpdateCommunityPostRequest,
   UpdateCommunityPostResponse,
 } from "@/features/community/types/community";
@@ -123,6 +126,34 @@ export async function deletePost(postUuid: string): Promise<void> {
   await serverApiRequest<void>(`/api/v1/posts/${encodeURIComponent(postUuid)}`, {
     method: "DELETE",
   });
+}
+
+/** 댓글·답글 작성 (로그인한 사람만, 공개 글에만) */
+export async function createComment(
+  postUuid: string,
+  request: CreateCommentRequest,
+): Promise<CreateCommentResponse> {
+  const response = await serverApiRequest<ApiResponse<CreateCommentResponse>>(
+    `/api/v1/posts/${encodeURIComponent(postUuid)}/comments`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    },
+  );
+  return response.data;
+}
+
+/**
+ * 좋아요 켜기(PUT)·끄기(DELETE). USER만 부를 수 있고, 같은 요청을 여러 번 보내도 결과가 같습니다.
+ * 응답은 반영된 뒤의 좋아요 수와 내 상태입니다.
+ */
+export async function setPostLike(postUuid: string, like: boolean): Promise<PostLikeResponse> {
+  const response = await serverApiRequest<ApiResponse<PostLikeResponse>>(
+    `/api/v1/posts/${encodeURIComponent(postUuid)}/like`,
+    { method: like ? "PUT" : "DELETE" },
+  );
+  return response.data;
 }
 
 /** 불러오기에 실패했을 때 화면에 보일 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */

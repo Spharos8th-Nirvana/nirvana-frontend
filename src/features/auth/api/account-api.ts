@@ -1,34 +1,18 @@
-import type { PasswordChangeResult, WithdrawalResult } from "@/features/auth/types/account";
+import "server-only";
+import { serverApiRequest } from "@/lib/api/server-api-client";
+import type { PasswordChangeValues } from "@/features/auth/types/account";
 
 /**
- * 계정 API (임시 동작). 비밀번호 변경·회원 탈퇴는 계정(Auth)이 처리합니다.
- * 경로와 응답은 [백엔드 확인]. API가 연결되면 함수 안쪽만 실제 요청으로 바꿉니다.
+ * 비밀번호 변경 API (서버 전용, 로그인한 일반 회원만).
+ * PUT /api/v1/auth/me/password → 204 (응답 본문 없음)
+ * - 성공하면 지금 브라우저의 로그인은 유지되고, 같은 계정의 다른 브라우저 로그인은 모두 끊깁니다.
+ * - 오류: 400 PASSWORD_MISMATCH(지금 비밀번호 틀림)·VALIDATION_FAILED, 401, 403(SNS 가입 계정), 503
+ * 회원 탈퇴는 api/withdrawal-api.ts에 있습니다.
  */
-
-const MOCK_DELAY_MS = 600;
-
-/** 임시 동작에서 "지금 비밀번호"로 인정하는 값 (화면 확인용) */
-const MOCK_CURRENT_PASSWORD = "nirvana12!";
-
-function waitForMockResponse() {
-  return new Promise<void>((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
-}
-
-/** 비밀번호 변경. 임시 동작에서는 `nirvana12!`가 "지금 비밀번호"입니다. */
-export async function changePassword(
-  currentPassword: string,
-  newPassword: string,
-): Promise<PasswordChangeResult> {
-  await waitForMockResponse();
-  void newPassword;
-  if (currentPassword !== MOCK_CURRENT_PASSWORD) {
-    return { ok: false, reason: "wrong-current" };
-  }
-  return { ok: true };
-}
-
-/** 회원 탈퇴 신청 */
-export async function requestWithdrawal(): Promise<WithdrawalResult> {
-  await waitForMockResponse();
-  return { ok: true, requestedAt: new Date().toISOString() };
+export async function changePassword(values: PasswordChangeValues): Promise<void> {
+  await serverApiRequest<void>("/api/v1/auth/me/password", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(values),
+  });
 }

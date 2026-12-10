@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { updateMarketingConsent } from "@/features/member/api/profile-api";
-import type { MarketingConsent } from "@/features/member/types/profile";
+import { updateMarketingConsentAction } from "@/actions/profile";
+import type { MarketingChannel, MarketingConsent } from "@/features/member/types/profile";
 import { formatConsentDate } from "@/features/member/utils/validate-profile";
 
 type MarketingConsentFormProps = {
@@ -19,11 +19,20 @@ export default function MarketingConsentForm({
   consent: initialConsent,
 }: MarketingConsentFormProps) {
   const [consent, setConsent] = useState(initialConsent);
-  const [savingChannel, setSavingChannel] = useState<"email" | "sms" | null>(null);
+  const [savingChannel, setSavingChannel] = useState<MarketingChannel | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const toggle = async (channel: "email" | "sms", allowed: boolean) => {
+  // 저장에 성공했을 때만 스위치를 바꿉니다. 실패하면 원래 상태 그대로 두고 안내합니다.
+  const toggle = async (channel: MarketingChannel, allowed: boolean) => {
     setSavingChannel(channel);
-    setConsent(await updateMarketingConsent(consent, channel, allowed));
+    setErrorMessage("");
+
+    const result = await updateMarketingConsentAction(channel, allowed).catch(() => null);
+    if (result?.ok) {
+      setConsent(result.consent);
+    } else {
+      setErrorMessage(result?.message ?? "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
     setSavingChannel(null);
   };
 
@@ -79,6 +88,12 @@ export default function MarketingConsentForm({
           );
         })}
       </ul>
+
+      {errorMessage && (
+        <p role="alert" className="mt-2 text-sm text-error">
+          {errorMessage}
+        </p>
+      )}
     </section>
   );
 }

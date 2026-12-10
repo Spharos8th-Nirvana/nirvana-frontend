@@ -12,6 +12,12 @@ type CommentSectionProps = {
   newComment: string;
   setNewComment: (value: string) => void;
   handleAddComment: () => void;
+  /** 댓글을 저장하는 중인지 */
+  isSubmitting: boolean;
+  /** 댓글 저장에 실패했을 때 보일 문구 */
+  submitErrorMessage: string | null;
+  /** 로그인이 필요할 때 로그인 화면 주소 */
+  loginHref: string | null;
 };
 
 export default function CommentSection({
@@ -21,6 +27,9 @@ export default function CommentSection({
   newComment,
   setNewComment,
   handleAddComment,
+  isSubmitting,
+  submitErrorMessage,
+  loginHref,
 }: CommentSectionProps) {
   return (
     <section className="mt-14">
@@ -33,6 +42,9 @@ export default function CommentSection({
         newComment={newComment}
         setNewComment={setNewComment}
         handleAddComment={handleAddComment}
+        isSubmitting={isSubmitting}
+        errorMessage={submitErrorMessage}
+        loginHref={loginHref}
       />
 
       <div className="border-t border-border">

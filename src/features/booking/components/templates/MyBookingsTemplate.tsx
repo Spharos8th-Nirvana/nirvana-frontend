@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import MyBookingDetailPanel from "@/features/booking/components/organisms/MyBookingDetailPanel";
 import MyBookingList from "@/features/booking/components/organisms/MyBookingList";
-import type { BookingView } from "@/features/booking/types/booking-view";
+import type { MyBookingSummary } from "@/features/booking/types/booking-view";
 import {
   bookingStatusTabs,
   filterBookingsByTab,
@@ -12,7 +12,7 @@ import {
 } from "@/features/booking/utils/booking-status";
 
 type MyBookingsTemplateProps = {
-  bookings: BookingView[];
+  bookings: MyBookingSummary[];
   /** 처음부터 상세 패널을 열어 둘 예약 번호 (주소의 ?booking=) */
   initialBookingUuid?: string;
 };
@@ -25,7 +25,7 @@ export default function MyBookingsTemplate({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<BookingStatusTabId>("ALL");
   // 주소에 예약 번호가 있으면 그 예약의 패널을 연 채로 시작합니다. (없는 번호면 닫힌 상태)
-  const [selectedBooking, setSelectedBooking] = useState<BookingView | null>(
+  const [selectedBooking, setSelectedBooking] = useState<MyBookingSummary | null>(
     () => bookings.find((booking) => booking.bookingUuid === initialBookingUuid) ?? null,
   );
 

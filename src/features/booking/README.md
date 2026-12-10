@@ -19,13 +19,16 @@
 
 ## 마이페이지 예약 내역
 
-- 데이터 기준: DB 예약 화면용 조회 테이블 `nirvana_booking_query.bookingViews`. 타입(`types/booking-view.ts`)과 임시 데이터(`data/my-bookings.ts`)는 칸 이름을 그대로 씁니다.
-- 상태 이름, 상태 탭, 날짜·인원 표시는 `utils/booking-status.ts`에 모았습니다. 미참석(`NOSHOW`)은 탭 없이 '전체'에서만 보입니다.
+- 데이터: 예약 API의 내 예약 목록 `GET /api/v1/bookings/me`(최근 신청 순, 최대 100개)와 예약 상세 `GET /api/v1/bookings/{bookingUuid}/detail`. 타입(`types/booking-view.ts`)은 응답 칸 이름을 그대로 씁니다.
+- `api/my-booking-api.ts`(서버 전용): 목록·상세 조회. 내 예약인지는 백엔드가 확인합니다(남의 예약이나 없는 예약은 404).
+- `src/actions/my-booking.ts`의 `getMyBookingDetailAction`: 상세 패널이 열릴 때 부릅니다. 입력·로그인을 다시 확인합니다.
+- 목록 API에는 체험 날짜 하나만 있어서, 종료 날짜·시작/종료 시각·결제 상태·환불 금액은 보여 주지 않습니다. 결제 기한은 백엔드 날짜·시간 형식이 바뀐 뒤 다시 보여 줍니다.
+- 상태 이름, 상태 탭, 날짜·인원·전화번호 표시는 `utils/booking-status.ts`에 모았습니다. 미참석(`NOSHOW`)은 탭 없이 '전체'에서만 보입니다.
 - `components/molecules/BookingStatusBadge`: 목록과 상세 패널이 함께 쓰는 상태 배지
 - `components/organisms/MyBookingList`: 예약 목록. 줄 어디를 눌러도 상세 패널이 열립니다.
-- `components/organisms/MyBookingDetailPanel`: 오른쪽에서 밀려 나오는 예약 상세 패널(읽기 전용). 후기 작성은 후기 작성 화면으로 연결(`from=bookings`)했고, 결제하기·예약 취소는 자리만 있습니다.
+- `components/organisms/MyBookingDetailPanel`: 오른쪽에서 밀려 나오는 예약 상세 패널(읽기 전용). 열릴 때 상세를 불러오고, 불러오는 중·실패 안내를 보여 줍니다. 후기 작성은 후기 작성 화면으로 연결(`from=bookings`)했고, 결제하기·예약 취소는 자리만 있습니다.
 - `components/templates/MyBookingsTemplate`: 상태 탭, 목록, 상세 패널을 묶고 고른 탭과 열린 예약을 기억합니다.
-- 화면 조립은 `app/(user)/mypage/page.tsx`가 맡습니다. 주소에 `?booking=예약번호`가 있으면 그 예약의 상세 패널을 연 채로 시작하고, 패널을 닫으면 주소를 `/mypage`로 정리합니다 (후기 작성에서 돌아올 때). 예약 API가 정해지면 임시 데이터 대신 서버에서 조회합니다.
+- 화면 조립은 `app/(user)/mypage/page.tsx`가 맡습니다. 주소에 `?booking=예약번호`가 있으면 그 예약의 상세 패널을 연 채로 시작하고, 패널을 닫으면 주소를 `/mypage`로 정리합니다 (후기 작성에서 돌아올 때). 로그인하지 않았거나 목록을 불러오지 못하면 안내를 보여 줍니다.
 
 ## 예약 신청 → 결제창
 

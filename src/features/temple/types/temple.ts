@@ -22,3 +22,9 @@ export type TempleDetailResponse = TempleSummaryResponse & {
   /** 시설 안내 (자유 글) */
   facilities: string | null;
 };
+
+/** GET /api/v1/regions 한 줄 (예: { code: "11", name: "서울" }) */
+export type RegionResponse = {
+  code: string;
+  name: string;
+};

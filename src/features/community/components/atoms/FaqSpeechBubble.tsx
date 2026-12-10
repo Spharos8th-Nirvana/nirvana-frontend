@@ -6,9 +6,8 @@ export default function FaqSpeechBubble() {
   return (
     <div aria-hidden="true" className="flex shrink-0 items-start gap-2.5">
       <div className="relative rounded-[999px] border border-border/70 bg-surface px-5 py-3.5 text-[13px] leading-5 font-medium text-ink">
-        궁금한 게
-        <br />
-        있었나요?
+        궁금한 건
+        <br />다 모아뒀어요
         {/* 꼬리: 바깥 두 변에만 선을 그어 말풍선 테두리와 이어지게 */}
         <span className="absolute top-1/2 -right-1.5 size-3 -translate-y-1/2 rotate-45 border-t border-r border-border/70 bg-surface" />
       </div>

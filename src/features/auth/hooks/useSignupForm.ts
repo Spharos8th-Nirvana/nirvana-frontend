@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { signup } from "@/features/auth/api/signup-api";
+import { submitSignupAction } from "@/actions/signup";
 import type { SignupFormValues, SignupSummary } from "@/features/auth/types/signup";
 import {
   buildSignupRequest,
@@ -23,7 +23,14 @@ const initialValues: SignupFormValues = {
 };
 
 /** 화면 위에서 아래 순서. 가입 실패 시 첫 번째 오류 칸으로 이동할 때 씁니다. */
-const formFieldOrder: SignupFormField[] = ["name", "phone", "password", "passwordConfirmation"];
+// 오류가 여러 개면 화면에서 가장 위에 있는 칸으로 먼저 이동합니다.
+const formFieldOrder: SignupFormField[] = [
+  "name",
+  "countryCode",
+  "phone",
+  "password",
+  "passwordConfirmation",
+];
 
 function isFormField(field: string): field is SignupFormField {
   return (formFieldOrder as string[]).includes(field);
@@ -82,7 +89,8 @@ export function useSignupForm({
     }
 
     setIsSubmitting(true);
-    const result = await signup(buildSignupRequest(values, email, verificationToken));
+    const request = buildSignupRequest(values, email, verificationToken);
+    const result = await submitSignupAction(request);
     setIsSubmitting(false);
 
     if (result.ok) {
@@ -102,15 +110,15 @@ export function useSignupForm({
         return null;
 
       // 입력란별 오류는 해당 칸에, 화면에 칸이 없는 항목은 아래 공통 안내에 표시합니다.
-      case "INVALID_REQUEST": {
+      case "VALIDATION_FAILED": {
         const fieldErrors: SignupFormErrors = {};
         const otherMessages: string[] = [];
 
         for (const detail of error.details ?? []) {
           if (isFormField(detail.field)) {
-            fieldErrors[detail.field] = detail.message;
+            fieldErrors[detail.field] = detail.reason;
           } else {
-            otherMessages.push(detail.message);
+            otherMessages.push(detail.reason);
           }
         }
 
@@ -120,6 +128,11 @@ export function useSignupForm({
         }
         return getFirstErrorField(fieldErrors);
       }
+
+      // 요청 형식 오류는 가입 폼 아래에 공통 안내로 표시합니다.
+      case "INVALID_REQUEST":
+        setSubmitError("가입 요청 형식에 오류가 있어요.");
+        return null;
 
       default:
         setSubmitError(COMMON_ERROR_MESSAGE);
