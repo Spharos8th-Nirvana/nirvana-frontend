@@ -3,7 +3,8 @@
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { Program } from "@/features/program/types/program";
+import type { Program, ProgramCategoryCode } from "@/features/program/types/program";
+import { PROGRAM_CATEGORY_LABELS } from "@/features/program/utils/program-mapper";
 import type { RegionResponse } from "@/features/temple/types/temple";
 import { sortOptions, toProgramSort } from "@/features/program/utils/filter-options";
 import { saveProgramListUrl } from "@/features/program/utils/list-url";
@@ -71,7 +72,7 @@ export default function ProgramFilter({ programs, regions, peopleFilterUnavailab
         <div>
           <div className="flex flex-wrap gap-x-2 text-sm text-muted">
             {selectedRegionLabels.length > 0 && <span>{selectedRegionLabels.join(", ")}</span>}
-            {selectedCategories.map((category) => <span key={category}>{category}</span>)}
+                        {selectedCategories.map((category) => <span key={category}>{PROGRAM_CATEGORY_LABELS[category as ProgramCategoryCode] ?? category}</span>)}
             {nights && <span>{nights === "0" ? "당일" : `${nights}박 이상`}</span>}
             {selectedLanguage && <span>외국어 안내 가능</span>}
             {!selectedRegionLabels.length && !selectedCategories.length && !nights && !selectedLanguage && <span>원하는 체험을 찾아보세요</span>}
