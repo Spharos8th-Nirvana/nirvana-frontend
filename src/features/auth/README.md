@@ -47,13 +47,13 @@
 | 비밀번호 변경 | 지금 비밀번호 + 새 비밀번호(회원가입과 같은 규칙, 지금 비밀번호와 달라야 함) + 확인. 성공하면 칸을 비운다           |
 | 회원 탈퇴     | 확인 창에서 안내 동의 체크 후 신청 → 계정이 `WITHDRAWN_PENDING`(탈퇴 대기). 유예 기간·로그아웃 처리는 [백엔드 확인] |
 | 화면 위치     | `components/organisms/PasswordChangeForm`, `WithdrawalSection`. `app/(user)/mypage/profile/page.tsx`가 조립         |
-| 소셜 로그인   | 비밀번호가 없는 계정(소셜 가입)의 처리는 소셜 로그인 Issue에서 정한다                                               |
+| 소셜 로그인   | SNS로 가입한 계정(`signupType: SOCIAL`)은 비밀번호가 없어서 변경 칸 대신 안내를 보여 준다                           |
 
 ## API 연결 상태
 
 회원가입은 `src/actions/signup.ts`에서 Zod로 입력을 검증한 뒤 `api/signup-server-api.ts`를 통해 Auth에 요청합니다. 인증번호 발송·확인·가입에는 로그인 토큰을 보내지 않습니다.
 
-`api/account-api.ts`(비밀번호 변경·회원 탈퇴)는 API 명세가 아직 없어 함수 이름·결과 모양만 정해 둔 임시 동작입니다. 지금 비밀번호는 `nirvana12!`일 때만 맞습니다.
+비밀번호 변경은 `src/actions/password.ts`에서 입력과 로그인을 다시 확인한 뒤 `api/account-api.ts`로 Auth `PUT /api/v1/auth/me/password`를 부릅니다. 성공하면 지금 브라우저의 로그인은 유지되고 다른 브라우저의 로그인은 끊깁니다. 지금 비밀번호가 틀리면 `PASSWORD_MISMATCH`(400), SNS 가입 계정이면 403입니다.
 
 `api/login-api.ts`(로그인·로그아웃·내 계정)는 실제 API를 부릅니다. 서버 전용이라 화면에서 직접 부르지 않고 `actions/auth.ts`를 거칩니다.
 

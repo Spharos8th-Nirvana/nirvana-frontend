@@ -7,6 +7,7 @@ import type {
   MyProfile,
   ProfileFormValues,
   ProfileGender,
+  SignupType,
 } from "@/features/member/types/profile";
 
 /**
@@ -20,6 +21,8 @@ type AuthAccountResponse = {
   email: string;
   phone: string;
   gender: ProfileGender | null;
+  /** GENERAL: 이메일 가입, SOCIAL: SNS 가입(비밀번호 없음) */
+  signupType: SignupType;
 };
 
 /** Member GET·PUT /api/v1/profiles/me 응답 */
@@ -50,6 +53,7 @@ function toMyProfile(account: AuthAccountResponse, profile: MemberProfileRespons
     email: account.email,
     phone: account.phone,
     gender: account.gender,
+    signupType: account.signupType,
     name: profile.name,
     nickname: profile.nickname,
     countryCode: profile.countryCode,
