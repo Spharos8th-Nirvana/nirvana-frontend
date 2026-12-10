@@ -33,6 +33,23 @@ function ProfileNotice({ message, showLogin }: { message: string; showLogin: boo
   );
 }
 
+/** SNS로 가입한 계정은 비밀번호가 없어서 비밀번호 변경 대신 안내를 보여 줍니다. */
+function SocialPasswordNotice() {
+  return (
+    <section
+      aria-labelledby="password-change-title"
+      className="rounded-default border border-border bg-surface p-5 md:p-7"
+    >
+      <h3 id="password-change-title" className="text-base font-bold text-ink">
+        비밀번호 변경
+      </h3>
+      <p className="mt-3 text-sm text-muted">
+        SNS로 가입한 계정은 비밀번호가 없어요. 가입한 SNS 계정으로 로그인해 주세요.
+      </p>
+    </section>
+  );
+}
+
 /**
  * 마이페이지 회원정보 수정 (서버에서 내 정보·알림 수신 설정을 불러옴, 로그인 필요)
  * 내 정보·알림 수신은 회원(member), 비밀번호·탈퇴는 계정(auth) 기능이라 여기서 함께 조립합니다.
@@ -81,7 +98,7 @@ export default async function ProfilePage() {
     <div className="space-y-6">
       <h2 className="text-xl font-bold text-ink">회원정보 수정</h2>
       <ProfileForm profile={profile} />
-      <PasswordChangeForm />
+      {profile.signupType === "SOCIAL" ? <SocialPasswordNotice /> : <PasswordChangeForm />}
       <MarketingConsentForm consent={consent} />
       <WithdrawalSection />
     </div>

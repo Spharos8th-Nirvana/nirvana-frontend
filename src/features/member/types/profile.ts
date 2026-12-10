@@ -9,6 +9,9 @@
 /** 성별. null은 선택 안 함 */
 export type ProfileGender = "MALE" | "FEMALE";
 
+/** 가입 방식 (Auth). SOCIAL은 SNS로 가입해 비밀번호가 없는 계정 */
+export type SignupType = "GENERAL" | "SOCIAL";
+
 /** 화면에서 쓰는 내 정보 (Auth 계정 + Member 프로필을 합친 모양) */
 export type MyProfile = {
   userUuid: string;
@@ -17,6 +20,7 @@ export type MyProfile = {
   /** 국내 휴대폰 번호, 숫자만. 예: 01012345678 */
   phone: string;
   gender: ProfileGender | null;
+  signupType: SignupType;
   name: string;
   nickname: string;
   countryCode: string | null;
