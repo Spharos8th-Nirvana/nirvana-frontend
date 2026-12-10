@@ -10,10 +10,11 @@ import type {
 
 /** 분류 코드 → 화면 이름 (백엔드 ProgramCategory 주석 기준) */
 export const PROGRAM_CATEGORY_LABELS: Record<ProgramCategoryCode, string> = {
-  OVERNIGHT: "숙박형",
-  DAY: "당일형",
-  EXPERIENCE: "체험형",
-  REST: "휴식형",
+  TEMPLE_STAY: "템플스테이",
+  TEMPLE_FOOD: "사찰음식",
+  MINDFULNESS: "마음챙김",
+  SEON_MUDO: "선무도",
+  OTHER: "그 밖의 수행",
 };
 
 /** 사진 API가 생기기 전까지 쓰는 기본 사진 (next.config.ts에 허용된 주소) */

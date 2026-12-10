@@ -99,7 +99,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
             }}
             terms={terms}
             refundRules={refundRules}
-            genderRequired={program.categoryCode === "OVERNIGHT"}
+            genderRequired={program.categoryCode === "TEMPLE_STAY"}
           />
         </div>
       </div>

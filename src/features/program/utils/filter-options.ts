@@ -1,10 +1,11 @@
 import type { ProgramCategoryCode } from "@/features/program/types/program";
 
 export const categoryOptions: Array<{ value: ProgramCategoryCode; label: string }> = [
-  { value: "OVERNIGHT", label: "숙박형" },
-  { value: "DAY", label: "당일형" },
-  { value: "EXPERIENCE", label: "체험형" },
-  { value: "REST", label: "휴식형" },
+  { value: "TEMPLE_STAY", label: "템플스테이" },
+  { value: "TEMPLE_FOOD", label: "사찰음식" },
+  { value: "MINDFULNESS", label: "마음챙김" },
+  { value: "SEON_MUDO", label: "선무도" },
+  { value: "OTHER", label: "그 밖의 수행" },
 ];
 
 export const regionGroupOptions = ["서울·경기", "강원", "충청", "전라", "경상", "제주"] as const;
@@ -14,7 +15,18 @@ export const regionNamesByGroup: Record<(typeof regionGroupOptions)[number], str
   강원: ["강원", "강원도", "강원특별자치도"],
   충청: ["충북", "충청북도", "충남", "충청남도", "대전", "대전광역시", "세종", "세종특별자치시"],
   전라: ["전북", "전라북도", "전북특별자치도", "전남", "전라남도", "광주", "광주광역시"],
-  경상: ["경북", "경상북도", "경남", "경상남도", "부산", "부산광역시", "대구", "대구광역시", "울산", "울산광역시"],
+  경상: [
+    "경북",
+    "경상북도",
+    "경남",
+    "경상남도",
+    "부산",
+    "부산광역시",
+    "대구",
+    "대구광역시",
+    "울산",
+    "울산광역시",
+  ],
   제주: ["제주", "제주특별자치도"],
 };
 
