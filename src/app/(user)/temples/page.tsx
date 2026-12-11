@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getRegions, getTemples } from "@/features/temple/api/temple-api";
+import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import PageHero from "@/shared/components/layout/PageHero";
 import SelectField from "@/shared/components/ui/SelectField";
 import { isImageUrl } from "@/features/temple/utils/temple-images";
@@ -29,6 +31,13 @@ export default async function TemplesPage({ searchParams }: TemplesPageProps) {
           temple.address.toLowerCase().includes(searchKeyword),
       )
     : regionTemples;
+  // 로그인했으면 사찰의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
+  const favoriteUuids = new Set(
+    await getFavoritedUuids(
+      "TEMPLE",
+      temples.map((temple) => temple.templeUuid),
+    ),
+  );
 
   return (
     <main className="min-h-screen bg-white">
@@ -110,42 +119,41 @@ export default async function TemplesPage({ searchParams }: TemplesPageProps) {
 
           <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {temples.map((temple) => (
-              <Link
-                key={temple.templeUuid}
-                href={`/temples/${temple.templeUuid}`}
-                className="group"
-              >
-                {/* 이미지 영역: 대표 사진이 없으면 빈 칸 표시 */}
-                <div
-                  className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-subtle bg-cover bg-center transition-all duration-300 group-hover:shadow-lg"
-                  style={
-                    isImageUrl(temple.thumbnailUrl)
-                      ? { backgroundImage: `url("${temple.thumbnailUrl}")` }
-                      : undefined
-                  }
-                >
-                  {!isImageUrl(temple.thumbnailUrl) && (
-                    <span className="text-5xl text-sage-03">▧</span>
-                  )}
-
-                  {/* 즐겨찾기 아이콘 */}
-                  <span
-                    className="absolute left-4 top-4 text-2xl text-primary"
-                    aria-label="즐겨찾기"
+              <div key={temple.templeUuid} className="group relative">
+                {/* 하트는 링크 밖(형제)에 두어 따로 눌립니다. 버튼을 링크 안에 넣을 수 없기 때문입니다. */}
+                <FavoriteButton
+                  target={{
+                    targetType: "TEMPLE",
+                    targetUuid: temple.templeUuid,
+                    name: temple.name,
+                  }}
+                  initialFavorited={favoriteUuids.has(temple.templeUuid)}
+                />
+                <Link href={`/temples/${temple.templeUuid}`} className="block">
+                  {/* 이미지 영역: 대표 사진이 없으면 빈 칸 표시 */}
+                  <div
+                    className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-subtle bg-cover bg-center transition-all duration-300 group-hover:shadow-lg"
+                    style={
+                      isImageUrl(temple.thumbnailUrl)
+                        ? { backgroundImage: `url("${temple.thumbnailUrl}")` }
+                        : undefined
+                    }
                   >
-                    ☆
-                  </span>
-                </div>
+                    {!isImageUrl(temple.thumbnailUrl) && (
+                      <span className="text-5xl text-sage-03">▧</span>
+                    )}
+                  </div>
 
-                {/* 사찰 정보 */}
-                <div className="px-2 pt-4">
-                  <h3 className="text-base font-bold text-primary group-hover:font-extrabold">
-                    {temple.name}
-                  </h3>
+                  {/* 사찰 정보 */}
+                  <div className="px-2 pt-4">
+                    <h3 className="text-base font-bold text-primary group-hover:font-extrabold">
+                      {temple.name}
+                    </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-muted">{temple.address}</p>
-                </div>
-              </Link>
+                    <p className="mt-2 text-sm leading-6 text-muted">{temple.address}</p>
+                  </div>
+                </Link>
+              </div>
             ))}
           </div>
 

@@ -1,24 +1,63 @@
 "use client";
 
 import { IconButton, IconButtonParticles } from "@animate-ui/react/primitives/buttons/icon";
-import type { ComponentProps, MouseEvent } from "react";
-import { toggleFavorite, useIsFavorite } from "@/shared/hooks/useFavorites";
-import type { FavoriteCard } from "@/features/favorite/types/favorite";
+import { useState, type ComponentProps, type MouseEvent } from "react";
+import { setFavoriteAction } from "@/actions/favorite";
+import type { FavoriteTarget } from "@/features/favorite/types/favorite";
+import { publishFavoriteNotice } from "@/shared/utils/favorite-notice";
 
 type FavoriteButtonProps = Omit<
   ComponentProps<typeof IconButton>,
-  "type" | "onClick" | "children" | "aria-label" | "aria-pressed" | "asChild"
+  "type" | "onClick" | "children" | "aria-label" | "aria-pressed" | "asChild" | "disabled"
 > & {
-  target: Omit<FavoriteCard, "createdAt">;
+  target: FavoriteTarget;
+  /** 서버에서 불러온 처음 상태 (로그인하지 않았으면 false) */
+  initialFavorited: boolean;
+  /** 저장에 성공했을 때 바뀐 상태를 알려 줍니다. (화면에서 필터로 카드를 숨겼다 다시 보일 때 상태 유지용) */
+  onFavoritedChange?: (favorited: boolean) => void;
 };
 
-export default function FavoriteButton({ target, className = "", ...buttonProps }: FavoriteButtonProps) {
-  const isFavorite = useIsFavorite(target.targetType, target.targetUuid);
+/** 지금 보고 있는 주소 (로그인 뒤 돌아올 곳) */
+function getLoginHref() {
+  const next = `${window.location.pathname}${window.location.search}`;
+  return `/login?next=${encodeURIComponent(next)}`;
+}
 
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+/**
+ * 사찰·프로그램 카드의 하트(찜) 버튼.
+ * 누르면 서버에 저장하고, 결과를 화면 아래 알림으로 보여 줍니다. 요청 중에는 다시 누를 수 없습니다.
+ */
+export default function FavoriteButton({
+  target,
+  initialFavorited,
+  onFavoritedChange,
+  className = "",
+  ...buttonProps
+}: FavoriteButtonProps) {
+  const [isFavorite, setIsFavorite] = useState(initialFavorited);
+  const [isPending, setIsPending] = useState(false);
+
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    toggleFavorite(target);
+    if (isPending) return;
+
+    setIsPending(true);
+    const next = !isFavorite;
+    const result = await setFavoriteAction(target.targetType, target.targetUuid, next);
+    setIsPending(false);
+
+    if (!result.ok) {
+      publishFavoriteNotice({
+        kind: "error",
+        message: result.message,
+        loginHref: result.needsLogin ? getLoginHref() : null,
+      });
+      return;
+    }
+    setIsFavorite(result.favorited);
+    onFavoritedChange?.(result.favorited);
+    publishFavoriteNotice({ kind: result.favorited ? "added" : "removed" });
   };
 
   return (
@@ -28,8 +67,9 @@ export default function FavoriteButton({ target, className = "", ...buttonProps 
       onClick={handleClick}
       style={{ ...buttonProps.style, position: "absolute" }}
       aria-pressed={isFavorite}
+      aria-busy={isPending}
       aria-label={`${target.name} ${isFavorite ? "찜 해제" : "찜하기"}`}
-      className={`pointer-events-auto absolute right-3 top-3 z-20 flex size-10 items-center justify-center rounded-full bg-[rgba(15,26,21,0.25)] shadow-sm backdrop-blur-sm transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transform-none motion-reduce:transition-none ${className} ${isFavorite ? "text-[#D76855]" : "text-white"}`}
+      className={`pointer-events-auto absolute right-3 top-3 z-20 flex size-10 items-center justify-center rounded-full bg-[rgba(15,26,21,0.25)] shadow-sm backdrop-blur-sm transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transform-none motion-reduce:transition-none aria-busy:cursor-wait ${className} ${isFavorite ? "text-[#D76855]" : "text-white"}`}
     >
       <span className="inline-flex">
         <svg viewBox="0 0 24 24" className="size-5 transition-[fill,color] duration-200 ease-out" fill={isFavorite ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

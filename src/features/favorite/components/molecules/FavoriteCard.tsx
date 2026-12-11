@@ -9,7 +9,10 @@ type FavoriteCardProps = {
   onRemove: () => void;
 };
 
-/** 즐겨찾기 카드: 사진 + 이름. 카드를 누르면 상세로, 하트를 누르면 즐겨찾기 해제 */
+/**
+ * 즐겨찾기 카드: 사진 + 이름. 카드를 누르면 상세로, 하트를 누르면 즐겨찾기 해제
+ * 사찰·프로그램 정보를 찾지 못한 카드(available false)는 상세로 가지 않고 해제만 할 수 있습니다.
+ */
 export default function FavoriteCard({ card, isRemoving, onRemove }: FavoriteCardProps) {
   return (
     <article className="group relative overflow-hidden rounded-default border border-border bg-surface transition-shadow hover:shadow-md">
@@ -36,12 +39,16 @@ export default function FavoriteCard({ card, isRemoving, onRemove }: FavoriteCar
         <p className="text-xs text-muted wrap-anywhere">{card.caption}</p>
         <h3 className="mt-1 line-clamp-2 font-bold break-keep wrap-anywhere text-ink">
           {/* 카드 전체를 누를 수 있게 링크를 카드 크기로 넓힙니다. */}
-          <Link
-            href={getFavoriteHref(card.targetType, card.targetUuid)}
-            className="after:absolute after:inset-0"
-          >
-            {card.name}
-          </Link>
+          {card.available ? (
+            <Link
+              href={getFavoriteHref(card.targetType, card.targetUuid)}
+              className="after:absolute after:inset-0"
+            >
+              {card.name}
+            </Link>
+          ) : (
+            card.name
+          )}
         </h3>
       </div>
 
@@ -51,7 +58,8 @@ export default function FavoriteCard({ card, isRemoving, onRemove }: FavoriteCar
         onClick={onRemove}
         disabled={isRemoving}
         aria-label={`${card.name} 즐겨찾기 해제`}
-        className="absolute top-3 right-3 z-10 flex size-10 items-center justify-center rounded-full bg-black/30 text-error backdrop-blur-sm transition-transform hover:scale-110 disabled:cursor-wait disabled:opacity-60"
+        aria-busy={isRemoving}
+        className="absolute top-3 right-3 z-10 flex size-10 items-center justify-center rounded-full bg-[rgba(15,26,21,0.25)] text-[#D76855] shadow-sm backdrop-blur-sm transition-transform hover:scale-110 disabled:cursor-wait disabled:opacity-60"
       >
         <svg
           aria-hidden="true"
