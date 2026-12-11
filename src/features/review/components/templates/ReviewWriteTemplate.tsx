@@ -49,7 +49,6 @@ export default function ReviewWriteTemplate({ eligibility, from }: ReviewWriteTe
         <p className="mt-2 text-sm text-muted">
           {eligibility.templeName} · {eligibility.programTitle}
         </p>
-        <p className="mt-4 text-xs text-muted/70">임시 화면이에요. 실제 등록은 아직 되지 않아요.</p>
         <Link href="/mypage/reviews" className={`${primaryButtonClassName} mt-8`}>
           후기 관리로
         </Link>

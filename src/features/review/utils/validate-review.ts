@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { ReviewFormErrors, ReviewFormValues } from "@/features/review/types/review";
 import { getPlainText } from "@/shared/utils/html-text";
 
@@ -26,3 +27,17 @@ export function validateReview(values: ReviewFormValues): ReviewFormErrors {
 
   return errors;
 }
+
+/**
+ * 후기 등록 Server Action 입력 규칙. 화면 검사(validateReview)와 같은 규칙을 서버에서 다시 확인합니다.
+ * 쓸 수 있는 예약인지, HTML 정제는 Backend가 합니다.
+ */
+export const createReviewSchema = z.object({
+  bookingUuid: z.guid(),
+  title: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((title) => countCharacters(title) <= REVIEW_TITLE_MAX_LENGTH),
+  content: z.string().refine((content) => getPlainText(content) !== ""),
+});
