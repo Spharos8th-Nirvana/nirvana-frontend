@@ -13,6 +13,8 @@ import { formatWon } from "@/shared/utils/format";
 
 type ProgramFilterProps = {
   programs: Program[];
+  /** 로그인한 사람이 찜한 프로그램 uuid (하트 처음 상태) */
+  favoriteProgramUuids: string[];
   regions: RegionResponse[];
   peopleFilterUnavailable: boolean;
 };
@@ -21,7 +23,7 @@ function getStayLabel(program: Program) {
   return program.nights > 0 ? `${program.nights}박 ${program.nights + 1}일` : "당일 체험";
 }
 
-export default function ProgramFilter({ programs, regions, peopleFilterUnavailable }: ProgramFilterProps) {
+export default function ProgramFilter({ programs, favoriteProgramUuids, regions, peopleFilterUnavailable }: ProgramFilterProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -64,6 +66,7 @@ export default function ProgramFilter({ programs, regions, peopleFilterUnavailab
     router.push(query ? `${pathname}?${query}#program-results` : `${pathname}#program-results`, { scroll: false });
   };
 
+  const favoriteUuids = new Set(favoriteProgramUuids);
   const regionLabelByCode = new Map(regions.map((region) => [region.code, region.name]));
 
   return (
@@ -93,7 +96,6 @@ export default function ProgramFilter({ programs, regions, peopleFilterUnavailab
         <div className="mt-6 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
           {filteredPrograms.map((program) => {
             const regionName = regionLabelByCode.get(program.templeRegionCode);
-            const caption = [program.temple, regionName].filter(Boolean).join(" · ");
             return (
               <article key={program.id} className="group pointer-events-none relative min-w-0">
                 <Link href={`/programs/${program.id}`} aria-label={`${program.name} 상세 보기`} className="pointer-events-auto absolute inset-0 z-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" />
@@ -101,7 +103,7 @@ export default function ProgramFilter({ programs, regions, peopleFilterUnavailab
                   <div role="img" aria-label={`${program.temple} ${program.name}`} className="aspect-[1.38] overflow-hidden rounded-2xl bg-subtle bg-cover bg-center" style={{ backgroundImage: `url("${program.image}")` }}>
                     <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-primary shadow-sm">{getStayLabel(program)}</span>
                   </div>
-                  <FavoriteButton target={{ targetType: "PROGRAM", targetUuid: program.id, name: program.name, caption, imageUrl: program.image }} />
+                  <FavoriteButton target={{ targetType: "PROGRAM", targetUuid: program.id, name: program.name }} initialFavorited={favoriteUuids.has(program.id)} />
                 </div>
                 <div className="relative z-[1] pointer-events-none px-1 pt-4">
                   <p className="text-xs font-medium text-muted">{program.category} <span className="mx-1.5 text-border">·</span> {program.temple}{regionName ? ` · ${regionName}` : ""}</p>

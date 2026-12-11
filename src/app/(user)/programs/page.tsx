@@ -1,3 +1,4 @@
+import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getProgramLanguageSupport, getProgramSchedulesForSearch, getPrograms } from "@/features/program/api/program-api";
 import ProgramFilter from "@/features/program/components/organisms/ProgramFilter";
 import ProgramFilterSidebar from "@/features/program/components/organisms/ProgramFilterSidebar";
@@ -84,6 +85,8 @@ export default async function ProgramsPage({ searchParams }: ProgramsPageProps) 
     results = results.filter((_, index) => scheduleResults[index].matches);
   }
 
+  // 로그인했으면 결과 프로그램의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
+  const favoriteProgramUuids = await getFavoritedUuids("PROGRAM", results.map((program) => program.id));
   const searchKey = JSON.stringify({ keyword, date, people, nights, categories, selectedRegions, languageOnly, sort });
 
   return (
@@ -101,7 +104,7 @@ export default async function ProgramsPage({ searchParams }: ProgramsPageProps) 
         </section>
         <section id="program-results" className="scroll-mt-24 grid gap-8 md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-10">
           <ProgramFilterSidebar key={`sidebar-${searchKey}`} keyword={keyword} date={date} people={values(params.people)[0] ?? ""} sort={sort} nights={nights} categories={categories} regions={selectedRegions} languageOnly={languageOnly} />
-          <ProgramFilter key={`results-${searchKey}`} programs={results} regions={regions} peopleFilterUnavailable={peopleFilterUnavailable} />
+          <ProgramFilter key={`results-${searchKey}`} programs={results} favoriteProgramUuids={favoriteProgramUuids} regions={regions} peopleFilterUnavailable={peopleFilterUnavailable} />
         </section>
       </div>
     </main>
