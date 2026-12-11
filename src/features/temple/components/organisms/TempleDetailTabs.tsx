@@ -5,8 +5,9 @@ import TempleIntroduction from "@/features/temple/components/organisms/TempleInt
 import TempleFacilities from "@/features/temple/components/organisms/TempleFacilities";
 import TemplePrograms from "@/features/temple/components/organisms/TemplePrograms";
 import type { Program } from "@/features/program/types/program";
-import TempleReviews from "@/features/temple/components/organisms/TempleReviews";
-import type { TempleReview } from "@/features/temple/data/temple-reviews";
+import TempleReviews, {
+  type TempleReviewItem,
+} from "@/features/temple/components/organisms/TempleReviews";
 import TempleNotices from "@/features/temple/components/organisms/TempleNotices";
 import type { TempleNotice } from "@/features/temple/data/temple-notices";
 
@@ -28,7 +29,9 @@ type TempleDetailTabsProps = {
   /** 시설 안내 사진 */
   facilityImages: string[];
   programs: Program[];
-  reviews: TempleReview[];
+  reviews: TempleReviewItem[];
+  /** 후기를 불러오지 못했을 때 true */
+  reviewsLoadFailed?: boolean;
   initialTab?: string;
   notices: TempleNotice[];
 };
@@ -44,6 +47,7 @@ export default function TempleDetailTabs({
   facilityImages,
   programs,
   reviews,
+  reviewsLoadFailed,
   notices,
 }: TempleDetailTabsProps) {
   const [activeTab, setActiveTab] = useState(initialTab || "intro");
@@ -86,7 +90,9 @@ export default function TempleDetailTabs({
 
         {activeTab === "programs" && <TemplePrograms programs={programs} />}
 
-        {activeTab === "reviews" && <TempleReviews reviews={reviews} />}
+        {activeTab === "reviews" && (
+          <TempleReviews reviews={reviews} loadFailed={reviewsLoadFailed} />
+        )}
 
         {activeTab === "notices" && <TempleNotices templeId={Number(templeId)} notices={notices} />}
       </div>

@@ -6,6 +6,8 @@ import TempleDetailTabs from "@/features/temple/components/organisms/TempleDetai
 import { getPrograms } from "@/features/program/api/program-api";
 import { toProgram } from "@/features/program/utils/program-mapper";
 import { toTempleImages } from "@/features/temple/utils/temple-images";
+import { getReviewListState } from "@/features/review/api/review-list-api";
+import { buildReviewDetailHref, isReviewThumbnailUrl } from "@/features/review/utils/review-links";
 
 /** 대표 사진이 없을 때 쓰는 상단 배경 */
 const DEFAULT_HERO_IMAGE = "https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg";
@@ -24,9 +26,22 @@ export default async function TempleDetailPage({ params, searchParams }: TempleD
   if (!temple) {
     notFound();
   }
-  const templePrograms = (await getPrograms(temple.templeUuid)).map((program) =>
-    toProgram(program, temple),
-  );
+  const [programResponses, reviewList] = await Promise.all([
+    getPrograms(temple.templeUuid),
+    getReviewListState({ templeUuid: temple.templeUuid }),
+  ]);
+  const templePrograms = programResponses.map((program) => toProgram(program, temple));
+  // 후기의 프로그램 이름은 이 사찰 프로그램 목록에서 찾습니다. (후기 목록에는 UUID만 옴)
+  const programNames = new Map(templePrograms.map((program) => [program.id, program.name]));
+  const reviews = reviewList.reviews.map((review) => ({
+    id: review.postUuid,
+    title: review.title,
+    authorName: review.authorName,
+    programName: programNames.get(review.programUuid) ?? "체험 프로그램",
+    thumbnailUrl: isReviewThumbnailUrl(review.thumbnailUrl) ? review.thumbnailUrl : null,
+    publishedAt: review.publishedAt,
+    href: buildReviewDetailHref(review),
+  }));
   const address = [temple.address, temple.addressDetail].filter(Boolean).join(" ");
   const images = toTempleImages(temple);
 
@@ -53,7 +68,8 @@ export default async function TempleDetailPage({ params, searchParams }: TempleD
           // 아래는 API가 아직 없어 빈 값 (각 탭이 "준비 중" 안내를 보여 줌)
           directions=""
           programs={templePrograms}
-          reviews={[]}
+          reviews={reviews}
+          reviewsLoadFailed={reviewList.loadFailed}
           notices={[]}
         />
       </section>

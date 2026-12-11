@@ -28,6 +28,8 @@ import ProgramOverview from "@/features/program/components/organisms/ProgramOver
 import RelatedPrograms from "@/features/program/components/organisms/RelatedPrograms";
 import ReservationPanel from "@/features/program/components/organisms/ReservationPanel";
 import ProgramReviews from "@/features/program/components/organisms/ProgramReviews";
+import { getReviewListState } from "@/features/review/api/review-list-api";
+import { buildReviewDetailHref, isReviewThumbnailUrl } from "@/features/review/utils/review-links";
 
 type ProgramDetailPageProps = {
   params: Promise<{
@@ -90,8 +92,17 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
       item.id !== program.id && list.findIndex((other) => other.id === item.id) === index,
   );
 
-  // 후기: API가 아직 없어 빈 목록 ("아직 작성된 후기가 없습니다" 안내)
-  const reviewCount = 0;
+  // 후기: 최신 공개 순서로 앞의 일부만 받아 옵니다. (개수는 전체 후기 수)
+  const reviewList = await getReviewListState({ programUuid: program.id });
+  const reviewCount = reviewList.totalCount;
+  const reviews = reviewList.reviews.map((review) => ({
+    id: review.postUuid,
+    title: review.title,
+    authorName: review.authorName,
+    thumbnailUrl: isReviewThumbnailUrl(review.thumbnailUrl) ? review.thumbnailUrl : null,
+    publishedAt: review.publishedAt,
+    href: buildReviewDetailHref(review),
+  }));
 
   // 하루 일정표 (날짜·순서대로)
   const timetable = sortTimetable(program.timetable);
@@ -267,7 +278,11 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
             <SectionDivider />
 
             {/* 참여자 후기 */}
-            <ProgramReviews reviews={[]} />
+            <ProgramReviews
+              reviews={reviews}
+              totalCount={reviewCount}
+              loadFailed={reviewList.loadFailed}
+            />
           </div>
 
           {/* 오른쪽: 고정 예약 영역 */}
