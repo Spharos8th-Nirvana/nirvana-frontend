@@ -9,8 +9,12 @@ export type TempleImages = {
   guide: string[];
 };
 
+/** https 사진 주소인지 (목록의 thumbnailUrl 등) */
+export const isImageUrl = (value: unknown): value is string =>
+  typeof value === "string" && value.startsWith("https://");
+
 const isImage = (image: TempleImageResponse | null | undefined): image is TempleImageResponse =>
-  Boolean(image && typeof image.mediaUrl === "string" && image.mediaUrl.startsWith("https://"));
+  Boolean(image && isImageUrl(image.mediaUrl));
 
 const bySortOrder = (a: TempleImageResponse, b: TempleImageResponse) => a.sortOrder - b.sortOrder;
 
