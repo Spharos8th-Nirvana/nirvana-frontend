@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { TempleSummaryResponse } from "@/features/temple/types/temple";
+import { isImageUrl } from "@/features/temple/utils/temple-images";
 
 type RecommendedTemplesProps = {
   temples: TempleSummaryResponse[];
@@ -48,12 +49,21 @@ export function RecommendedTemples({ temples }: RecommendedTemplesProps) {
                 aria-label={`${temple.name} 상세 페이지로 이동`}
                 className="absolute inset-0 z-10"
               />
-              {/* 이미지 자리 */}
-              <div className="flex h-44 items-center justify-center bg-subtle sm:h-48 lg:h-52">
-                <span className="font-serif text-base text-muted sm:text-lg">
-                  {temple.name} 이미지
-                </span>
-              </div>
+              {/* 이미지 자리: 대표 사진이 없으면 사찰 이름 표시 */}
+              {isImageUrl(temple.thumbnailUrl) ? (
+                <div
+                  role="img"
+                  aria-label={`${temple.name} 대표 사진`}
+                  className="h-44 bg-subtle bg-cover bg-center sm:h-48 lg:h-52"
+                  style={{ backgroundImage: `url("${temple.thumbnailUrl}")` }}
+                />
+              ) : (
+                <div className="flex h-44 items-center justify-center bg-subtle sm:h-48 lg:h-52">
+                  <span className="font-serif text-base text-muted sm:text-lg">
+                    {temple.name} 이미지
+                  </span>
+                </div>
+              )}
 
               {/* 사찰 정보 */}
               <div className="p-4 sm:p-5">
