@@ -5,6 +5,10 @@ import TempleImageSlider from "@/features/temple/components/organisms/TempleImag
 import TempleDetailTabs from "@/features/temple/components/organisms/TempleDetailTabs";
 import { getPrograms } from "@/features/program/api/program-api";
 import { toProgram } from "@/features/program/utils/program-mapper";
+import { toTempleImages } from "@/features/temple/utils/temple-images";
+
+/** 대표 사진이 없을 때 쓰는 상단 배경 */
+const DEFAULT_HERO_IMAGE = "https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg";
 
 type TempleDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -24,6 +28,7 @@ export default async function TempleDetailPage({ params, searchParams }: TempleD
     toProgram(program, temple),
   );
   const address = [temple.address, temple.addressDetail].filter(Boolean).join(" ");
+  const images = toTempleImages(temple);
 
   return (
     <main className="min-h-screen bg-background">
@@ -31,11 +36,11 @@ export default async function TempleDetailPage({ params, searchParams }: TempleD
         editorialTypography
         title={temple.name}
         description={address}
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image={images.representative ?? DEFAULT_HERO_IMAGE}
       />
 
       <section className="mx-auto max-w-[1200px] px-6 py-12 md:px-10">
-        <TempleImageSlider templeName={temple.name} />
+        <TempleImageSlider templeName={temple.name} images={images.slides} />
 
         <TempleDetailTabs
           templeId={temple.templeUuid}
@@ -44,9 +49,9 @@ export default async function TempleDetailPage({ params, searchParams }: TempleD
           address={address}
           phone={temple.contactNumber ?? ""}
           introduction={temple.introduction ?? ""}
+          facilityImages={images.guide}
           // 아래는 API가 아직 없어 빈 값 (각 탭이 "준비 중" 안내를 보여 줌)
           directions=""
-          facilities={[]}
           programs={templePrograms}
           reviews={[]}
           notices={[]}

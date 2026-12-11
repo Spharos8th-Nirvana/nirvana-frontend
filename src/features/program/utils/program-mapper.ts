@@ -17,8 +17,19 @@ export const PROGRAM_CATEGORY_LABELS: Record<ProgramCategoryCode, string> = {
   OTHER: "그 밖의 수행",
 };
 
-/** 사진 API가 생기기 전까지 쓰는 기본 사진 (next.config.ts에 허용된 주소) */
+/** 등록된 사진이 없을 때 쓰는 기본 사진 (next.config.ts에 허용된 주소) */
 export const DEFAULT_PROGRAM_IMAGE = "https://images.unsplash.com/photo-1519681393784-d120267933ba";
+
+const isImageUrl = (value: unknown): value is string =>
+  typeof value === "string" && value.startsWith("https://");
+
+/** 상세 사진 목록: 대표 사진을 맨 앞에, 나머지는 백엔드 순서(sortOrder) 그대로 */
+function toGallery(detail?: ProgramDetailResponse): string[] {
+  const images = (detail?.images ?? []).filter((image) => isImageUrl(image?.mediaUrl));
+  const representative = images.filter((image) => image.thumbnailed === true);
+  const others = images.filter((image) => image.thumbnailed !== true);
+  return [...representative, ...others].map((image) => image.mediaUrl);
+}
 
 /** 프로그램 화면에 쓰는 사찰 정보 (사찰 목록·상세 응답 모두 넣을 수 있음) */
 type ProgramTemple = {
@@ -35,6 +46,9 @@ export function toProgram(
   temple?: ProgramTemple,
 ): Program {
   const detail = "description" in program ? program : undefined;
+  const gallery = toGallery(detail);
+  const image =
+    gallery[0] ?? (isImageUrl(program.thumbnailUrl) ? program.thumbnailUrl : DEFAULT_PROGRAM_IMAGE);
 
   return {
     id: program.programUuid,
@@ -48,8 +62,8 @@ export function toProgram(
     youthPrice: program.youthPrice,
     youthAllowed: true,
     nights: program.nights,
-    image: DEFAULT_PROGRAM_IMAGE,
-    gallery: [],
+    image,
+    gallery,
     languageSupport: detail?.languageSupport ?? false,
     date: "",
     summary: "",

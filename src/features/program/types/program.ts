@@ -14,6 +14,16 @@ export type ProgramSummaryResponse = {
   youthPrice: number;
   /** 박수. 0이면 당일 */
   nights: number;
+  /** 대표 사진 주소. 사진이 없으면 null */
+  thumbnailUrl?: string | null;
+};
+
+/** 프로그램 상세의 사진 한 장 (sortOrder 순으로 옵니다) */
+export type ProgramImageResponse = {
+  mediaUuid: string;
+  mediaUrl: string;
+  /** 대표 사진이면 true */
+  thumbnailed: boolean | null;
 };
 
 /** GET /api/v1/programs/{programUuid} */
@@ -21,6 +31,7 @@ export type ProgramDetailResponse = ProgramSummaryResponse & {
   description: string | null;
   languageSupport: boolean | null;
   rules: string | null;
+  images?: ProgramImageResponse[] | null;
 };
 
 /** GET /api/v1/programs/{programUuid}/schedules 한 줄. 날짜·시각은 한국 현지 값 */
@@ -81,9 +92,9 @@ export type Program = {
   /** 청소년 참여 허용. API에 없어 기본값 true */
   youthAllowed: boolean;
   nights: number;
-  /** 대표 사진. API에 없어 기본 사진 */
+  /** 대표 사진. 등록된 사진이 없으면 기본 사진 */
   image: string;
-  /** 상세 사진. API에 없어 빈 목록 (사진 칸이 숨겨짐) */
+  /** 상세 사진 (대표 사진 먼저). 상세 응답이 아니거나 사진이 없으면 빈 목록 (사진 칸이 숨겨짐) */
   gallery: string[];
   languageSupport: boolean;
   date: string;

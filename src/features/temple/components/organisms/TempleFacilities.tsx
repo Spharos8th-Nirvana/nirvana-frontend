@@ -1,12 +1,10 @@
-import type { TempleFacility } from "@/features/temple/data/temple-facilities";
-
 type TempleFacilitiesProps = {
-  facilities: TempleFacility[];
+  templeName: string;
+  /** 시설 안내 사진 (운영자가 '시설 안내' 칸에 올린 사진) */
+  images: string[];
 };
 
-export default function TempleFacilities({
-  facilities,
-}: TempleFacilitiesProps) {
+export default function TempleFacilities({ templeName, images }: TempleFacilitiesProps) {
   return (
     <section>
       <div className="mb-8">
@@ -16,32 +14,16 @@ export default function TempleFacilities({
         </p>
       </div>
 
-      {facilities.length > 0 ? (
+      {images.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {facilities.map((facility) => (
-            <article
-              key={facility.id}
-              className="overflow-hidden rounded-xl bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg"
-            >
-              <div
-                role="img"
-                aria-label={facility.name}
-                className="h-56 w-full bg-cover bg-center"
-                style={{
-                  backgroundImage: `url("${facility.image}")`,
-                }}
-              />
-
-              <div className="p-5">
-                <h3 className="text-lg font-bold text-primary">
-                  {facility.name}
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-muted">
-                  {facility.description}
-                </p>
-              </div>
-            </article>
+          {images.map((image, index) => (
+            <div
+              key={`${image}-${index}`}
+              role="img"
+              aria-label={`${templeName} 시설 사진 ${index + 1}`}
+              className="h-56 w-full overflow-hidden rounded-xl bg-subtle bg-cover bg-center shadow-sm"
+              style={{ backgroundImage: `url("${image}")` }}
+            />
           ))}
         </div>
       ) : (
