@@ -2,12 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTemple } from "@/features/temple/api/temple-api";
 import { getLoadErrorMessage, getPost } from "@/features/community/api/community-api";
+import { REVIEW_BOARD_CODE } from "@/features/review/utils/review-links";
 import { ApiError } from "@/lib/api/server-api-client";
 import { sanitizeContentHtml } from "@/lib/sanitize-html";
 import { formatDate } from "@/shared/utils/format-date";
-
-/** 후기는 커뮤니티의 REVIEW 게시판 글입니다. */
-const REVIEW_BOARD_CODE = "REVIEW";
 
 type ReviewDetailPageProps = {
   params: Promise<{

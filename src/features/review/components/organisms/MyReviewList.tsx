@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DeleteReviewButton from "@/features/review/components/molecules/DeleteReviewButton";
 import type { MyReview } from "@/features/review/types/review";
 import { formatDate } from "@/shared/utils/format-date";
 
@@ -8,11 +9,14 @@ type MyReviewListProps = {
   loadFailed: boolean;
 };
 
-/** 수정·삭제 버튼 자리 (다음 Issue에서 연결) */
+/** 수정·삭제 버튼 */
 const actionButtonClassName =
-  "rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold transition-colors hover:border-primary hover:bg-subtle";
 
-/** 내가 쓴 후기 목록. 제목을 누르면 후기 상세로 갑니다. (숨김 후기는 상세를 열 수 없어 링크 없음) */
+/**
+ * 내가 쓴 후기 목록. 제목을 누르면 후기 상세로 갑니다.
+ * 관리자가 숨긴 후기도 작성자 본인은 상세를 보고 수정·삭제할 수 있습니다. (백엔드 규칙)
+ */
 export default function MyReviewList({ reviews, loadFailed }: MyReviewListProps) {
   return (
     <section aria-labelledby="my-reviews-title">
@@ -51,13 +55,9 @@ export default function MyReviewList({ reviews, loadFailed }: MyReviewListProps)
                   </time>
                 </div>
                 <p className="mt-1 line-clamp-2 font-bold break-keep text-ink">
-                  {review.hidden ? (
-                    review.title
-                  ) : (
-                    <Link href={review.href} className="hover:text-primary hover:underline">
-                      {review.title}
-                    </Link>
-                  )}
+                  <Link href={review.href} className="hover:text-primary hover:underline">
+                    {review.title}
+                  </Link>
                 </p>
                 {review.hidden && (
                   <p className="mt-2 text-xs text-error">
@@ -72,22 +72,18 @@ export default function MyReviewList({ reviews, loadFailed }: MyReviewListProps)
                   {formatDate(review.createdAt)}
                 </time>
                 <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled
-                    title="준비 중"
+                  <Link
+                    href={`/mypage/reviews/${encodeURIComponent(review.postUuid)}/edit`}
+                    aria-label={`${review.title} 후기 수정`}
                     className={`${actionButtonClassName} text-ink-control`}
                   >
                     수정
-                  </button>
-                  <button
-                    type="button"
-                    disabled
-                    title="준비 중"
+                  </Link>
+                  <DeleteReviewButton
+                    postUuid={review.postUuid}
+                    title={review.title}
                     className={`${actionButtonClassName} text-error`}
-                  >
-                    삭제
-                  </button>
+                  />
                 </div>
               </div>
             </li>

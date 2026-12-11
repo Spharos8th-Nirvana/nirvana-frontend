@@ -24,8 +24,7 @@ export default function ReviewManageTemplate({
         <MyReviewList reviews={reviews} loadFailed={reviewsLoadFailed} />
       </div>
       <p className="mt-6 text-xs text-muted/70">
-        수정·삭제는 준비 중이에요. 후기는 예약 한 건에 하나만 쓸 수 있고, 삭제하면 다시 쓸 수
-        없어요.
+        후기는 예약 한 건에 하나만 쓸 수 있고, 삭제하면 다시 쓸 수 없어요.
       </p>
     </section>
   );

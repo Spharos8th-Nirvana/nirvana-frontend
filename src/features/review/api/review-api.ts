@@ -7,6 +7,7 @@ import type {
   CreateReviewResponse,
   MyReviewSummary,
   ReviewWritten,
+  UpdateReviewRequest,
 } from "@/features/review/types/review";
 
 /**
@@ -51,4 +52,20 @@ export async function createReview(request: CreateReviewRequest): Promise<Create
     throw new ApiError("Backend API returned no data.", 502);
   }
   return response.data;
+}
+
+/** 후기 수정 (작성자 본인만, 백엔드가 최종 확인) */
+export async function updateReview(postUuid: string, request: UpdateReviewRequest): Promise<void> {
+  await serverApiRequest<ApiResponse<unknown>>(`/api/v1/reviews/${encodeURIComponent(postUuid)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+}
+
+/** 후기 삭제 (작성자 본인과 ADMIN만, 삭제 표시만 함). 응답 본문 없이 204가 옵니다. */
+export async function deleteReview(postUuid: string): Promise<void> {
+  await serverApiRequest<void>(`/api/v1/reviews/${encodeURIComponent(postUuid)}`, {
+    method: "DELETE",
+  });
 }

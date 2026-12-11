@@ -1,6 +1,7 @@
 /**
  * 후기 타입. 후기 API(community 서비스) 응답 칸 이름을 그대로 씁니다.
  * - 작성: POST /api/v1/reviews
+ * - 수정·삭제: PATCH·DELETE /api/v1/reviews/{postUuid}
  * - 내가 쓴 후기: GET /api/v1/reviews/me
  * - 작성 여부: GET /api/v1/reviews/written
  * 시각은 UTC + Z로 옵니다.
@@ -39,6 +40,21 @@ export type CreateReviewResponse = {
 
 /** 후기 등록 결과 (화면 문구는 서버에서 정함) */
 export type CreateReviewResult = { ok: true } | { ok: false; message: string };
+
+/** 후기 수정 요청. 대표 사진을 빼고 보내면 대표 사진이 비워집니다. */
+export type UpdateReviewRequest = ReviewFormValues & {
+  thumbnailMediaUuid?: string;
+};
+
+/** 후기 수정·삭제 결과 (화면 문구는 서버에서 정함) */
+export type ReviewChangeResult = { ok: true } | { ok: false; message: string };
+
+/** 수정 화면에 넣을 내 후기 */
+export type ReviewEditTarget = {
+  postUuid: string;
+  /** 처음 보여 줄 제목·내용(HTML) */
+  initialValues: ReviewFormValues;
+};
 
 /** 내가 쓴 후기 한 줄. 본문과 사찰·프로그램 이름은 오지 않습니다. 최근에 쓴 순서로 옵니다. */
 export type MyReviewSummary = {

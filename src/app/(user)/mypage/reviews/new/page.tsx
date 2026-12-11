@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { z } from "zod";
 import { getMyBookingDetail } from "@/features/booking/api/my-booking-api";
 import { getWrittenBookingUuids } from "@/features/review/api/review-api";
+import ReviewNotice from "@/features/review/components/molecules/ReviewNotice";
 import ReviewWriteTemplate from "@/features/review/components/templates/ReviewWriteTemplate";
 import type { ReviewEligibility } from "@/features/review/types/review";
 import { parseReviewWriteFrom } from "@/features/review/utils/review-navigation";
@@ -88,20 +88,14 @@ export default async function ReviewWritePage({ searchParams }: ReviewWritePageP
   const result = await checkEligibility(typeof booking === "string" ? booking : "");
 
   if (result.kind !== "ok") {
-    const notice = NOTICES[result.kind];
-    return (
-      <section className="rounded-default border border-border bg-surface px-6 py-16 text-center">
-        <h2 className="text-lg font-bold text-ink">{notice.title}</h2>
-        <p className="mt-2 text-sm text-muted">{notice.description}</p>
-        <Link
-          href={notice.link.href}
-          className="mt-6 inline-block text-sm font-semibold text-primary underline hover:opacity-70"
-        >
-          {notice.link.label}
-        </Link>
-      </section>
-    );
+    return <ReviewNotice {...NOTICES[result.kind]} />;
   }
 
-  return <ReviewWriteTemplate eligibility={result.eligibility} from={parseReviewWriteFrom(from)} />;
+  return (
+    <ReviewWriteTemplate
+      mode="create"
+      eligibility={result.eligibility}
+      from={parseReviewWriteFrom(from)}
+    />
+  );
 }
