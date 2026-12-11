@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getMyPostContentAction } from "@/actions/my-post";
 import DeletePostButton from "@/features/community/components/molecules/DeletePostButton";
-import type { MyPost } from "@/features/community/types/my-post";
+import type { MyPost, MyPostContentResult } from "@/features/community/types/my-post";
 import { canOpenInCommunity, getPostBadges, getPostDate } from "@/features/community/utils/my-post";
 
 type MyPostDetailPanelProps = {
@@ -19,12 +20,36 @@ const actionButtonClassName =
 /**
  * 내가 쓴 글 미리보기 패널. 예약 상세 패널과 같은 방식으로
  * 오른쪽에서 밀려 나오고, 닫기·패널 밖·Esc를 누르면 다시 밀려 들어간 뒤 사라집니다.
- * post.content는 서버에서 정리(sanitize)한 HTML입니다.
+ * 목록에 본문이 없어서 열릴 때 본문을 서버에서 불러옵니다. (서버에서 정리(sanitize)한 HTML)
  */
 export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelProps) {
   const router = useRouter();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isClosing, setIsClosing] = useState(false);
+  // null이면 불러오는 중입니다.
+  const [contentResult, setContentResult] = useState<MyPostContentResult | null>(null);
+
+  useEffect(() => {
+    // 응답이 오기 전에 패널이 닫히면 결과를 버립니다.
+    let ignore = false;
+
+    getMyPostContentAction(post.postUuid)
+      .then((result) => {
+        if (!ignore) setContentResult(result);
+      })
+      .catch(() => {
+        if (!ignore) {
+          setContentResult({
+            ok: false,
+            message: "글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+          });
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [post.postUuid]);
 
   const requestClose = useCallback(() => {
     // 움직임 줄이기 설정을 켠 사용자는 애니메이션이 없으므로 바로 닫습니다.
@@ -114,10 +139,20 @@ export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelPr
             </p>
           </header>
 
-          <div
-            className="px-6 py-6 text-sm leading-7 wrap-anywhere text-ink [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_p]:mb-3"
-            dangerouslySetInnerHTML={{ __html: post.content }}
-          />
+          {contentResult === null ? (
+            <p role="status" className="px-6 py-6 text-sm text-muted">
+              글을 불러오는 중이에요…
+            </p>
+          ) : contentResult.ok ? (
+            <div
+              className="px-6 py-6 text-sm leading-7 wrap-anywhere text-ink [&_a]:text-primary [&_a]:underline [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-sage-03 [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-base [&_h3]:font-semibold [&_img]:my-4 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-default [&_li]:ml-5 [&_li]:list-disc [&_p]:mb-3"
+              dangerouslySetInnerHTML={{ __html: contentResult.content }}
+            />
+          ) : (
+            <p role="alert" className="px-6 py-6 text-sm text-error">
+              {contentResult.message}
+            </p>
+          )}
         </div>
 
         {/* 아래 고정: 커뮤니티에서 보기(공개 글만) + 수정·삭제 */}
