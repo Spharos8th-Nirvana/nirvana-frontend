@@ -155,8 +155,9 @@ export default function BookingFlowTemplate({
 
   // 입력한 정보가 있는 경우 브라우저 이탈 경고를 등록
   useEffect(() => {
-    // 입력한 정보가 없다면 경고를 등록하지 않음
-    if (!hasUnsavedInput) {
+    // 입력한 정보가 없거나, 예약이 이미 만들어졌다면 경고를 등록하지 않음
+    // (예약이 만들어진 뒤에는 Toss가 결제 결과 화면으로 페이지를 옮기므로, 경고가 뜨면 결제 승인이 막힘)
+    if (!hasUnsavedInput || bookingUuid) {
       return;
     }
     // 입력한 정보가 사라지는 것을 방지하기 위해 브라우저 이탈을 취소
@@ -169,7 +170,7 @@ export default function BookingFlowTemplate({
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [hasUnsavedInput]);
+  }, [hasUnsavedInput, bookingUuid]);
 
   // 단계가 바뀌면 흐름 영역 맨 위로 이동하고, 단계 제목에 포커스를 줍니다.
   // 키보드·화면 낭독기 사용자도 화면이 바뀐 것을 알 수 있습니다.
