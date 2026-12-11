@@ -1,95 +1,124 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
-import type { Program } from "@/features/program/types/program";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { Program, ProgramCategoryCode } from "@/features/program/types/program";
+import { PROGRAM_CATEGORY_LABELS } from "@/features/program/utils/program-mapper";
+import type { RegionResponse } from "@/features/temple/types/temple";
+import { sortOptions, toProgramSort } from "@/features/program/utils/filter-options";
 import { saveProgramListUrl } from "@/features/program/utils/list-url";
+import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { formatWon } from "@/shared/utils/format";
 
 type ProgramFilterProps = {
   programs: Program[];
+  regions: RegionResponse[];
+  peopleFilterUnavailable: boolean;
 };
 
-export default function ProgramFilter({ programs }: ProgramFilterProps) {
-  const [languageOnly, setLanguageOnly] = useState(false);
+function getStayLabel(program: Program) {
+  return program.nights > 0 ? `${program.nights}박 ${program.nights + 1}일` : "당일 체험";
+}
 
-  // 상세 페이지의 "목록으로 돌아가기"가 지금 보는 목록(검색 조건 포함)으로 돌아오도록 기억합니다.
+export default function ProgramFilter({ programs, regions, peopleFilterUnavailable }: ProgramFilterProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const paramsKey = searchParams.toString();
+  const params = useMemo(() => new URLSearchParams(paramsKey), [paramsKey]);
+  const sort = toProgramSort(params.get("sort") ?? undefined);
+  const selectedGroups = params.getAll("region");
+  const selectedCategories = params.getAll("category");
+  const nights = params.get("nights") ?? "";
+  const selectedLanguage = params.get("language") === "1";
+  const selectedRegionLabels = selectedGroups.map((group) => group.replace("·", " · "));
+
   useEffect(() => {
-    saveProgramListUrl(`${window.location.pathname}${window.location.search}`);
-  }, []);
+    saveProgramListUrl(`${pathname}${paramsKey ? `?${paramsKey}` : ""}`);
+  }, [pathname, paramsKey]);
 
-  const filteredPrograms = languageOnly
-    ? programs.filter((program) => program.languageSupport)
-    : programs;
+  const filteredPrograms = useMemo(() => {
+    const sorted = [...programs];
+    if (sort === "price-asc") sorted.sort((a, b) => a.adultPrice - b.adultPrice);
+    if (sort === "price-desc") sorted.sort((a, b) => b.adultPrice - a.adultPrice);
+    return sorted;
+  }, [programs, sort]);
+
+  const updateParam = (key: string, value: string) => {
+    const next = new URLSearchParams(paramsKey);
+    if (value === "recommended") next.delete(key);
+    else if (value) next.set(key, value);
+    else next.delete(key);
+    const query = next.toString();
+    router.push(query ? `${pathname}?${query}#program-results` : `${pathname}#program-results`, { scroll: false });
+  };
+
+  const clearFilters = () => {
+    const next = new URLSearchParams();
+    for (const key of ["keyword", "date", "people"]) {
+      const value = params.get(key);
+      if (value) next.set(key, value);
+    }
+    const query = next.toString();
+    router.push(query ? `${pathname}?${query}#program-results` : `${pathname}#program-results`, { scroll: false });
+  };
+
+  const regionLabelByCode = new Map(regions.map((region) => [region.code, region.name]));
 
   return (
-    <section>
-      {/* 외국어 지원 필터 */}
-      <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
-        <input
-          type="checkbox"
-          checked={languageOnly}
-          onChange={(e) => setLanguageOnly(e.target.checked)}
-          className="h-4 w-4 accent-primary"
-        />
-        외국어 가능 프로그램만 보기
-      </label>
-
-      {/* 프로그램 목록 */}
-      <div className="mt-8">
-        <div className="flex items-center justify-between border-b border-border pb-4">
-          <h2 className="text-xl font-section-title font-normal text-primary">
-            프로그램 검색 결과
-          </h2>
-
-          <p className="text-sm text-muted/70">총 {filteredPrograms.length}개</p>
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-5">
+        <div>
+          <div className="flex flex-wrap gap-x-2 text-sm text-muted">
+            {selectedRegionLabels.length > 0 && <span>{selectedRegionLabels.join(", ")}</span>}
+                        {selectedCategories.map((category) => <span key={category}>{PROGRAM_CATEGORY_LABELS[category as ProgramCategoryCode] ?? category}</span>)}
+            {nights && <span>{nights === "0" ? "당일" : `${nights}박 이상`}</span>}
+            {selectedLanguage && <span>외국어 안내 가능</span>}
+            {!selectedRegionLabels.length && !selectedCategories.length && !nights && !selectedLanguage && <span>원하는 체험을 찾아보세요</span>}
+          </div>
+          <h2 className="mt-2 font-section-title text-2xl font-normal leading-tight text-primary sm:text-[28px]">{filteredPrograms.length}개의 체험</h2>
         </div>
-
-        {filteredPrograms.length > 0 ? (
-          <div className="mt-6 grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPrograms.map((program) => (
-              <Link
-                key={program.id}
-                href={`/programs/${program.id}`}
-                className="group flex h-full flex-col border border-border bg-white transition-colors duration-300 hover:border-primary"
-              >
-                {/* 프로그램 이미지 */}
-                <div
-                  role="img"
-                  aria-label={program.name}
-                  className="aspect-[5/4] w-full shrink-0 bg-cover bg-center"
-                  style={{
-                    backgroundImage: `url("${program.image}")`,
-                  }}
-                />
-
-                {/* 프로그램 정보 */}
-                <div className="flex flex-1 flex-col p-5">
-                  <span className="text-xs font-semibold text-primary">{program.category}</span>
-
-                  <h3 className="mt-3 line-clamp-2 min-h-[3.5rem] text-lg font-bold leading-7 text-ink transition-colors group-hover:text-primary">
-                    {program.name}
-                  </h3>
-
-                  <p className="mt-3 min-h-10 text-sm leading-6 text-muted">{program.temple}</p>
-
-                  {/* 가격 */}
-                  <div className="mt-auto border-t border-border pt-5">
-                    <p className="text-right text-base font-bold text-primary">
-                      {formatWon(program.adultPrice)}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-6 border-y border-border bg-white px-5 py-16 text-center">
-            <p className="text-lg font-semibold text-ink">검색 결과가 없습니다.</p>
-            <p className="mt-3 text-sm text-muted">다른 조건으로 검색해 보세요.</p>
-          </div>
-        )}
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <span>정렬</span>
+          <select aria-label="결과 정렬" value={sort} onChange={(event) => updateParam("sort", event.target.value)} className="rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15">
+            {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
       </div>
-    </section>
+
+      {peopleFilterUnavailable && <p role="status" className="mt-4 rounded-xl bg-subtle px-4 py-3 text-sm leading-6 text-muted">인원별 잔여 좌석을 조회할 수 없어 인원 조건은 결과에 반영되지 않았습니다.</p>}
+
+      {filteredPrograms.length ? (
+        <div className="mt-6 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+          {filteredPrograms.map((program) => {
+            const regionName = regionLabelByCode.get(program.templeRegionCode);
+            const caption = [program.temple, regionName].filter(Boolean).join(" · ");
+            return (
+              <article key={program.id} className="group pointer-events-none relative min-w-0">
+                <Link href={`/programs/${program.id}`} aria-label={`${program.name} 상세 보기`} className="pointer-events-auto absolute inset-0 z-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" />
+                <div className="relative">
+                  <div role="img" aria-label={`${program.temple} ${program.name}`} className="aspect-[1.38] overflow-hidden rounded-2xl bg-subtle bg-cover bg-center" style={{ backgroundImage: `url("${program.image}")` }}>
+                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-primary shadow-sm">{getStayLabel(program)}</span>
+                  </div>
+                  <FavoriteButton target={{ targetType: "PROGRAM", targetUuid: program.id, name: program.name, caption, imageUrl: program.image }} />
+                </div>
+                <div className="relative z-[1] pointer-events-none px-1 pt-4">
+                  <p className="text-xs font-medium text-muted">{program.category} <span className="mx-1.5 text-border">·</span> {program.temple}{regionName ? ` · ${regionName}` : ""}</p>
+                  <h3 className="mt-2 line-clamp-2 text-base font-semibold leading-6 text-ink transition-colors group-hover:text-primary">{program.name}</h3>
+                  <p className="mt-3 text-sm font-semibold tabular-nums text-primary">{formatWon(program.adultPrice)} <span className="font-normal text-muted">/ 1인</span></p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-6 rounded-2xl border border-dashed border-sage-03 bg-white px-5 py-16 text-center">
+          <p className="font-section-title text-lg text-primary">조건에 맞는 체험이 없습니다</p>
+          <p className="mt-2 text-sm text-muted">필터를 조정하거나 초기화해 주세요.</p>
+          <button type="button" onClick={clearFilters} className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">필터 초기화</button>
+        </div>
+      )}
+    </div>
   );
 }

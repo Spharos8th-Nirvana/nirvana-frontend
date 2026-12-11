@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getRegions, getTemples } from "@/features/temple/api/temple-api";
 import PageHero from "@/shared/components/layout/PageHero";
 import SelectField from "@/shared/components/ui/SelectField";
+import { isImageUrl } from "@/features/temple/utils/temple-images";
 
 // 빌드할 때 백엔드를 부르지 않고, 요청이 올 때마다 새로 불러옵니다.
 export const dynamic = "force-dynamic";
@@ -114,9 +115,18 @@ export default async function TemplesPage({ searchParams }: TemplesPageProps) {
                 href={`/temples/${temple.templeUuid}`}
                 className="group"
               >
-                {/* 이미지 영역 */}
-                <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-subtle transition-all duration-300 group-hover:shadow-lg">
-                  <span className="text-5xl text-sage-03">▧</span>
+                {/* 이미지 영역: 대표 사진이 없으면 빈 칸 표시 */}
+                <div
+                  className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-subtle bg-cover bg-center transition-all duration-300 group-hover:shadow-lg"
+                  style={
+                    isImageUrl(temple.thumbnailUrl)
+                      ? { backgroundImage: `url("${temple.thumbnailUrl}")` }
+                      : undefined
+                  }
+                >
+                  {!isImageUrl(temple.thumbnailUrl) && (
+                    <span className="text-5xl text-sage-03">▧</span>
+                  )}
 
                   {/* 즐겨찾기 아이콘 */}
                   <span

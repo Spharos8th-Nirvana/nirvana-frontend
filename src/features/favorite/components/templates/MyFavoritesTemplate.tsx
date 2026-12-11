@@ -2,45 +2,27 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { removeFavorite } from "@/features/favorite/api/favorite-api";
 import FavoriteCard from "@/features/favorite/components/molecules/FavoriteCard";
 import type {
   FavoriteCard as FavoriteCardData,
   FavoriteTargetType,
 } from "@/features/favorite/types/favorite";
 import { favoriteBrowseLinks, favoriteTabs } from "@/features/favorite/utils/favorite";
-
-type MyFavoritesTemplateProps = {
-  favorites: FavoriteCardData[];
-};
+import { removeSavedFavorite, useFavorites } from "@/shared/hooks/useFavorites";
 
 /** 마이페이지 즐겨찾기: 사찰 / 프로그램 탭 + 카드 목록 */
-export default function MyFavoritesTemplate({
-  favorites: initialFavorites,
-}: MyFavoritesTemplateProps) {
-  const [favorites, setFavorites] = useState(initialFavorites);
+export default function MyFavoritesTemplate() {
+  const favorites = useFavorites().toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
   const [activeTab, setActiveTab] = useState<FavoriteTargetType>("TEMPLE");
-  const [removingKey, setRemovingKey] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
 
   const visibleFavorites = favorites.filter((card) => card.targetType === activeTab);
   const emptyMessage = favoriteTabs.find((tab) => tab.id === activeTab)?.emptyMessage;
   const browseLink = favoriteBrowseLinks[activeTab];
 
-  const handleRemove = async (card: FavoriteCardData) => {
-    const key = `${card.targetType}-${card.targetUuid}`;
-    setRemovingKey(key);
-    const result = await removeFavorite(card.targetType, card.targetUuid);
-    setRemovingKey(null);
-
-    if (result.ok) {
-      setFavorites((prev) =>
-        prev.filter((item) => `${item.targetType}-${item.targetUuid}` !== key),
-      );
-      setNotice(`즐겨찾기에서 뺐어요: ${card.name}`);
-    } else {
-      setNotice("즐겨찾기를 해제하지 못했어요. 잠시 후 다시 시도해 주세요.");
-    }
+  const handleRemove = (card: FavoriteCardData) => {
+    removeSavedFavorite(card.targetType, card.targetUuid);
+    setNotice(`즐겨찾기에서 뺐어요: ${card.name}`);
   };
 
   return (
@@ -92,7 +74,7 @@ export default function MyFavoritesTemplate({
               <li key={key}>
                 <FavoriteCard
                   card={card}
-                  isRemoving={removingKey === key}
+                  isRemoving={false}
                   onRemove={() => handleRemove(card)}
                 />
               </li>

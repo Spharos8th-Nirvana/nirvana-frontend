@@ -3,7 +3,6 @@
 import { useState } from "react";
 import TempleIntroduction from "@/features/temple/components/organisms/TempleIntroduction";
 import TempleFacilities from "@/features/temple/components/organisms/TempleFacilities";
-import type { TempleFacility } from "@/features/temple/data/temple-facilities";
 import TemplePrograms from "@/features/temple/components/organisms/TemplePrograms";
 import type { Program } from "@/features/program/types/program";
 import TempleReviews from "@/features/temple/components/organisms/TempleReviews";
@@ -26,7 +25,8 @@ type TempleDetailTabsProps = {
   phone: string;
   introduction: string;
   directions: string;
-  facilities: TempleFacility[];
+  /** 시설 안내 사진 */
+  facilityImages: string[];
   programs: Program[];
   reviews: TempleReview[];
   initialTab?: string;
@@ -41,7 +41,7 @@ export default function TempleDetailTabs({
   phone,
   introduction,
   directions,
-  facilities,
+  facilityImages,
   programs,
   reviews,
   notices,
@@ -80,7 +80,9 @@ export default function TempleDetailTabs({
           />
         )}
 
-        {activeTab === "facilities" && <TempleFacilities facilities={facilities} />}
+        {activeTab === "facilities" && (
+          <TempleFacilities templeName={templeName} images={facilityImages} />
+        )}
 
         {activeTab === "programs" && <TemplePrograms programs={programs} />}
 

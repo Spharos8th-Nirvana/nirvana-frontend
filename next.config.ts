@@ -1,10 +1,29 @@
 import type { NextConfig } from "next";
 
+type RemotePattern = { protocol: "https"; hostname: string; pathname?: string };
+
+/**
+ * 사찰 · 프로그램 사진은 media 서비스가 준 CDN 주소(mediaUrl)로 옵니다.
+ * 주소의 앞부분은 서버 환경변수 MEDIA_CDN_BASE_URL(백엔드와 같은 값, 끝의 '/' 포함)로 받습니다.
+ * 값이 없거나 https가 아니면 추가하지 않습니다.
+ */
+function mediaCdnPattern(): RemotePattern[] {
+  const value = process.env.MEDIA_CDN_BASE_URL;
+  if (!value) return [];
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return [];
+    const basePath = url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`;
+    return [{ protocol: "https", hostname: url.hostname, pathname: `${basePath}**` }];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   images: {
-    // next/image로 불러올 수 있는 외부 이미지 주소. 임시 데이터의 이미지 호스트입니다.
-    // 실제 API 이미지(media 서비스)의 주소가 정해지면 여기에 추가합니다.
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    // next/image로 불러올 수 있는 외부 이미지 주소: 기본 사진(unsplash) + media CDN
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }, ...mediaCdnPattern()],
   },
 };
 

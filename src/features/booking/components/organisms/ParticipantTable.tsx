@@ -71,7 +71,7 @@ export default function ParticipantTable({
           </h2>
           <p className="font-section-description mt-2 text-sm text-muted">
             성인은 만 {ADULT_MIN_AGE}세 이상, 청소년은 만 {ADULT_MIN_AGE}세 미만이에요.
-            {genderRequired && " 숙박형 프로그램은 성별이 필요해요."}
+            {genderRequired && " 템플스테이는 성별이 필요해요."}
           </p>
         </div>
 
