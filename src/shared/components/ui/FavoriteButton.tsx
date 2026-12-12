@@ -17,7 +17,8 @@ type FavoriteButtonProps = Omit<
   onFavoritedChange?: (favorited: boolean) => void;
   /**
    * icon(기본): 사진 오른쪽 위에 떠 있는 둥근 하트
-   * labeled: 하트 + "찜하기/찜했어요" 글자 버튼 (사찰 상세처럼 밝은 바탕 위, 제자리에 놓임)
+   * labeled: 하트 + "찜하기/찜했어요" 글자 버튼 (사찰 상세처럼 밝은 바탕 위, 제자리에 놓임).
+   *   모바일(640px 미만)에서는 글자를 숨기고 같은 높이의 둥근 하트만 보여 줍니다.
    */
   variant?: "icon" | "labeled";
 };
@@ -25,7 +26,7 @@ type FavoriteButtonProps = Omit<
 const ICON_CLASS =
   "pointer-events-auto absolute right-3 top-3 z-20 flex size-10 items-center justify-center rounded-full bg-[rgba(15,26,21,0.25)] shadow-sm backdrop-blur-sm transition-transform duration-200 hover:scale-110 active:scale-95";
 const LABELED_CLASS =
-  "relative inline-flex h-11 items-center gap-2 rounded-full border border-primary/25 bg-white/70 px-4 text-sm font-medium text-primary transition-[border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-primary active:scale-[0.97]";
+  "relative inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-primary/25 bg-white/70 sm:w-auto sm:px-4 text-sm font-medium text-primary transition-[border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-primary active:scale-[0.97]";
 
 /** 지금 보고 있는 주소 (로그인 뒤 돌아올 곳) */
 function getLoginHref() {
@@ -89,7 +90,7 @@ export default function FavoriteButton({
           <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5a5.5 5.5 0 0 0 1-8.9Z" />
         </svg>
       </span>
-      {labeled ? <span>{isFavorite ? "찜했어요" : "찜하기"}</span> : null}
+      {labeled ? <span className="max-sm:hidden">{isFavorite ? "찜했어요" : "찜하기"}</span> : null}
       <IconButtonParticles className="text-neutral-500" />
     </IconButton>
   );
