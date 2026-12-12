@@ -39,7 +39,7 @@ export default async function ReviewDetailPage({ params }: ReviewDetailPageProps
   if (!temple) {
     notFound();
   }
-  const listHref = `/temples/${encodeURIComponent(temple.templeUuid)}?tab=reviews#reviews-section`;
+  const listHref = `/temples/${encodeURIComponent(temple.templeUuid)}#reviews`;
 
   let post;
   try {
