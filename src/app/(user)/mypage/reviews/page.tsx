@@ -5,7 +5,7 @@ import type { MyBookingSummary } from "@/features/booking/types/booking-view";
 import { getMyReviews, getWrittenBookingUuids } from "@/features/review/api/review-api";
 import ReviewManageTemplate from "@/features/review/components/templates/ReviewManageTemplate";
 import type { MyReview, MyReviewSummary, ReviewEligibility } from "@/features/review/types/review";
-import { buildReviewDetailHref } from "@/features/review/utils/review-links";
+import { buildMyReviewDetailHref } from "@/features/review/utils/review-links";
 import { ApiError } from "@/lib/api/server-api-client";
 import { getAccessToken } from "@/lib/auth/auth-cookies";
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
@@ -54,7 +54,7 @@ function toMyReviews(reviews: MyReviewSummary[], bookings: MyBookingSummary[]): 
       programTitle: booking?.programTitle ?? "체험 프로그램",
       createdAt: review.createdAt,
       hidden: review.hidden,
-      href: buildReviewDetailHref(review),
+      href: buildMyReviewDetailHref(review),
     };
   });
 }

@@ -10,7 +10,9 @@
   - 작성할 수 있는 후기: 작성 가능 목록 API가 없어서 페이지가 "내 예약(`GET /api/v1/bookings/me`, 최근 100개) 중 COMPLETED" + "`GET /api/v1/reviews/written`이 false"로 만듭니다. (삭제한 후기도 쓴 것으로 옴)
   - 후기 작성 화면: 예약 상세(`GET /api/v1/bookings/{bookingUuid}/detail`)가 COMPLETED이고 아직 쓰지 않았을 때만 열립니다. 화면 안내용이고, 등록할 때 백엔드가 다시 확인합니다.
   - 등록: Server Action `src/actions/review.ts` → `POST /api/v1/reviews`. `REVIEW_NOT_ELIGIBLE`(403), `REVIEW_ALREADY_WRITTEN`(409)은 화면 문구로 바꿉니다.
-  - 내가 쓴 후기: `GET /api/v1/reviews/me`(최근에 쓴 순, 최대 100개). 본문과 사찰·프로그램 이름이 오지 않아서, 이름은 페이지가 내 예약 목록에서 찾아 붙입니다. 관리자가 숨긴 후기(`hidden`)는 상세 링크 없이 안내만 보입니다.
+  - 내가 쓴 후기: `GET /api/v1/reviews/me`(최근에 쓴 순, 최대 100개). 본문과 사찰·프로그램 이름이 오지 않아서, 이름은 페이지가 내 예약 목록에서 찾아 붙입니다. 관리자가 숨긴 후기(`hidden`)는 안내를 함께 보입니다. (작성자 본인은 숨긴 후기도 보고 수정·삭제할 수 있음)
+  - 수정: `/mypage/reviews/[postUuid]/edit`. 게시글 상세(`GET /api/v1/posts/{postUuid}`)의 `mine`과 `boardCode`(REVIEW)로 내 후기인지 확인하고 제목·내용을 채웁니다(`dal/community-post`). 저장은 Server Action → `PATCH /api/v1/reviews/{postUuid}`.
+  - 삭제: 확인 창 → Server Action → `DELETE /api/v1/reviews/{postUuid}`. 삭제한 후기의 예약으로는 다시 쓸 수 없어서 확인 창에 알립니다.
 - 사찰·프로그램 상세의 후기 목록은 실제 API(`GET /api/v1/reviews`, `api/review-list-api.ts`)를 씁니다. 본문 없이 제목·작성자·대표 사진·공개 시각과 사찰·프로그램 UUID만 오므로, 프로그램 이름은 페이지가 붙입니다.
 - 후기 상세(`/temples/[사찰]/reviews/[postUuid]`)는 게시글 상세 API(`GET /api/v1/posts/{postUuid}`)로 보여 주고, REVIEW 게시판 글만 엽니다.
 - 화면 검사는 사용자를 돕기 위한 것이고, HTML 정제와 최종 검증은 Backend가 합니다. 화면에 후기 HTML을 보여 줄 때는 서버에서 `lib/sanitize-html.ts`를 거칩니다.
@@ -23,12 +25,15 @@
 ## Component layers
 
 - `components/organisms/WritableReviewList`: 작성할 수 있는 후기 (체험 완료 + 아직 안 씀)
-- `components/organisms/MyReviewList`: 내가 쓴 후기 (제목을 누르면 후기 상세, 수정·삭제는 준비 중)
-- `components/templates/ReviewWriteTemplate`: 체험 요약, 제목, 에디터, 등록 버튼, 완료 화면
+- `components/molecules/ReviewNotice`: 작성·수정 화면을 열 수 없을 때의 안내
+- `components/molecules/DeleteReviewButton`: 삭제 버튼 + 확인 창
+- `components/organisms/MyReviewList`: 내가 쓴 후기 (제목을 누르면 후기 상세, 수정·삭제)
+- `components/templates/ReviewWriteTemplate`: 작성(`mode="create"`: 체험 요약 포함)과 수정(`mode="edit"`)을 함께 그립니다. 제목, 에디터, 등록·수정 버튼, 완료 화면
 - `components/templates/ReviewManageTemplate`: 후기 관리 (위 두 목록)
-- `hooks/useReviewForm`: 입력 상태, 화면 검사, 첫 오류 칸 포커스, 등록 요청(Server Action)
+- `hooks/useReviewForm`: 입력 상태, 화면 검사, 첫 오류 칸 포커스, 등록·수정 요청(Server Action)
 - `app/(user)/mypage/reviews`: 후기 관리. 예약과 후기 데이터를 합칩니다. (feature끼리 직접 부르지 않도록 페이지에서 조립)
 - `app/(user)/mypage/reviews/new`: 주소의 `booking`(예약 UUID)으로 작성할 수 있는지 확인하고 화면을 조립합니다.
+- `app/(user)/mypage/reviews/[postUuid]/edit`: 내 후기인지 확인하고 수정 화면을 조립합니다.
 
 ## 돌아갈 곳 (from)
 
