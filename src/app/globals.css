@@ -111,9 +111,27 @@ body:has([data-site-header]):not(:has([data-page-hero])) {
   padding-top: 4rem;
 }
 
+/*
+ * 화면 아래에 떠 있는 목차(data-floating-nav, 사찰 상세)가 있으면
+ * 찜 안내 같은 아래쪽 알림을 목차 높이(알약 52px + 여백)만큼 위로 올려 겹치지 않게 합니다.
+ */
+body:has([data-floating-nav]) {
+  --floating-nav-offset: 4.5rem;
+}
+
+/* 키보드로 아래쪽 요소에 초점이 가면, 떠 있는 목차에 가리지 않도록 그만큼 덜 내려가게 합니다. */
+html:has([data-floating-nav]) {
+  scroll-padding-bottom: 5.5rem;
+}
+
 /* 기존 font-serif 클래스도 본문 글꼴을 사용합니다. */
 .font-serif {
   font-family: var(--font-sans);
+}
+
+@keyframes favorite-toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @layer base {

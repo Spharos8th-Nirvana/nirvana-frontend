@@ -28,7 +28,7 @@ const fieldInputIds = {
 /**
  * 이메일 로그인과 SNS 로그인.
  * SNS 버튼은 /login/{제공자}로 이동하고, Route Handler가 제공자 로그인 화면으로 보냅니다.
- * 비밀번호 찾기는 자리만 두고 비활성으로 표시합니다. (API 확정 후 연결)
+ * 비밀번호 찾기는 /login/password-reset에서 이메일 인증 뒤 새 비밀번호로 다시 정합니다.
  * 아이디(이메일) 찾기는 두지 않습니다. 이메일이 아이디이고, 휴대폰 인증이 없어 본인 확인 방법이 없기 때문입니다.
  */
 type LoginFormProps = {
@@ -98,11 +98,11 @@ export default function LoginForm({ redirectTo = "/", socialErrorMessage }: Logi
         </div>
       </form>
 
-      {/* 비밀번호 찾기(준비 중) · 회원가입 */}
+      {/* 비밀번호 찾기 · 회원가입 */}
       <div className="mt-4 flex items-center justify-center gap-3 text-sm">
-        <span className="cursor-not-allowed text-muted/60">
-          비밀번호 찾기 <span className="text-xs">(준비 중)</span>
-        </span>
+        <Link href="/login/password-reset" className="font-medium text-ink hover:text-primary">
+          비밀번호 찾기
+        </Link>
         <span aria-hidden="true" className="h-3 w-px bg-border" />
         <Link href="/signup" className="font-medium text-ink hover:text-primary">
           회원가입

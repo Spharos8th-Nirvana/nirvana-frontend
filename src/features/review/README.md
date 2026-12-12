@@ -7,6 +7,8 @@
 - 후기 = DB `nirvana_community.posts`(제목 최대 200자, 내용은 정제된 HTML) + `reviewDetails`(예약 연결). 별점은 없습니다.
 - 작성 자격 = `reviewEligibilities`: 체험을 마친 예약이고 `consumedAt`이 비어 있을 때만 쓸 수 있습니다. 예약 한 건에 후기 하나, 삭제하면 다시 쓸 수 없습니다.
 - 지금은 임시 데이터(`data/review-eligibilities.ts`, `data/my-reviews.ts`)와 임시 API(`api/review-api.ts`)를 씁니다. 주소와 응답은 후기 API 확정 후 맞춥니다.
+- 사찰·프로그램 상세의 후기 목록은 실제 API(`GET /api/v1/reviews`, `api/review-list-api.ts`)를 씁니다. 본문 없이 제목·작성자·대표 사진·공개 시각과 사찰·프로그램 UUID만 오므로, 프로그램 이름은 페이지가 붙입니다.
+- 후기 상세(`/temples/[사찰]/reviews/[postUuid]`)는 게시글 상세 API(`GET /api/v1/posts/{postUuid}`)로 보여 주고, REVIEW 게시판 글만 엽니다.
 - 화면 검사는 사용자를 돕기 위한 것이고, HTML 정제와 최종 검증은 Backend가 합니다. 화면에 후기 HTML을 보여 줄 때는 서버에서 `lib/sanitize-html.ts`를 거칩니다.
 
 ## HTML 에디터 (Tiptap)

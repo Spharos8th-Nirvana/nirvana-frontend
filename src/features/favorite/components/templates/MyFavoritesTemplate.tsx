@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { removeFavorite } from "@/features/favorite/api/favorite-api";
+import { setFavoriteAction } from "@/actions/favorite";
 import FavoriteCard from "@/features/favorite/components/molecules/FavoriteCard";
 import type {
   FavoriteCard as FavoriteCardData,
   FavoriteTargetType,
 } from "@/features/favorite/types/favorite";
 import { favoriteBrowseLinks, favoriteTabs } from "@/features/favorite/utils/favorite";
+import { publishFavoriteNotice } from "@/shared/utils/favorite-notice";
 
 type MyFavoritesTemplateProps = {
+  /** 서버에서 불러온 즐겨찾기 (최근에 즐겨찾기한 것부터) */
   favorites: FavoriteCardData[];
 };
+
+const cardKey = (card: FavoriteCardData) => `${card.targetType}-${card.targetUuid}`;
 
 /** 마이페이지 즐겨찾기: 사찰 / 프로그램 탭 + 카드 목록 */
 export default function MyFavoritesTemplate({
@@ -27,20 +31,23 @@ export default function MyFavoritesTemplate({
   const emptyMessage = favoriteTabs.find((tab) => tab.id === activeTab)?.emptyMessage;
   const browseLink = favoriteBrowseLinks[activeTab];
 
+  // 하트를 누르면 서버에서 해제한 뒤 목록에서 뺍니다. 해제하는 동안 다른 카드는 누를 수 있습니다.
   const handleRemove = async (card: FavoriteCardData) => {
-    const key = `${card.targetType}-${card.targetUuid}`;
+    const key = cardKey(card);
+    if (removingKey === key) return;
     setRemovingKey(key);
-    const result = await removeFavorite(card.targetType, card.targetUuid);
-    setRemovingKey(null);
+    setNotice("");
 
-    if (result.ok) {
-      setFavorites((prev) =>
-        prev.filter((item) => `${item.targetType}-${item.targetUuid}` !== key),
-      );
-      setNotice(`즐겨찾기에서 뺐어요: ${card.name}`);
-    } else {
-      setNotice("즐겨찾기를 해제하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    const result = await setFavoriteAction(card.targetType, card.targetUuid, false);
+    setRemovingKey((current) => (current === key ? null : current));
+
+    if (!result.ok) {
+      setNotice(result.message);
+      return;
     }
+    setFavorites((current) => current.filter((item) => cardKey(item) !== key));
+    setNotice(`즐겨찾기에서 뺐어요: ${card.name}`);
+    publishFavoriteNotice({ kind: "removed" });
   };
 
   return (
@@ -87,13 +94,13 @@ export default function MyFavoritesTemplate({
       ) : (
         <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visibleFavorites.map((card) => {
-            const key = `${card.targetType}-${card.targetUuid}`;
+            const key = cardKey(card);
             return (
               <li key={key}>
                 <FavoriteCard
                   card={card}
                   isRemoving={removingKey === key}
-                  onRemove={() => handleRemove(card)}
+                  onRemove={() => void handleRemove(card)}
                 />
               </li>
             );

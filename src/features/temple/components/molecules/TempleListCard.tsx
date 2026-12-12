@@ -1,0 +1,88 @@
+import Link from "next/link";
+import FavoriteButton from "@/shared/components/ui/FavoriteButton";
+import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
+import { EASE_OUT } from "@/features/temple/utils/temple-detail-style";
+
+type TempleListCardProps = {
+  temple: ExplorerTemple;
+};
+
+/**
+ * 사찰 찾기 카드: 위에 넓은 사진(16:9), 아래에 지역 · 이름 · 주소 · 체험 수와 종류. 하트는 사진 오른쪽 위.
+ * 모든 화면에서 같은 모양이고, 몇 열로 놓을지는 목록(TempleExplorer)이 정합니다.
+ * 카드 전체가 사찰 상세 링크이고(제목 링크를 카드 크기로 넓힘), 하트만 그 위에서 따로 눌립니다.
+ * 체험은 사찰 상세에서 이어서 보도록, 카드 안에 다른 곳으로 가는 링크를 두지 않습니다.
+ */
+export default function TempleListCard({ temple }: TempleListCardProps) {
+  return (
+    <div className="group relative h-full">
+      <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-transparent bg-white transition-[box-shadow,border-color] duration-200 ease-out group-hover:border-border group-hover:shadow-[0_14px_36px_rgba(23,45,34,0.10)] group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:outline-offset-2 group-has-[a:focus-visible]:outline-primary motion-reduce:transition-none">
+        <div className="relative aspect-[16/9] overflow-hidden bg-subtle">
+          {temple.thumbnailUrl ? (
+            <div
+              aria-hidden="true"
+              className={`absolute inset-0 bg-cover bg-center transition-transform duration-300 ${EASE_OUT} group-hover:scale-[1.03] motion-reduce:transition-none`}
+              style={{ backgroundImage: `url("${temple.thumbnailUrl}")` }}
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-center text-4xl text-sage-03"
+            >
+              ▧
+            </span>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-col p-5">
+          <p className="flex min-h-5 flex-wrap items-center gap-1.5 text-xs text-muted">
+            {temple.regionName}
+            {temple.status === "INACTIVE" && (
+              <span className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-ink-nav">
+                잠시 쉬어요
+              </span>
+            )}
+          </p>
+          <h3 className="mt-1 text-lg font-bold break-keep text-ink transition-colors group-hover:text-primary sm:text-xl">
+            <Link
+              href={`/temples/${encodeURIComponent(temple.templeUuid)}`}
+              className="outline-none after:absolute after:inset-0 after:rounded-3xl"
+            >
+              {temple.name}
+            </Link>
+          </h3>
+          <p className="mt-1.5 line-clamp-2 text-sm leading-6 break-keep text-muted">
+            {temple.address}
+          </p>
+
+          {/* 진행 중인 체험 수와 종류. 모르면(일부만 받음) 숨김 */}
+          {temple.programCount !== null && temple.programCount > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4">
+              <span className="mr-1 text-xs font-semibold text-primary">
+                체험 {temple.programCount}개
+              </span>
+              {temple.programCategories.length > 0 && (
+                <ul aria-label="진행 중인 체험 종류" className="flex flex-wrap gap-1.5">
+                  {temple.programCategories.map((category) => (
+                    <li
+                      key={category}
+                      className="rounded-full bg-sage-05 px-2.5 py-1 text-xs text-primary"
+                    >
+                      {category}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      </article>
+
+      {/* 하트는 링크 밖(형제)에 두어 따로 눌립니다. */}
+      <FavoriteButton
+        target={{ targetType: "TEMPLE", targetUuid: temple.templeUuid, name: temple.name }}
+        initialFavorited={temple.favorited}
+      />
+    </div>
+  );
+}

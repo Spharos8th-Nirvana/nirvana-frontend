@@ -8,7 +8,7 @@ import {
   MAP_WIDTH,
   provincePaths,
   regionMapAreas,
-} from "@/features/passport/data/korea-map";
+} from "@/shared/data/korea-map";
 import type { MyPassport, PassportRegionGroup } from "@/features/passport/types/passport";
 import {
   countStampsByRegion,
