@@ -98,10 +98,13 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
         adultCount: 1,
         youthCount: 0,
       }).catch((error: unknown) => {
-        // 서버 터미널에만 남깁니다. (서버 주소·식별값은 남기지 않음)
+        // 서버 터미널에만 남깁니다. 백엔드 오류는 status·code, 그 밖의 오류(연결 끊김 등)는 오류 이름만 남깁니다.
+        // (메시지에는 서버 주소가 담길 수 있어 남기지 않음)
         console.error(
           "[program] 취소·환불 규정을 불러오지 못했습니다.",
-          error instanceof ApiError ? { status: error.status, code: error.code } : {},
+          error instanceof ApiError
+            ? { status: error.status, code: error.code }
+            : { name: error instanceof Error ? error.name : typeof error },
         );
         return [];
       })
