@@ -17,8 +17,12 @@
 - 목록(`/community`): 조건은 주소에 담습니다. `?category=<카테고리 UUID>&keyword=<제목 검색, 50자>&sort=likes&page=2` (화면 쪽 번호는 1부터, API는 0부터). 게시판이 없거나 서버에 연결할 수 없으면 표 자리에 안내 문구를 보입니다
 - 상세(`/community/[postUuid]`): 없는 글, 삭제·숨김 글(`viewable: false`), 서버 오류를 각각 안내합니다. 본문 HTML은 `sanitizeContentHtml`로 정리합니다
 - 댓글: 답글은 `replies`를 따라 깊이 2까지 들여 씁니다. 삭제·숨김 댓글은 답글이 남아 있을 때만 "삭제된 댓글입니다"로 자리를 보입니다
+  - 좋아요: `PUT`·`DELETE /api/v1/comments/{commentUuid}/like` (`hooks/useCommentLike`, 응답의 수·상태로 화면을 맞춤). 처음 상태는 댓글 목록의 `likeCount`·`likedByMe`
+  - 내 댓글(`mine`) 수정 `PATCH /api/v1/comments/{commentUuid}`·삭제 `DELETE /api/v1/comments/{commentUuid}` (`hooks/useCommentEdit`). 성공하면 글 상세를 다시 그립니다. 삭제·숨김 댓글에는 버튼을 두지 않습니다
+  - 요청은 `src/actions/community-post.ts`의 Server Action에서 입력값을 다시 확인한 뒤 보냅니다
+- 목록 표: 제목 옆에 말풍선 아이콘 + 댓글 수, 하트 아이콘 + 좋아요 수 (`atoms/CommunityIcons`, 공지사항 목록은 숨김)
 - 날짜는 공통 날짜 표시 함수 `shared/utils/format-date.ts`(한국 시간)로 보여 줍니다
-- 아직 임시: 좋아요와 댓글 등록은 화면에서만 바뀝니다(로그인 연결 후 API 연결). 고정 공지·공지사항·자주 묻는 질문은 임시 데이터입니다
+- 아직 임시: 고정 공지·공지사항·자주 묻는 질문은 임시 데이터입니다
 
 ## 커뮤니티 글쓰기 (`/community/write`)
 
