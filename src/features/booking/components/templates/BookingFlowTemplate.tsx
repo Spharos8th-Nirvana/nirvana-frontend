@@ -25,6 +25,7 @@ import type {
   BookingPaymentMethod,
   BookingSelection,
   BookingTerm,
+  MemberPrefill,
   ParticipantInfo,
   RefundRule,
 } from "@/features/booking/types/booking";
@@ -44,6 +45,8 @@ type BookingFlowTemplateProps = {
   refundRules: RefundRule[];
   /** 숙박형이면 참가자 성별 필수 */
   genderRequired: boolean;
+  /** "회원 정보로 채우기" 값. 못 불러왔으면 null (체크박스를 숨김) */
+  memberPrefill: MemberPrefill | null;
 };
 
 type ParticipantInputField = "name" | "age" | "gender" | "countryCode" | "phone" | "email";
@@ -57,6 +60,15 @@ const emptyBooker: BookerInfo = {
   region: "",
   email: "",
   requestNote: "",
+};
+
+/** "회원 정보로 채우기"를 해제할 때 비우는 칸 */
+const emptyMemberPrefill: MemberPrefill = {
+  name: "",
+  phone: "",
+  email: "",
+  gender: "",
+  countryCode: "",
 };
 
 /** 성인 먼저, 그다음 청소년 순서로 참가자 행을 만듭니다. */
@@ -103,8 +115,10 @@ export default function BookingFlowTemplate({
   terms,
   refundRules,
   genderRequired,
+  memberPrefill,
 }: BookingFlowTemplateProps) {
   const [booker, setBooker] = useState<BookerInfo>(emptyBooker);
+  const [useMemberInfo, setUseMemberInfo] = useState(false);
   const [participants, setParticipants] = useState<ParticipantInfo[]>(() =>
     createParticipants(selection.adultCount, selection.youthCount),
   );
@@ -242,6 +256,17 @@ export default function BookingFlowTemplate({
 
   const handleBookerChange = <K extends keyof BookerInfo>(field: K, value: BookerInfo[K]) => {
     setBooker((prev) => ({ ...prev, [field]: value }));
+    setSubmitted(false);
+  };
+
+  // 체크하면 회원 정보로 채우고, 해제하면 채웠던 칸(이름·연락처·이메일·성별·국적)을 비웁니다.
+  // 나이·지역·전달사항은 회원 정보에 없어 그대로 둡니다.
+  const handleUseMemberInfoChange = (checked: boolean) => {
+    if (!memberPrefill) {
+      return;
+    }
+    setBooker((prev) => ({ ...prev, ...(checked ? memberPrefill : emptyMemberPrefill) }));
+    setUseMemberInfo(checked);
     setSubmitted(false);
   };
 
@@ -397,6 +422,9 @@ export default function BookingFlowTemplate({
               errors={visibleBookerErrors}
               ageRequired={isLinked}
               genderRequired={isLinked && genderRequired}
+              memberPrefillAvailable={memberPrefill !== null}
+              useMemberInfo={useMemberInfo}
+              onUseMemberInfoChange={handleUseMemberInfoChange}
               onChange={handleBookerChange}
               onFieldBlur={(field) => markTouched(`booker.${field}`)}
             />

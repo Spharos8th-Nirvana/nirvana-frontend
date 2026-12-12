@@ -1,7 +1,12 @@
 import "server-only";
 
+import { serverApiData } from "@/lib/api/api-response";
 import { ApiError, serverApiRequest } from "@/lib/api/server-api-client";
-import type { CreateBookingRequest, CreateBookingResponse } from "@/features/booking/types/booking";
+import type {
+  CreateBookingRequest,
+  CreateBookingResponse,
+  RefundRule,
+} from "@/features/booking/types/booking";
 
 /**
  * 예약 API (서버에서만 부름, 로그인 필요). 로그인 토큰은 serverApiRequest가 쿠키에서 꺼내 붙입니다.
@@ -27,6 +32,33 @@ export async function createBooking(
     body: JSON.stringify(request),
   });
   return response.data;
+}
+
+/** 예약 정보 확인 응답 중 화면에서 쓰는 칸 (GET /api/v1/bookings/quote) */
+type BookingQuoteResponse = {
+  refundRules: RefundRule[] | null;
+};
+
+/**
+ * 고른 회차·인원의 취소·환불 규정. 예약 정보 확인 API는 로그인 없이 부를 수 있고 좌석을 차감하지 않습니다.
+ * 규정이 없으면 빈 목록입니다.
+ */
+export async function getBookingRefundRules(selection: {
+  programUuid: string;
+  scheduleUuid: string;
+  adultCount: number;
+  youthCount: number;
+}): Promise<RefundRule[]> {
+  const query = new URLSearchParams({
+    programUuid: selection.programUuid,
+    scheduleUuid: selection.scheduleUuid,
+    adultCount: String(selection.adultCount),
+    youthCount: String(selection.youthCount),
+  });
+  const quote = await serverApiData<BookingQuoteResponse>(
+    `/api/v1/bookings/quote?${query.toString()}`,
+  );
+  return quote.refundRules ?? [];
 }
 
 /** 예약 신청 실패 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */

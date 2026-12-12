@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 // 예약 전체 흐름을 담당하는 Template
 import BookingFlowTemplate from "@/features/booking/components/templates/BookingFlowTemplate";
+import { getBookingRefundRules } from "@/features/booking/api/booking-api";
 import { getBookingTerms } from "@/features/booking/api/booking-terms-api";
+import type { MemberPrefill } from "@/features/booking/types/booking";
+import { getMyProfile } from "@/features/member/api/profile-api";
+import type { MyProfile } from "@/features/member/types/profile";
 import { getProgramDetail } from "@/features/program/api/program-api";
 import {
   buildReservationEditHref,
@@ -15,13 +19,35 @@ import {
   isScheduleAvailable,
   parseCountParam,
 } from "@/features/program/utils/booking";
+import { ApiError } from "@/lib/api/server-api-client";
 import { getAccessToken } from "@/lib/auth/auth-cookies";
 import PageHero from "@/shared/components/layout/PageHero";
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
+import { countryOptions } from "@/shared/data/countries";
 
 export const metadata: Metadata = {
   title: "예약 정보 입력",
 };
+
+/** 화면에 꼭 필요하지 않은 정보를 못 불러왔을 때 서버 터미널에만 남깁니다. (개인정보·서버 주소는 남기지 않음) */
+function logOptionalLoadError(label: string, error: unknown) {
+  console.error(
+    `[booking] ${label}을(를) 불러오지 못했습니다.`,
+    error instanceof ApiError ? { status: error.status, code: error.code } : {},
+  );
+}
+
+/** 내 정보 → 예약자 칸. 국적은 선택 목록에 있는 코드만 채웁니다. */
+function toMemberPrefill(profile: MyProfile): MemberPrefill {
+  const countryCode = profile.countryCode ?? "";
+  return {
+    name: profile.name ?? "",
+    phone: profile.phone ?? "",
+    email: profile.email ?? "",
+    gender: profile.gender ?? "",
+    countryCode: countryOptions.some((country) => country.code === countryCode) ? countryCode : "",
+  };
+}
 
 type BookingPageProps = {
   params: Promise<{ id: string }>;
@@ -87,11 +113,26 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
     );
   }
 
-  // 동의할 약관 (프로그램 약관이 있으면 그것, 없으면 공통 약관)
-  const terms = await getBookingTerms(program.id);
-
-  // 취소·환불 규정: API가 아직 없어 빈 목록
-  const refundRules: { deadlineDaysBefore: number; refundRate: number }[] = [];
+  // 동의할 약관(프로그램 약관이 있으면 그것, 없으면 공통 약관), 취소·환불 규정, 회원 정보로 채울 값
+  // 환불 규정·회원 정보는 못 불러와도 예약은 할 수 있어서, 실패하면 안내 문구·직접 입력으로 대신합니다.
+  const [terms, refundRules, memberPrefill] = await Promise.all([
+    getBookingTerms(program.id),
+    getBookingRefundRules({
+      programUuid: program.id,
+      scheduleUuid: schedule.id,
+      adultCount,
+      youthCount,
+    }).catch((error: unknown) => {
+      logOptionalLoadError("취소·환불 규정", error);
+      return [];
+    }),
+    getMyProfile()
+      .then(toMemberPrefill)
+      .catch((error: unknown) => {
+        logOptionalLoadError("회원 정보", error);
+        return null;
+      }),
+  ]);
 
   // 1단계로 돌아가는 주소. 고른 회차·인원을 그대로 넘겨 선택이 유지되게 합니다.
   const editHref = buildReservationEditHref({
@@ -135,6 +176,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
             }}
             terms={terms}
             refundRules={refundRules}
+            memberPrefill={memberPrefill}
             genderRequired={["TEMPLE_STAY", "OVERNIGHT", "DAY"].includes(program.categoryCode)}
           />
         </div>
