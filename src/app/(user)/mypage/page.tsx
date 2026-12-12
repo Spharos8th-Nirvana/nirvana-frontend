@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getMyBookings } from "@/features/booking/api/my-booking-api";
 import MyBookingsTemplate from "@/features/booking/components/templates/MyBookingsTemplate";
+import { getWrittenBookingUuids } from "@/features/review/api/review-api";
 import type { MyBookingSummary } from "@/features/booking/types/booking-view";
 import { ApiError } from "@/lib/api/server-api-client";
 import { getAccessToken } from "@/lib/auth/auth-cookies";
@@ -64,9 +65,30 @@ export default async function MyPageBookingsPage({ searchParams }: MyPageBooking
     );
   }
 
+  // 체험 완료 예약 중 이미 후기를 쓴(삭제한 후기 포함) 예약. 못 불러오면 null이고 "후기 작성" 버튼을 그대로 둡니다.
+  // (실제로 쓸 수 있는지는 후기 작성 화면과 백엔드가 다시 확인합니다.)
+  const completedUuids = bookings
+    .filter((item) => item.status === "COMPLETED")
+    .map((item) => item.bookingUuid);
+  const reviewedBookingUuids =
+    completedUuids.length === 0
+      ? []
+      : await getWrittenBookingUuids(completedUuids)
+          .then((written) => [...written])
+          .catch((error: unknown) => {
+            console.error(
+              "[review] 후기 작성 여부를 불러오지 못했습니다.",
+              error instanceof ApiError
+                ? { status: error.status, code: error.code }
+                : String(error),
+            );
+            return null;
+          });
+
   return (
     <MyBookingsTemplate
       bookings={bookings}
+      reviewedBookingUuids={reviewedBookingUuids}
       initialBookingUuid={typeof booking === "string" ? booking : undefined}
     />
   );

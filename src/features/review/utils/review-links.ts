@@ -6,6 +6,8 @@ export const REVIEW_BOARD_CODE = "REVIEW";
 
 /** 후기 상세 주소의 `from` 값: 프로그램 상세에서 들어옴 */
 const FROM_PROGRAM = "program";
+/** 후기 상세 주소의 `from` 값: 마이페이지 후기 관리에서 들어옴 */
+const FROM_MY_REVIEWS = "mypage";
 
 /**
  * 후기 상세 주소. 사찰·프로그램 상세 어디서 눌러도 사찰의 후기 상세로 갑니다.
@@ -18,6 +20,11 @@ export function buildReviewDetailHref(
   const href = `/temples/${encodeURIComponent(review.templeUuid)}/reviews/${encodeURIComponent(review.postUuid)}`;
   if (!fromProgram) return href;
   return `${href}?${new URLSearchParams({ from: FROM_PROGRAM, program: fromProgram })}`;
+}
+
+/** 마이페이지 후기 관리에서 여는 후기 상세 주소. "목록으로"가 후기 관리로 돌아옵니다. */
+export function buildMyReviewDetailHref(review: Pick<ReviewSummary, "templeUuid" | "postUuid">) {
+  return `${buildReviewDetailHref(review)}?${new URLSearchParams({ from: FROM_MY_REVIEWS })}`;
 }
 
 /** 후기 상세 주소의 검색값 (Next가 넘겨 주는 그대로) */
@@ -37,6 +44,7 @@ export function getReviewOriginProgram(searchParams: ReviewDetailSearchParams): 
 
 /**
  * 후기 상세 "목록으로"가 돌아갈 곳.
+ * - 마이페이지 후기 관리에서 왔으면 → 후기 관리
  * - 프로그램 상세에서 왔으면 → 그 프로그램 상세의 후기 구역. 보던 후기(review)를 붙여 그 카드가 보이게 엽니다.
  * - 그 외(출발 정보 없음, 값이 잘못됨) → 사찰 상세의 후기 구역
  */
@@ -45,6 +53,9 @@ export function resolveReviewListHref(
   searchParams: ReviewDetailSearchParams,
   postUuid: string,
 ) {
+  if (searchParams.from === FROM_MY_REVIEWS) {
+    return "/mypage/reviews";
+  }
   const program = getReviewOriginProgram(searchParams);
   if (program) {
     return `/programs/${encodeURIComponent(program)}?${new URLSearchParams({ review: postUuid })}#reviews`;

@@ -29,6 +29,8 @@ const statusActionLabels: Partial<Record<BookingStatus, string>> = {
 type MyBookingDetailPanelProps = {
   /** 목록에서 고른 예약. 제목·상태는 바로 보여 주고, 나머지는 상세를 불러와서 보여 줍니다. */
   booking: MyBookingSummary;
+  /** 체험 완료 예약에 이미 후기를 썼는지. 확인하지 못했으면 null (후기 작성 버튼을 그대로 보여 줌) */
+  reviewWritten: boolean | null;
   onClose: () => void;
   /** 패널에서 예약 상태를 바꿨을 때(예약 취소) 목록에도 알려 줍니다. */
   onStatusChange: (bookingUuid: string, status: BookingStatus) => void;
@@ -41,6 +43,7 @@ type MyBookingDetailPanelProps = {
  */
 export default function MyBookingDetailPanel({
   booking,
+  reviewWritten,
   onClose,
   onStatusChange,
 }: MyBookingDetailPanelProps) {
@@ -238,7 +241,24 @@ export default function MyBookingDetailPanel({
         {/* 상태에 맞는 다음 행동 버튼. 패널 아래쪽에 고정됩니다. */}
         {actionLabel && (
           <footer className="border-t border-border px-6 py-4">
-            {status === "COMPLETED" ? (
+            {status === "COMPLETED" && reviewWritten ? (
+              // 이미 후기를 쓴 예약 (삭제한 후기도 다시 쓸 수 없음): 누를 수 없게 하고 후기 관리로 안내합니다.
+              <>
+                <button type="button" disabled className={`${primaryButtonClassName} w-full`}>
+                  후기 작성 완료
+                </button>
+                <p className="mt-2 text-center text-xs text-muted">
+                  이 예약의 후기는 이미 썼어요.{" "}
+                  <Link
+                    href="/mypage/reviews"
+                    className="text-primary underline underline-offset-2"
+                  >
+                    후기 관리
+                  </Link>
+                  에서 볼 수 있어요.
+                </p>
+              </>
+            ) : status === "COMPLETED" ? (
               // 후기 작성 화면으로 이동합니다. from=bookings: 뒤로 가기를 누르면 이 패널이 열린 예약 내역으로 돌아옵니다.
               <Link
                 href={`/mypage/reviews/new?booking=${booking.bookingUuid}&from=bookings`}

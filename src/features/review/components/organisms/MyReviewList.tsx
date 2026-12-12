@@ -54,7 +54,7 @@ export default function MyReviewList({ reviews, loadFailed }: MyReviewListProps)
                     {formatDate(review.createdAt)}
                   </time>
                 </div>
-                <p className="mt-1 line-clamp-2 font-bold break-keep text-ink">
+                <p className="mt-2.5 line-clamp-2 leading-snug font-bold break-keep text-ink">
                   <Link href={review.href} className="hover:text-primary hover:underline">
                     {review.title}
                   </Link>
@@ -67,7 +67,7 @@ export default function MyReviewList({ reviews, loadFailed }: MyReviewListProps)
               </div>
 
               {/* 오른쪽 칸: 위에 작성일(넓은 화면), 아래에 수정·삭제 */}
-              <div className="flex shrink-0 justify-end sm:flex-col sm:items-end sm:justify-between">
+              <div className="flex shrink-0 justify-end sm:flex-col sm:items-end sm:justify-between sm:gap-4">
                 <time dateTime={review.createdAt} className="hidden text-xs text-muted sm:block">
                   {formatDate(review.createdAt)}
                 </time>

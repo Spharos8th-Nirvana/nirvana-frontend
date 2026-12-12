@@ -15,12 +15,15 @@ type MyBookingsTemplateProps = {
   bookings: MyBookingSummary[];
   /** 처음부터 상세 패널을 열어 둘 예약 번호 (주소의 ?booking=) */
   initialBookingUuid?: string;
+  /** 이미 후기를 쓴 예약 UUID. 확인하지 못했으면 null */
+  reviewedBookingUuids: string[] | null;
 };
 
 /** 마이페이지 예약 내역: 상태 탭 + 목록 + 상세 패널 */
 export default function MyBookingsTemplate({
   bookings,
   initialBookingUuid,
+  reviewedBookingUuids,
 }: MyBookingsTemplateProps) {
   const router = useRouter();
   // 패널에서 예약을 취소하면 목록의 상태도 바로 바꿔 보여 줍니다. (새로 고침하면 서버 값으로 다시 시작)
@@ -84,6 +87,9 @@ export default function MyBookingsTemplate({
       {selectedBooking && (
         <MyBookingDetailPanel
           booking={selectedBooking}
+          reviewWritten={
+            reviewedBookingUuids ? reviewedBookingUuids.includes(selectedBooking.bookingUuid) : null
+          }
           onClose={closeDetail}
           onStatusChange={changeStatus}
         />
