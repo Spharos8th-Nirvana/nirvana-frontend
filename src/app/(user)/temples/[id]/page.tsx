@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTempleBoardContentAction } from "@/actions/temple-board";
 import { getTempleReviewContentAction } from "@/actions/temple-review";
 import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getPrograms } from "@/features/program/api/program-api";
@@ -6,6 +7,7 @@ import { toProgram } from "@/features/program/utils/program-mapper";
 import { getReviewListState } from "@/features/review/api/review-list-api";
 import { buildReviewDetailHref, isReviewThumbnailUrl } from "@/features/review/utils/review-links";
 import { getRegions, getTemple } from "@/features/temple/api/temple-api";
+import { getTempleBoardSections } from "@/features/temple/api/temple-board-api";
 import TempleDetailTemplate from "@/features/temple/components/templates/TempleDetailTemplate";
 import type { BoardContentResult, TempleBoardItem } from "@/features/temple/types/temple-detail";
 import { toTempleImages } from "@/features/temple/utils/temple-images";
@@ -44,6 +46,7 @@ function toFeaturedQuote(content: BoardContentResult | undefined): string | null
 /**
  * 사찰 상세 (/temples/[id]): 사찰·지역·프로그램·후기·찜 상태를 서버에서 불러와 새 화면에 넘깁니다.
  * 후기 본문은 목록 API에 없어서, 처음 보이는 후기(대표 문장·첫 글)만 여기서 미리 불러오고 나머지는 고를 때 불러옵니다.
+ * 사찰 게시판(공지 등)도 같은 방식으로, 탭마다 첫 글 본문만 미리 불러옵니다.
  */
 export default async function TempleDetailPage({ params, searchParams }: TempleDetailPageProps) {
   const { id } = await params;
@@ -54,12 +57,14 @@ export default async function TempleDetailPage({ params, searchParams }: TempleD
     notFound();
   }
 
-  const [programResponses, reviewList, regionName, favoritedUuids] = await Promise.all([
-    getPrograms(temple.templeUuid),
-    getReviewListState({ templeUuid: temple.templeUuid }),
-    getRegionName(temple.region),
-    getFavoritedUuids("TEMPLE", [temple.templeUuid]),
-  ]);
+  const [programResponses, reviewList, regionName, favoritedUuids, boardSections] =
+    await Promise.all([
+      getPrograms(temple.templeUuid),
+      getReviewListState({ templeUuid: temple.templeUuid }),
+      getRegionName(temple.region),
+      getFavoritedUuids("TEMPLE", [temple.templeUuid]),
+      getTempleBoardSections(temple.templeUuid),
+    ]);
 
   const templePrograms = programResponses.map((program) => toProgram(program, temple));
   // 후기의 프로그램 이름은 이 사찰 프로그램 목록에서 찾습니다. (후기 목록에는 UUID만 옴)
@@ -99,6 +104,25 @@ export default async function TempleDetailPage({ params, searchParams }: TempleD
     ? toFeaturedQuote(initialContents[featuredReview.postUuid])
     : null;
 
+  // 사찰 게시판: 탭마다 첫 글(데스크톱 오른쪽에 처음 보이는 글)의 본문만 미리 불러옵니다.
+  const boards = await Promise.all(
+    boardSections.map(async (section) => {
+      const firstPostUuid = section.posts[0].postUuid;
+      return {
+        boardCode: section.boardCode,
+        name: section.name,
+        items: section.posts.map((post): TempleBoardItem => ({
+          id: post.postUuid,
+          title: post.title,
+          meta: `${post.authorName} · ${formatDate(post.publishedAt)}`,
+          thumb: null,
+          href: `/temples/${encodeURIComponent(temple.templeUuid)}/notices/${encodeURIComponent(post.postUuid)}`,
+        })),
+        initialContents: { [firstPostUuid]: await getTempleBoardContentAction(firstPostUuid) },
+      };
+    }),
+  );
+
   const address = [temple.address, temple.addressDetail].filter(Boolean).join(" ");
   const images = toTempleImages(temple);
   // 대표 사진은 첫 화면에, 나머지 소개 사진은 사찰 이야기 아래 풍경 사진으로
@@ -137,6 +161,7 @@ export default async function TempleDetailPage({ params, searchParams }: TempleD
               }
             : null,
       }}
+      boards={boards}
       visit={{
         templeName: temple.name,
         address,

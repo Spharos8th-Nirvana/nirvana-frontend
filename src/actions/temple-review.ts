@@ -4,22 +4,12 @@ import { z } from "zod";
 import { getLoadErrorMessage, getPost } from "@/features/community/api/community-api";
 import type { BoardContentResult } from "@/features/temple/types/temple-detail";
 import { parseContent } from "@/features/temple/utils/board-content";
+import { isMediaCdnImage } from "@/features/temple/utils/media-cdn";
 import { ApiError } from "@/lib/api/server-api-client";
 import { sanitizeContentHtml } from "@/lib/sanitize-html";
 
 /** 후기는 커뮤니티의 REVIEW 게시판 글입니다. */
 const REVIEW_BOARD_CODE = "REVIEW";
-
-/**
- * 본문 사진 중 next/image로 불러올 수 있는 media CDN 주소만 남깁니다.
- * (next.config.ts가 허용한 주소와 같은 기준: 서버 환경변수 MEDIA_CDN_BASE_URL로 시작하는 https 주소)
- */
-function isMediaCdnImage(src: string): boolean {
-  const base = process.env.MEDIA_CDN_BASE_URL;
-  if (!base || !base.startsWith("https://")) return false;
-  const prefix = base.endsWith("/") ? base : `${base}/`;
-  return src.startsWith(prefix);
-}
 
 /**
  * 사찰 상세에서 고른 후기의 본문을 불러옵니다. (로그인 필요 없음, 공개 후기만)
