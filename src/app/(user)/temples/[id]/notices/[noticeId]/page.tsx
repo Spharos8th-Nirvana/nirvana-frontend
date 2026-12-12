@@ -33,7 +33,7 @@ export default async function NoticeDetailPage({
           <h1 className="text-2xl font-bold text-primary">{notice.title}</h1>
 
           <Link
-            href={`/temples/${temple.id}?tab=notices`}
+            href={`/temples/${temple.id}`}
             className="shrink-0 rounded-md border border-border px-5 py-2 text-sm text-primary hover:font-bold"
           >
             목록으로

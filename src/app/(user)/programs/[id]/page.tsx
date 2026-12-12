@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getProgramDetail, getPrograms } from "@/features/program/api/program-api";
 import { toProgram } from "@/features/program/utils/program-mapper";
 import {
@@ -16,6 +17,7 @@ import {
   sortTimetable,
 } from "@/features/program/utils/timetable";
 import PageHero from "@/shared/components/layout/PageHero";
+import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { formatWon } from "@/shared/utils/format";
 
 import BackToListLink from "@/features/program/components/molecules/BackToListLink";
@@ -28,6 +30,13 @@ import ProgramOverview from "@/features/program/components/organisms/ProgramOver
 import RelatedPrograms from "@/features/program/components/organisms/RelatedPrograms";
 import ReservationPanel from "@/features/program/components/organisms/ReservationPanel";
 import ProgramReviews from "@/features/program/components/organisms/ProgramReviews";
+import {
+  getInitialReviewIndex,
+  VISIBLE_REVIEW_COUNT,
+} from "@/features/program/utils/program-reviews";
+import { getReviewPreviewAction } from "@/actions/review-preview";
+import { getReviewListState } from "@/features/review/api/review-list-api";
+import { buildReviewDetailHref } from "@/features/review/utils/review-links";
 
 type ProgramDetailPageProps = {
   params: Promise<{
@@ -61,6 +70,8 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
   }
 
   const { program, schedules } = detail;
+  // 찜 상태 (로그인하지 않았거나 못 불러오면 빈 하트). 다른 조회와 함께 진행되도록 먼저 시작합니다.
+  const favoritedPromise = getFavoritedUuids("PROGRAM", [program.id]);
 
   // 2단계에서 돌아왔다면 이전 선택을 이어서 보여줍니다. 맞지 않는 값은 무시합니다.
   const initialSchedule = schedules.find(
@@ -90,14 +101,36 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
       item.id !== program.id && list.findIndex((other) => other.id === item.id) === index,
   );
 
-  // 후기: API가 아직 없어 빈 목록 ("아직 작성된 후기가 없습니다" 안내)
-  const reviewCount = 0;
+  // 후기: 최신 공개 순서로 앞의 일부만 받아 옵니다. (개수는 전체 후기 수)
+  const reviewList = await getReviewListState({ programUuid: program.id });
+  const reviewCount = reviewList.totalCount;
+  const reviews = reviewList.reviews.map((review) => ({
+    id: review.postUuid,
+    title: review.title,
+    authorName: review.authorName,
+    publishedAt: review.publishedAt,
+    // 후기 상세의 "목록으로"가 이 프로그램으로 돌아오도록 출발지를 붙입니다.
+    href: buildReviewDetailHref(review, program.id),
+  }));
+  // 처음 보이는 카드 2개의 본문 미리보기만 미리 불러옵니다. (나머지는 화살표로 넘길 때 불러옴)
+  const initialReviewId = typeof query.review === "string" ? query.review : undefined;
+  const reviewIds = reviews.map((review) => review.id);
+  const firstReviewIndex = getInitialReviewIndex(reviewIds, initialReviewId);
+  const previewIds = reviewIds.slice(firstReviewIndex, firstReviewIndex + VISIBLE_REVIEW_COUNT);
+  const previewResults = await Promise.all(
+    previewIds.map((postUuid) => getReviewPreviewAction(postUuid)),
+  );
+  const initialPreviews = Object.fromEntries(
+    previewIds.map((postUuid, index) => [postUuid, previewResults[index]]),
+  );
 
   // 하루 일정표 (날짜·순서대로)
   const timetable = sortTimetable(program.timetable);
   const totalDuration = getTotalDuration(timetable);
   // 회차 시작 시각 (하루 여러 회차 프로그램 안내용)
   const sessionStartTimes = [...new Set(schedules.map((schedule) => schedule.startTime))].sort();
+
+  const isFavorited = (await favoritedPromise).includes(program.id);
 
   const stay = formatStay(program.nights);
   const programTitle = `${program.temple} ${program.name}`;
@@ -117,9 +150,14 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
       />
 
       <section className="mx-auto max-w-[1200px] px-6 py-12 md:px-10">
-        {/* 보던 목록으로 돌아가기 */}
-        <div className="mb-8">
+        {/* 보던 목록으로 돌아가기 + 찜하기 (사찰 상세와 같은 자리) */}
+        <div className="mb-8 flex items-center justify-between gap-4">
           <BackToListLink />
+          <FavoriteButton
+            variant="labeled"
+            target={{ targetType: "PROGRAM", targetUuid: program.id, name: program.name }}
+            initialFavorited={isFavorited}
+          />
         </div>
 
         {/* 프로그램 기본 정보 */}
@@ -267,7 +305,15 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
             <SectionDivider />
 
             {/* 참여자 후기 */}
-            <ProgramReviews reviews={[]} />
+            <ProgramReviews
+              reviews={reviews}
+              totalCount={reviewCount}
+              loadFailed={reviewList.loadFailed}
+              // 후기 상세 "목록으로"로 돌아왔으면 보던 후기가 보이게 엽니다.
+              initialReviewId={initialReviewId}
+              initialPreviews={initialPreviews}
+              loadPreview={getReviewPreviewAction}
+            />
           </div>
 
           {/* 오른쪽: 고정 예약 영역 */}
