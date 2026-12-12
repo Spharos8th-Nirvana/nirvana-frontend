@@ -1,11 +1,11 @@
 import { HeroSection } from "@/features/home/components/organisms/HeroSection";
-import { ProgramSearch } from "@/features/home/components/organisms/ProgramSearch";
 import { PopularPrograms } from "@/features/home/components/organisms/PopularPrograms";
 import { RecommendedTemples } from "@/features/home/components/organisms/RecommendedTemples";
 import { CommunityStories } from "@/features/home/components/organisms/CommunityStories";
 import { NoticeEvents } from "@/features/home/components/organisms/NoticeEvents";
 import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getPrograms } from "@/features/program/api/program-api";
+import ProgramSearchBar from "@/features/program/components/organisms/ProgramSearchBar";
 import { toProgram } from "@/features/program/utils/program-mapper";
 import { getTemples } from "@/features/temple/api/temple-api";
 
@@ -44,7 +44,11 @@ export default async function HomePage() {
   return (
     <main>
       <HeroSection />
-      <ProgramSearch />
+      <section className="bg-background px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mx-auto max-w-5xl">
+          <ProgramSearchBar />
+        </div>
+      </section>
       <PopularPrograms programs={programs} favoriteProgramUuids={favoriteProgramUuids} />
       <RecommendedTemples temples={temples} />
       <CommunityStories />
