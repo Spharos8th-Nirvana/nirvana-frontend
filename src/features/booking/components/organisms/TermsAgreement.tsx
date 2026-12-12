@@ -1,4 +1,5 @@
 import type { BookingTerm, RefundRule } from "@/features/booking/types/booking";
+import TermsDetails from "@/shared/components/ui/TermsDetails";
 
 type TermsAgreementProps = {
   terms: BookingTerm[];
@@ -78,13 +79,7 @@ export default function TermsAgreement({
                 </label>
               </div>
 
-              <details className="group border-t border-border px-5 py-3 text-xs">
-                <summary className="cursor-pointer list-none text-muted hover:text-ink">
-                  내용 보기 <span className="group-open:hidden">▾</span>
-                  <span className="hidden group-open:inline">▴</span>
-                </summary>
-                <p className="mt-2 leading-6 text-muted">{term.content}</p>
-              </details>
+              <TermsDetails title={term.title} content={term.content} group="booking-terms" />
             </li>
           );
         })}
