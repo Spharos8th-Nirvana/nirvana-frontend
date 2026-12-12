@@ -36,16 +36,91 @@ export const scheduleOptions = [
   { value: "1", label: "1박 2일", hint: "산사에서 하루 머무는 체험" },
 ] as const;
 
-export const sortOptions = [
-  { value: "recommended", label: "추천순" },
-  { value: "price-asc", label: "낮은 가격순" },
-  { value: "price-desc", label: "높은 가격순" },
-] as const;
+/** 가격 바 단위·끝값 (원). 끝값에 두면 "이상"(위 제한 없음) */
+export const PRICE_STEP = 5000;
+export const PRICE_MAX = 150000;
 
-export type ProgramSort = (typeof sortOptions)[number]["value"];
+/** 금액을 "1만 5천 원"처럼 읽기 쉽게 바꿉니다. 끝값이면 "15만 원 이상" */
+export function formatPrice(value: number): string {
+  if (value <= 0) return "0원";
+  const man = Math.floor(value / 10000);
+  const cheon = Math.floor((value % 10000) / 1000);
+  const text = [man ? `${man}만` : "", cheon ? `${cheon}천` : ""].filter(Boolean).join(" ");
+  return `${text} 원${value >= PRICE_MAX ? " 이상" : ""}`;
+}
 
-export function toProgramSort(value: string | undefined): ProgramSort {
-  return sortOptions.some((option) => option.value === value)
-    ? (value as ProgramSort)
-    : "recommended";
+/** 가격 조건이 걸려 있으면 "1만 원 ~ 5만 원" 같은 글자, 아니면 null */
+export function formatPriceRange(minPrice: number, maxPrice: number): string | null {
+  if (minPrice <= 0 && maxPrice >= PRICE_MAX) return null;
+  return `${formatPrice(minPrice)} ~ ${formatPrice(maxPrice)}`;
+}
+
+/** 가격 바 값을 백엔드 조건(minPrice·maxPrice)으로 바꿉니다. 끝에 있으면 조건 없음 */
+export function toPriceRange(filters: Pick<ProgramListFilters, "minPrice" | "maxPrice">): {
+  minPrice?: number;
+  maxPrice?: number;
+} {
+  return {
+    minPrice: filters.minPrice > 0 ? filters.minPrice : undefined,
+    maxPrice: filters.maxPrice < PRICE_MAX ? filters.maxPrice : undefined,
+  };
+}
+
+function toPriceStep(value: string | undefined, fallback: number): number {
+  const number = Number(value);
+  if (!value || !Number.isFinite(number)) return fallback;
+  return Math.min(Math.max(Math.round(number / PRICE_STEP) * PRICE_STEP, 0), PRICE_MAX);
+}
+
+export type ProgramRegionGroup = (typeof regionGroupOptions)[number];
+
+/** 프로그램 목록 검색 조건 (주소의 쿼리에서 읽습니다) */
+export type ProgramListFilters = {
+  keyword: string;
+  /** 입실일 YYYY-MM-DD. 없으면 "" */
+  date: string;
+  /** 0이면 인원 조건 없음 */
+  people: number;
+  /** "" 전체, "0" 당일, "1" 1박 이상 */
+  nights: string;
+  categories: ProgramCategoryCode[];
+  regions: ProgramRegionGroup[];
+  languageOnly: boolean;
+  /** 성인 1인 최소 가격 (0이면 제한 없음) */
+  minPrice: number;
+  /** 성인 1인 최대 가격 (PRICE_MAX면 제한 없음) */
+  maxPrice: number;
+};
+
+/** 인원 선택 최대값 ("4명 이상") */
+export const MAX_PEOPLE = 4;
+
+type SearchParam = string | string[] | undefined;
+
+function paramValues(value: SearchParam): string[] {
+  if (Array.isArray(value)) return value;
+  return value ? [value] : [];
+}
+
+/** 주소의 쿼리를 검색 조건으로 바꿉니다. 모르는 값은 버립니다. */
+export function parseProgramListFilters(params: Record<string, SearchParam>): ProgramListFilters {
+  const date = paramValues(params.date)[0] ?? "";
+  const people = Math.trunc(Number(paramValues(params.people)[0] ?? "0"));
+  const nights = paramValues(params.nights)[0] ?? "";
+  const minPrice = toPriceStep(paramValues(params.minPrice)[0], 0);
+  const maxPrice = toPriceStep(paramValues(params.maxPrice)[0], PRICE_MAX);
+
+  return {
+    keyword: (paramValues(params.keyword)[0] ?? "").trim().slice(0, 50),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
+    people: Number.isFinite(people) ? Math.min(Math.max(people, 0), MAX_PEOPLE) : 0,
+    nights: scheduleOptions.some((option) => option.value === nights) ? nights : "",
+    categories: categoryOptions
+      .map((option) => option.value)
+      .filter((value) => paramValues(params.category).includes(value)),
+    regions: regionGroupOptions.filter((group) => paramValues(params.region).includes(group)),
+    languageOnly: paramValues(params.language)[0] === "1",
+    minPrice: Math.min(minPrice, maxPrice),
+    maxPrice: Math.max(minPrice, maxPrice),
+  };
 }

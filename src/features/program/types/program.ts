@@ -73,6 +73,20 @@ export type ProgramTimetableItem = {
   activity: string;
 };
 
+/** 프로그램 목록 한 번 불러오기 결과 (무한 스크롤) */
+export type ProgramListResult =
+  | {
+      ok: true;
+      programs: Program[];
+      /** 로그인한 사람이 찜한 프로그램 uuid (이번에 불러온 것 중) */
+      favoriteProgramUuids: string[];
+      /** 다음 묶음 위치. 끝이면 null */
+      nextCursor: string | null;
+      /** 남은 자리를 확인하지 못해 인원 조건을 반영하지 못한 프로그램이 있으면 true */
+      peopleFilterUnavailable: boolean;
+    }
+  | { ok: false; message: string };
+
 /** 프로그램 화면용 모양. API에 없는 칸은 빈 값입니다. (utils/program-mapper.ts) */
 export type Program = {
   /** programUuid */

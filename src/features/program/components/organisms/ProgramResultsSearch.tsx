@@ -3,22 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarIcon, SearchIcon, UsersIcon } from "@/shared/components/ui/Icons";
-import type { ProgramCategoryCode } from "@/features/program/types/program";
-import type { ProgramSort } from "@/features/program/utils/filter-options";
-
-export type ProgramResultsSearchValues = {
-  keyword: string;
-  date: string;
-  people: number;
-  nights: string;
-  categories: ProgramCategoryCode[];
-  regions: string[];
-  languageOnly: boolean;
-  sort: ProgramSort;
-};
+import { MAX_PEOPLE, PRICE_MAX, type ProgramListFilters } from "@/features/program/utils/filter-options";
 
 type ProgramResultsSearchProps = {
-  initialValues: ProgramResultsSearchValues;
+  initialValues: ProgramListFilters;
 };
 
 const fieldClassName =
@@ -30,7 +18,6 @@ const fieldValueClassName = "min-w-0 w-full bg-transparent text-[15px] font-medi
 const stepperButtonClassName =
   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-white text-ink transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:border-border disabled:text-muted/40 md:h-8 md:w-8";
 const MIN_PEOPLE = 1;
-const MAX_PEOPLE = 4;
 
 function MinusIcon() {
   return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>;
@@ -55,7 +42,8 @@ export default function ProgramResultsSearch({ initialValues }: ProgramResultsSe
     initialValues.categories.forEach((category) => params.append("category", category));
     initialValues.regions.forEach((region) => params.append("region", region));
     if (initialValues.languageOnly) params.set("language", "1");
-    if (initialValues.sort !== "recommended") params.set("sort", initialValues.sort);
+    if (initialValues.minPrice > 0) params.set("minPrice", String(initialValues.minPrice));
+    if (initialValues.maxPrice < PRICE_MAX) params.set("maxPrice", String(initialValues.maxPrice));
     const query = params.toString();
     router.push(`/programs${query ? `?${query}` : ""}#program-results`);
   };
