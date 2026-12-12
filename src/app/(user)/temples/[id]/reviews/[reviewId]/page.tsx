@@ -4,6 +4,10 @@ import { getTemple } from "@/features/temple/api/temple-api";
 import { getLoadErrorMessage, getPost } from "@/features/community/api/community-api";
 import { ApiError } from "@/lib/api/server-api-client";
 import { sanitizeContentHtml } from "@/lib/sanitize-html";
+import {
+  resolveReviewListHref,
+  type ReviewDetailSearchParams,
+} from "@/features/review/utils/review-links";
 import { formatDate } from "@/shared/utils/format-date";
 
 /** 후기는 커뮤니티의 REVIEW 게시판 글입니다. */
@@ -16,6 +20,8 @@ type ReviewDetailPageProps = {
     /** 후기 글 UUID (postUuid) */
     reviewId: string;
   }>;
+  /** 프로그램 상세에서 왔으면 from=program&program={프로그램 UUID} ("목록으로"가 돌아갈 곳) */
+  searchParams: Promise<ReviewDetailSearchParams>;
 };
 
 /** 후기를 보여 줄 수 없을 때 (삭제·숨김 후기, 서버 오류) */
@@ -32,14 +38,14 @@ function ReviewMessage({ message, listHref }: { message: string; listHref: strin
   );
 }
 
-export default async function ReviewDetailPage({ params }: ReviewDetailPageProps) {
-  const { id, reviewId } = await params;
+export default async function ReviewDetailPage({ params, searchParams }: ReviewDetailPageProps) {
+  const [{ id, reviewId }, search] = await Promise.all([params, searchParams]);
 
   const temple = await getTemple(id);
   if (!temple) {
     notFound();
   }
-  const listHref = `/temples/${encodeURIComponent(temple.templeUuid)}#reviews`;
+  const listHref = resolveReviewListHref(temple.templeUuid, search, reviewId);
 
   let post;
   try {
