@@ -15,6 +15,7 @@ import type { TempleProgramTile } from "@/features/temple/types/temple-detail";
 /*
  * 체험 타일 줄.
  * - 사진 위에 분류·이름·기간·가격을 얹은 카드(홈 추천 이벤트 카드와 같은 느낌)입니다.
+ * - 분류·기간 칩은 프로그램 상세 상단 칩과 같은 모양(라임 바탕 알약)입니다.
  * - 넓은 화면은 3장, 태블릿은 2장 남짓, 모바일은 1장 남짓이 보이고 나머지는 옆으로 넘깁니다.
  * - 한 줄에 다 들어가면 가운데 정렬합니다. (넘칠 때는 왼쪽부터 시작해 잘리는 곳이 없게)
  * - 손가락·트랙패드는 밀어서, 마우스는 끌어서, 키보드·마우스는 아래 이전/다음 버튼으로 넘깁니다.
@@ -93,16 +94,15 @@ export default function TempleProgramStrip({ programs }: { programs: TempleProgr
                 className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
               />
               <div className="absolute inset-x-0 bottom-0 p-5">
-                <p className="line-clamp-1 text-[11px] font-semibold tracking-wider text-[#E7B84B]">
-                  {program.category}
-                </p>
-                <p className="mt-2 text-lg leading-snug font-semibold text-white underline-offset-4 group-hover:underline">
+                <span className="inline-flex max-w-full rounded-full bg-action px-3 py-1 text-xs font-bold text-primary">
+                  <span className="truncate">
+                    {program.category} · {program.stay}
+                  </span>
+                </span>
+                <p className="mt-3 text-lg leading-snug font-semibold text-white underline-offset-4 group-hover:underline">
                   {program.name}
                 </p>
-                <div className="mt-3 flex items-baseline justify-between gap-3 text-xs text-white/80">
-                  <span>{program.stay}</span>
-                  <span className="shrink-0">{program.price}</span>
-                </div>
+                <p className="mt-2 text-xs text-white/80">{program.price}</p>
               </div>
             </Link>
           </li>
