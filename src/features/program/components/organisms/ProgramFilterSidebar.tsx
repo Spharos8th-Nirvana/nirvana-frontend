@@ -2,26 +2,19 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { ProgramCategoryCode } from "@/features/program/types/program";
+import PriceRangeSlider from "@/features/program/components/molecules/PriceRangeSlider";
 import {
+  PRICE_MAX,
   categoryOptions,
   regionGroupOptions,
   scheduleOptions,
-  type ProgramSort,
+  type ProgramListFilters,
 } from "@/features/program/utils/filter-options";
 
-type FilterState = {
-  nights: string;
-  categories: ProgramCategoryCode[];
-  regions: string[];
-  languageOnly: boolean;
-};
+type FilterState = Pick<ProgramListFilters, "nights" | "categories" | "regions" | "languageOnly" | "minPrice" | "maxPrice">;
 
-type ProgramFilterSidebarProps = FilterState & {
-  keyword: string;
-  date: string;
-  people: string;
-  sort: ProgramSort;
+type ProgramFilterSidebarProps = {
+  filters: ProgramListFilters;
 };
 
 function toggleValue<T extends string>(values: T[], value: T): T[] {
@@ -33,13 +26,8 @@ const groupTitleClassName = "mb-4 text-sm font-bold text-primary";
 const optionClassName = "flex cursor-pointer items-center gap-2.5 text-[15px] text-ink transition-colors hover:text-primary";
 const checkboxClassName = "size-4 shrink-0 cursor-pointer accent-primary";
 
-export default function ProgramFilterSidebar({
-  keyword,
-  date,
-  people,
-  sort,
-  ...initial
-}: ProgramFilterSidebarProps) {
+export default function ProgramFilterSidebar({ filters: initial }: ProgramFilterSidebarProps) {
+  const { keyword, date, people } = initial;
   const router = useRouter();
   const panelId = useId();
   const [filters, setFilters] = useState<FilterState>(initial);
@@ -50,18 +38,19 @@ export default function ProgramFilterSidebar({
     const params = new URLSearchParams();
     if (keyword) params.set("keyword", keyword);
     if (date) params.set("date", date);
-    if (people) params.set("people", people);
+    if (people > 0) params.set("people", String(people));
     if (next.nights) params.set("nights", next.nights);
     next.categories.forEach((value) => params.append("category", value));
     next.regions.forEach((value) => params.append("region", value));
     if (next.languageOnly) params.set("language", "1");
-    if (sort !== "recommended") params.set("sort", sort);
+    if (next.minPrice > 0) params.set("minPrice", String(next.minPrice));
+    if (next.maxPrice < PRICE_MAX) params.set("maxPrice", String(next.maxPrice));
     const query = params.toString();
     router.replace(`/programs${query ? `?${query}` : ""}#program-results`, { scroll: false });
   };
 
-  const reset = () => apply({ nights: "", categories: [], regions: [], languageOnly: false });
-  const selectedCount = (filters.nights ? 1 : 0) + filters.categories.length + filters.regions.length + (filters.languageOnly ? 1 : 0);
+  const reset = () => apply({ nights: "", categories: [], regions: [], languageOnly: false, minPrice: 0, maxPrice: PRICE_MAX });
+  const selectedCount = (filters.nights ? 1 : 0) + filters.categories.length + filters.regions.length + (filters.languageOnly ? 1 : 0) + (filters.minPrice > 0 || filters.maxPrice < PRICE_MAX ? 1 : 0);
 
   return (
     <aside aria-label="상세 필터" className="self-start md:sticky md:top-24">
@@ -88,6 +77,11 @@ export default function ProgramFilterSidebar({
           <div className="flex flex-col gap-3.5">
             {scheduleOptions.map((option) => <label key={option.value} className={`${optionClassName} items-start`}><input type="radio" name="program-results-nights" value={option.value} checked={filters.nights === option.value} onChange={() => apply({ ...filters, nights: option.value })} className={`${checkboxClassName} mt-1`} /><span><span className="block">{option.label}</span>{"hint" in option && <span className="mt-0.5 block text-xs leading-5 text-muted">{option.hint}</span>}</span></label>)}
           </div>
+        </fieldset>
+
+        <fieldset className={groupClassName}>
+          <legend className={groupTitleClassName}>가격 (성인 1인)</legend>
+          <PriceRangeSlider minPrice={filters.minPrice} maxPrice={filters.maxPrice} onCommit={(minPrice, maxPrice) => apply({ ...filters, minPrice, maxPrice })} />
         </fieldset>
 
         <fieldset className={groupClassName}>
