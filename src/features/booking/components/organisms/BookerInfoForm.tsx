@@ -17,6 +17,10 @@ type BookerInfoFormProps = {
   ageRequired: boolean;
   /** 예약자가 첫 번째 참가자이고 숙박형일 때 성별 필수 */
   genderRequired: boolean;
+  /** 회원 정보를 불러왔으면 "회원 정보로 채우기"를 보여 줌 */
+  memberPrefillAvailable: boolean;
+  useMemberInfo: boolean;
+  onUseMemberInfoChange: (checked: boolean) => void;
   onChange: <K extends keyof BookerInfo>(field: K, value: BookerInfo[K]) => void;
   onFieldBlur: (field: keyof BookerInfo) => void;
 };
@@ -34,6 +38,9 @@ export default function BookerInfoForm({
   errors,
   ageRequired,
   genderRequired,
+  memberPrefillAvailable,
+  useMemberInfo,
+  onUseMemberInfoChange,
   onChange,
   onFieldBlur,
 }: BookerInfoFormProps) {
@@ -47,9 +54,22 @@ export default function BookerInfoForm({
           </h2>
           <p className="font-section-description mt-2 text-sm text-muted">예약 안내를 받을 정보를 입력해 주세요.</p>
         </div>
-        <p className="text-xs text-muted">
-          <span className="text-error">*</span> 필수 입력 항목
-        </p>
+        <div className="flex flex-col items-end gap-2">
+          {memberPrefillAvailable && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={useMemberInfo}
+                onChange={(event) => onUseMemberInfoChange(event.target.checked)}
+                className="h-4 w-4 accent-primary"
+              />
+              회원 정보로 채우기
+            </label>
+          )}
+          <p className="text-xs text-muted">
+            <span className="text-error">*</span> 필수 입력 항목
+          </p>
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 rounded-lg border border-border bg-white p-6 md:grid-cols-2">
@@ -131,8 +151,8 @@ export default function BookerInfoForm({
             onBlur={() => onFieldBlur("gender")}
           >
             <option value="">{genderRequired ? "선택" : "선택 안 함"}</option>
-            <option value="MALE">남성</option>
             <option value="FEMALE">여성</option>
+            <option value="MALE">남성</option>
           </SelectField>
         </FormField>
 
