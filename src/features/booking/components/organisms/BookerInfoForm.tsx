@@ -54,9 +54,16 @@ export default function BookerInfoForm({
           </h2>
           <p className="font-section-description mt-2 text-sm text-muted">예약 안내를 받을 정보를 입력해 주세요.</p>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          {memberPrefillAvailable && (
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+        <p className="text-xs text-muted">
+          <span className="text-error">*</span> 필수 입력 항목
+        </p>
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-6 rounded-lg border border-border bg-white p-6 md:grid-cols-2">
+        {/* 입력 칸 바로 위, 채워질 칸을 함께 안내합니다. */}
+        {memberPrefillAvailable && (
+          <label className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-default bg-subtle px-4 py-3 md:col-span-2">
+            <span className="flex items-center gap-2 text-sm font-semibold text-ink">
               <input
                 type="checkbox"
                 checked={useMemberInfo}
@@ -64,15 +71,10 @@ export default function BookerInfoForm({
                 className="h-4 w-4 accent-primary"
               />
               회원 정보로 채우기
-            </label>
-          )}
-          <p className="text-xs text-muted">
-            <span className="text-error">*</span> 필수 입력 항목
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-6 rounded-lg border border-border bg-white p-6 md:grid-cols-2">
+            </span>
+            <span className="text-xs text-muted">이름·휴대전화·이메일·성별·국적을 내 정보로 채워요.</span>
+          </label>
+        )}
         <FormField label="이름" htmlFor="booker-name" required error={errors.name}>
           <input
             id="booker-name"
