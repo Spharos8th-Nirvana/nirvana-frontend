@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getBookingRefundRules } from "@/features/booking/api/booking-api";
 import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getProgramDetail, getPrograms } from "@/features/program/api/program-api";
 import { toProgram } from "@/features/program/utils/program-mapper";
@@ -19,6 +20,7 @@ import {
 import PageHero from "@/shared/components/layout/PageHero";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { formatWon } from "@/shared/utils/format";
+import { ApiError } from "@/lib/api/server-api-client";
 
 import BackToListLink from "@/features/program/components/molecules/BackToListLink";
 import DetailSection, {
@@ -85,8 +87,28 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
     initialAdultCount + initialYouthCount >= 1 &&
     initialAdultCount + initialYouthCount <= getRemainingSeats(initialSchedule);
 
-  // 사찰 취소·환불 규정: API가 아직 없어 빈 목록 ("아직 등록되지 않았어요" 안내)
-  const refundRules: { deadlineDaysBefore: number; refundRate: number }[] = [];
+  // 사찰 취소·환불 규정: 규정은 사찰마다 하나라서, 예약 가능한 첫 회차·성인 1명으로 예약 정보 확인 API에 물어봅니다.
+  // (사찰 규정 조회 API는 운영자 전용, 예약 정보 확인은 공개이고 좌석을 잡지 않음)
+  // 예약 가능한 회차가 없거나 못 불러오면 빈 목록이고, 화면에는 "준비 중" 안내가 나옵니다.
+  const firstBookableSchedule = schedules.find(isScheduleAvailable);
+  const refundRulesPromise = firstBookableSchedule
+    ? getBookingRefundRules({
+        programUuid: program.id,
+        scheduleUuid: firstBookableSchedule.id,
+        adultCount: 1,
+        youthCount: 0,
+      }).catch((error: unknown) => {
+        // 서버 터미널에만 남깁니다. 백엔드 오류는 status·code, 그 밖의 오류(연결 끊김 등)는 오류 이름만 남깁니다.
+        // (메시지에는 서버 주소가 담길 수 있어 남기지 않음)
+        console.error(
+          "[program] 취소·환불 규정을 불러오지 못했습니다.",
+          error instanceof ApiError
+            ? { status: error.status, code: error.code }
+            : { name: error instanceof Error ? error.name : typeof error },
+        );
+        return [];
+      })
+    : Promise.resolve([]);
 
   // 하단 "이런 쉼도 만나보세요.": 같은 사찰 프로그램 목록에서 이전·다음 프로그램 (처음·끝은 순환)
   const programs = (await getPrograms(program.templeId)).map((item) =>
@@ -131,6 +153,7 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
   const sessionStartTimes = [...new Set(schedules.map((schedule) => schedule.startTime))].sort();
 
   const isFavorited = (await favoritedPromise).includes(program.id);
+  const refundRules = await refundRulesPromise;
 
   const stay = formatStay(program.nights);
   const programTitle = `${program.temple} ${program.name}`;

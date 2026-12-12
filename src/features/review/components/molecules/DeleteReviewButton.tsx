@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { deleteReviewAction } from "@/actions/review";
 
 type DeleteReviewButtonProps = {
@@ -8,18 +9,23 @@ type DeleteReviewButtonProps = {
   /** 확인 창에 보여 줄 후기 제목 */
   title: string;
   className?: string;
+  /** 지운 뒤 이동할 주소. 없으면 그 자리에 머뭅니다. (후기 관리 목록은 다시 그려져 빠짐) */
+  redirectTo?: string;
 };
 
 /**
  * 후기 삭제 버튼: 확인 창 → 삭제 요청.
  * 지우면 Server Action이 후기 관리 화면을 다시 그려 목록에서 빠집니다.
+ * 후기 상세처럼 지운 뒤 머물 수 없는 화면은 redirectTo로 이동할 곳을 넘깁니다.
  * 내 후기인지는 Server Action과 백엔드가 다시 확인합니다.
  */
 export default function DeleteReviewButton({
   postUuid,
   title,
   className,
+  redirectTo,
 }: DeleteReviewButtonProps) {
+  const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -39,6 +45,7 @@ export default function DeleteReviewButton({
         return;
       }
       dialogRef.current?.close();
+      if (redirectTo) router.replace(redirectTo);
     } catch {
       // 서버에 닿지 못한 경우 (네트워크 끊김 등)
       setErrorMessage("후기를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.");

@@ -38,6 +38,7 @@
 - 예약 화면(`app/(user)/programs/[id]/booking`)은 로그인한 회원만 씁니다. 로그인 전이면 정보를 입력하기 전에 로그인 안내를 보여 줍니다.
 - 예약 화면이 함께 불러오는 것 (둘 다 실패해도 예약은 진행할 수 있습니다)
   - 취소·환불 규정: `api/booking-api.ts`의 `getBookingRefundRules` → 예약 정보 확인 `GET /api/v1/bookings/quote`(로그인 필요 없음, 좌석 차감 없음). 실패하면 "불러오지 못했어요" 안내
+  - 프로그램 상세(`app/(user)/programs/[id]`)도 같은 함수로 예약 가능한 첫 회차·성인 1명 기준 규정을 보여 줍니다. (규정은 사찰마다 하나, 사찰 규정 조회 API는 운영자 전용)
   - 회원 정보로 채우기: `features/member`의 `getMyProfile`(이름·연락처·이메일·성별·국적). 체크하면 채우고 해제하면 그 칸들을 비웁니다. 나이·지역은 회원 정보에 없어 직접 입력합니다. 실패하면 체크박스를 숨깁니다.
 - 3단계 결제하기를 누르면 순서대로: 예약 신청(`src/actions/booking.ts`) → 결제 준비(`src/actions/payment.ts`) → Toss 결제창(`hooks/useTossPayment`)
   - `utils/booking-request.ts`: 화면 입력값 → 예약 신청 요청. 첫 번째 참가자가 대표 참가자이고, 빈 선택 항목은 보내지 않습니다. 금액은 보내지 않습니다(백엔드가 계산).
