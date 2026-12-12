@@ -1,7 +1,46 @@
-import type { PassportRegionGroup } from "@/features/passport/types/passport";
+/** 지도에서 쓰는 7개 지역 묶음. 광역시는 가까운 도와 같은 묶음입니다. */
+export type KoreaRegionGroup =
+  "capital" | "gangwon" | "chung" | "jeolla" | "gbuk" | "gnam" | "jeju";
+
+/** 지역 묶음 순서와 이름 (지도 칩·범례 순서) */
+export const koreaRegions: { id: KoreaRegionGroup; label: string }[] = [
+  { id: "capital", label: "수도권" },
+  { id: "gangwon", label: "강원" },
+  { id: "chung", label: "충청" },
+  { id: "jeolla", label: "전라" },
+  { id: "gbuk", label: "경북" },
+  { id: "gnam", label: "경남" },
+  { id: "jeju", label: "제주" },
+];
+
+/** 시·도 코드(regions.code) → 지역 묶음 */
+const regionCodeGroups: Record<string, KoreaRegionGroup> = {
+  "11": "capital", // 서울
+  "28": "capital", // 인천
+  "41": "capital", // 경기
+  "51": "gangwon", // 강원
+  "30": "chung", // 대전
+  "36": "chung", // 세종
+  "43": "chung", // 충북
+  "44": "chung", // 충남
+  "29": "jeolla", // 광주
+  "46": "jeolla", // 전남
+  "52": "jeolla", // 전북
+  "27": "gbuk", // 대구
+  "47": "gbuk", // 경북
+  "26": "gnam", // 부산
+  "31": "gnam", // 울산
+  "48": "gnam", // 경남
+  "50": "jeju", // 제주
+};
+
+/** 시·도 코드로 지역 묶음 찾기. 모르는 코드면 null */
+export function getKoreaRegionGroup(regionCode: string): KoreaRegionGroup | null {
+  return regionCodeGroups[regionCode] ?? null;
+}
 
 /**
- * 패스포트 지도 모양 데이터.
+ * 한국 지도 모양 데이터 (사찰 패스포트 지도, 사찰 찾기 지도에서 함께 씀).
  * 시·도 경계: 통계청 시·도 경계(2013, 자유 이용)를 단순화해 SVG 좌표로 바꾼 것입니다.
  * 독도(동도·서도)는 경계 자료에 없어서 따로 그렸습니다. (실제보다 조금 크게)
  *
@@ -19,7 +58,7 @@ export const MAP_HEIGHT = 460;
 export const MAINLAND = { scale: 1.0254, x: 12.1, y: 0.82 };
 
 export type ProvincePath = {
-  region: PassportRegionGroup;
+  region: KoreaRegionGroup;
   /** 광역시: 흰 테두리를 얇게 해서 모양이 묻히지 않게 합니다. */
   thinStroke: boolean;
   d: string;
@@ -120,7 +159,7 @@ export const provincePaths: ProvincePath[] = [
  */
 export const islandPaths: {
   name: string;
-  region: PassportRegionGroup;
+  region: KoreaRegionGroup;
   d: string;
   center: [number, number];
   at: [number, number];
@@ -153,7 +192,7 @@ export const islandPaths: {
  * 모두 지도 좌표입니다.
  */
 export const regionMapAreas: Record<
-  PassportRegionGroup,
+  KoreaRegionGroup,
   { badge: [number, number]; box: [number, number, number, number] }
 > = {
   capital: { badge: [158, 104], box: [160, 88, 110, 115] },
