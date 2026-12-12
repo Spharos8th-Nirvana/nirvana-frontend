@@ -96,17 +96,24 @@ export default function TempleRegionMap({
             />
           ))}
 
-          {/* 사찰 수 동그라미: 고른 지역은 흰 바탕 + 초록 글자로 뒤집고 조금 키움 */}
+          {/*
+            사찰 수 동그라미
+            - 아무것도 안 골랐을 때: 딥 그린 바탕 + 흰 숫자
+            - 고른 지역: 흰 바탕 + 초록 숫자로 뒤집고 조금 키움
+            - 나머지 지역: 흰 바탕 + 흐린 숫자로 바꾸고 지역처럼 흐리게 (고른 곳만 진하게 보이도록)
+          */}
           {koreaRegions
             .filter((region) => counts[region.id] > 0)
             .map((region) => {
               const [x, y] = regionMapAreas[region.id].badge;
               const active = selected === region.id;
+              const dimmed = selected !== null && !active;
               return (
                 // 크기 변화는 r 대신 transform(scale)으로 (사파리에서도 부드럽게)
                 <g
                   key={region.id}
-                  className={`pointer-events-none transition-transform duration-200 ${EASE_OUT} motion-reduce:transition-none`}
+                  className={`pointer-events-none transition-[transform,opacity] duration-200 ${EASE_OUT} motion-reduce:transition-none`}
+                  opacity={opacityOf(region.id)}
                   style={{
                     transformBox: "fill-box",
                     transformOrigin: "center",
@@ -117,9 +124,11 @@ export default function TempleRegionMap({
                     cx={x}
                     cy={y}
                     r={11}
-                    fill={active ? "#ffffff" : "var(--color-primary)"}
-                    stroke={active ? "var(--color-primary)" : "none"}
-                    strokeWidth={1.6}
+                    fill={selected ? "#ffffff" : "var(--color-primary)"}
+                    stroke={
+                      active ? "var(--color-primary)" : dimmed ? "var(--color-sage-06)" : "none"
+                    }
+                    strokeWidth={active ? 1.6 : 1}
                   />
                   <text
                     x={x}
@@ -128,7 +137,9 @@ export default function TempleRegionMap({
                     dominantBaseline="central"
                     fontSize={11}
                     fontWeight={700}
-                    fill={active ? "var(--color-primary)" : "#ffffff"}
+                    fill={
+                      active ? "var(--color-primary)" : dimmed ? "var(--color-muted)" : "#ffffff"
+                    }
                   >
                     {counts[region.id]}
                   </text>
