@@ -154,13 +154,15 @@ html:has([data-floating-nav]) {
   }
 }
 
-/* 자주 묻는 질문 아코디언: 답변 높이가 부드럽게 펼쳐지고 접힘 (::details-content 미지원 브라우저는 즉시 열림) */
+/* 자주 묻는 질문·약관 내용 보기 아코디언: 내용 높이가 부드럽게 펼쳐지고 접힘 (::details-content 미지원 브라우저는 즉시 열림) */
 @media (prefers-reduced-motion: no-preference) {
-  [data-faq-item] {
+  [data-faq-item],
+  [data-accordion] {
     interpolate-size: allow-keywords;
   }
 
-  [data-faq-item]::details-content {
+  [data-faq-item]::details-content,
+  [data-accordion]::details-content {
     block-size: 0;
     overflow: clip;
     opacity: 0;
@@ -170,7 +172,8 @@ html:has([data-floating-nav]) {
       content-visibility 320ms allow-discrete;
   }
 
-  [data-faq-item][open]::details-content {
+  [data-faq-item][open]::details-content,
+  [data-accordion][open]::details-content {
     block-size: auto;
     opacity: 1;
   }
