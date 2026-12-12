@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
+import { getTempleBoardContentAction } from "@/actions/temple-board";
 import { getTempleReviewContentAction } from "@/actions/temple-review";
 import DiamondMark from "@/features/temple/components/atoms/DiamondMark";
 import { ArrowIcon } from "@/features/temple/components/atoms/TempleIcons";
@@ -33,19 +34,28 @@ type TempleDetailTemplateProps = {
     /** 대표 후기 한 문장 (첫 후기 본문의 첫 문단). 없으면 빼고 목록만 */
     featured: { quote: string; meta: string } | null;
   };
+  /** 사찰 게시판(공지 등). 글이 있는 탭만, 없으면 빈 목록 */
+  boards: {
+    boardCode: string;
+    name: string;
+    items: TempleBoardItem[];
+    initialContents: Record<string, BoardContentResult>;
+  }[];
   visit: ComponentProps<typeof TempleVisit>;
 };
 
 /**
  * 사찰 상세: 위에서 아래로 읽는 한 페이지.
- * 첫 화면 → 사찰 이야기 → 머물며 해 보기 → 다녀온 분들의 이야기 → 오시는 길 + 아래 떠 있는 목차.
- * 내용이 없는 구역은 보여 주지 않고 목차에서도 뺍니다. (공지는 API가 생기면 후기와 같은 목록으로 연결)
+ * 첫 화면 → 사찰 이야기 → 머물며 해 보기 → 다녀온 분들의 이야기 → 사찰 소식 → 오시는 길 + 아래 떠 있는 목차.
+ * 내용이 없는 구역은 보여 주지 않고 목차에서도 뺍니다.
+ * 사찰 소식은 사찰 게시판 탭(공지 등)마다 후기와 같은 목록으로 보여 줍니다.
  */
 export default function TempleDetailTemplate({
   hero,
   story,
   programs,
   reviews,
+  boards,
   visit,
 }: TempleDetailTemplateProps) {
   const hasStory = story.introduction.length > 0 || story.scenes.length > 0;
@@ -57,6 +67,7 @@ export default function TempleDetailTemplate({
       ? [{ id: "programs", label: `체험 ${programs.length}`, emphasis: true }]
       : []),
     ...(hasReviews ? [{ id: "reviews", label: "후기" }] : []),
+    ...(boards.length > 0 ? [{ id: "notices", label: "소식" }] : []),
     { id: "visit", label: "오시는 길" },
   ];
 
@@ -135,6 +146,44 @@ export default function TempleDetailTemplate({
                 />
               </>
             )}
+          </div>
+        </section>
+      ) : null}
+
+      {boards.length > 0 ? (
+        <section
+          id="notices"
+          aria-labelledby="notices-title"
+          className="scroll-mt-16 bg-[#eaefe4] px-4 py-20 md:px-8 md:py-28"
+        >
+          <h2 id="notices-title" className={`text-center ${SECTION_TITLE}`}>
+            사찰 소식
+          </h2>
+          <p className={`mt-3 text-center text-balance ${SECTION_DESCRIPTION}`}>
+            {hero.name}에서 전하는 안내와 소식이에요.
+          </p>
+
+          <div className="mx-auto mt-16 flex max-w-6xl flex-col gap-16">
+            {boards.map((board) => (
+              <div key={board.boardCode}>
+                <p className="mb-3 text-sm text-muted">
+                  {/* 탭이 하나면 구역 제목으로 충분해서 탭 이름 없이 개수만 */}
+                  {boards.length > 1 ? (
+                    <span className="mr-2 font-semibold text-ink">{board.name}</span>
+                  ) : null}
+                  글 {board.items.length}개
+                </p>
+                <TempleBoard
+                  items={board.items}
+                  pageParam={`${board.boardCode.toLowerCase()}Page`}
+                  initialPage={1}
+                  initialContents={board.initialContents}
+                  loadContent={getTempleBoardContentAction}
+                  label={board.name}
+                  panelClassName="bg-white"
+                />
+              </div>
+            ))}
           </div>
         </section>
       ) : null}

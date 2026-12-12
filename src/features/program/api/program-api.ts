@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isNotFoundError, serverApiData, type PageResponse } from "@/lib/api/api-response";
+import { isNotFoundError, serverApiCursorAll, serverApiData, type PageResponse } from "@/lib/api/api-response";
 import { getTemple } from "@/features/temple/api/temple-api";
 import type {
   Program,
@@ -31,47 +31,33 @@ function formatKoreanTime(date: Date): string {
   }).format(date);
 }
 
-/** 프로그램 목록 한 페이지 크기 (백엔드 최대 100개) */
+/** 프로그램 목록을 한 번에 받는 개수 (백엔드 최대 100개) */
 const PROGRAM_PAGE_SIZE = 100;
-/** 프로그램 목록을 받는 최대 페이지 수 (1,000개까지) */
-const PROGRAM_MAX_PAGES = 10;
+/** 프로그램 목록을 이어 받는 최대 횟수 (1,000개까지) */
+const PROGRAM_MAX_REQUESTS = 10;
 
 /**
- * 판매 중 프로그램을 모든 페이지에서 받아 중복 없이 합칩니다. (받은 순서 유지)
- * 첫 페이지로 전체 페이지 수를 알고, 남은 페이지는 한꺼번에 받습니다.
- * complete: 페이지 수가 한도 안이고 전체 개수와 맞을 때 true
+ * 판매 중 프로그램을 nextCursor로 끝까지 이어 받아 중복 없이 합칩니다. (받은 순서 유지)
+ * complete: 한도 안에서 목록 끝까지 받았을 때 true
  */
 async function getAllProgramPages(
   templeUuid?: string,
 ): Promise<{ programs: ProgramSummaryResponse[]; complete: boolean }> {
-  const fetchPage = (page: number) => {
-    const query = new URLSearchParams({ size: String(PROGRAM_PAGE_SIZE), page: String(page) });
-    if (templeUuid) {
-      query.set("templeUuid", templeUuid);
-    }
-    return serverApiData<PageResponse<ProgramSummaryResponse>>(`/api/v1/programs?${query.toString()}`);
-  };
-
-  const first = await fetchPage(0);
-  const pageCount = Math.min(first.totalPages, PROGRAM_MAX_PAGES);
-  const rest = await Promise.all(
-    Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) => fetchPage(index + 1)),
-  );
-
-  // 페이지 사이에 같은 프로그램이 겹쳐 와도 한 번만 넣습니다.
-  const programs = new Map<string, ProgramSummaryResponse>();
-  for (const page of [first, ...rest]) {
-    for (const program of page.content) {
-      programs.set(program.programUuid, program);
-    }
+  const query = new URLSearchParams({ size: String(PROGRAM_PAGE_SIZE) });
+  if (templeUuid) {
+    query.set("templeUuid", templeUuid);
   }
-  return {
-    programs: [...programs.values()],
-    complete: first.totalPages <= PROGRAM_MAX_PAGES && programs.size === first.totalElements,
-  };
+  const { items, complete } = await serverApiCursorAll<ProgramSummaryResponse>("/api/v1/programs", query, PROGRAM_MAX_REQUESTS);
+
+  // 묶음 사이에 같은 프로그램이 겹쳐 와도 한 번만 넣습니다.
+  const programs = new Map<string, ProgramSummaryResponse>();
+  for (const program of items) {
+    programs.set(program.programUuid, program);
+  }
+  return { programs: [...programs.values()], complete };
 }
 
-/** 프로그램 목록 (판매 중, 모든 페이지). templeUuid를 주면 그 사찰 것만 */
+/** 프로그램 목록 (판매 중, 끝까지). templeUuid를 주면 그 사찰 것만 */
 export async function getPrograms(templeUuid?: string): Promise<ProgramSummaryResponse[]> {
   const { programs } = await getAllProgramPages(templeUuid);
   return programs;
@@ -86,7 +72,7 @@ export type TempleProgramStats = {
 
 /**
  * 사찰별 판매 중 프로그램 수와 체험 종류 ({ templeUuid: 요약 }).
- * 페이지가 너무 많거나(1,000개 초과), 받는 사이 목록이 바뀌어 전체 개수와 맞지 않으면 null (틀린 숫자·종류를 보여 주지 않기 위해)
+ * 1,000개를 넘어 끝까지 받지 못하면 null (틀린 숫자·종류를 보여 주지 않기 위해)
  */
 export async function getProgramStatsByTemple(): Promise<Record<string, TempleProgramStats> | null> {
   const { programs, complete } = await getAllProgramPages();

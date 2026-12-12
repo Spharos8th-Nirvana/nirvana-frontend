@@ -1,0 +1,45 @@
+"use server";
+
+import { z } from "zod";
+import { getLoadErrorMessage, getPost } from "@/features/community/api/community-api";
+import type { BoardContentResult } from "@/features/temple/types/temple-detail";
+import { parseContent } from "@/features/temple/utils/board-content";
+import { isMediaCdnImage } from "@/features/temple/utils/media-cdn";
+import { ApiError } from "@/lib/api/server-api-client";
+import { sanitizeContentHtml } from "@/lib/sanitize-html";
+
+/** 후기는 후기 전용 불러오기(temple-review)를 씁니다. */
+const REVIEW_BOARD_CODE = "REVIEW";
+
+/**
+ * 사찰 상세에서 고른 사찰 게시판 글(공지 등)의 본문을 불러옵니다. (로그인 필요 없음, 공개 글만)
+ * 외부에서 직접 부를 수 있는 입구라서 입력을 다시 확인합니다.
+ * 본문은 서버에서 정리(sanitize)한 뒤 문단·사진으로 나눠 넘깁니다.
+ */
+export async function getTempleBoardContentAction(postUuid: unknown): Promise<BoardContentResult> {
+  const parsed = z.uuid().safeParse(postUuid);
+  if (!parsed.success) {
+    return { ok: false, message: "글을 찾을 수 없어요." };
+  }
+
+  try {
+    const post = await getPost(parsed.data);
+    if (!post.viewable) {
+      return { ok: false, message: "삭제되었거나 볼 수 없는 글이에요." };
+    }
+    if (post.boardCode === REVIEW_BOARD_CODE) {
+      return { ok: false, message: "글을 찾을 수 없어요." };
+    }
+    return { ok: true, blocks: parseContent(sanitizeContentHtml(post.content), isMediaCdnImage) };
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 400 || error.status === 404)) {
+      return { ok: false, message: "글을 찾을 수 없어요." };
+    }
+    // 서버 터미널에만 남깁니다. (서버 주소·글 번호는 남기지 않음)
+    console.error(
+      "[temple] 사찰 게시판 글 본문을 불러오지 못했습니다.",
+      error instanceof ApiError ? { status: error.status, code: error.code } : String(error),
+    );
+    return { ok: false, message: getLoadErrorMessage(error) };
+  }
+}
