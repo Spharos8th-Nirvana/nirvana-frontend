@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEditorImageUpload } from "@/features/media/hooks/useEditorImageUpload";
 import { useReviewForm } from "@/features/review/hooks/useReviewForm";
 import type {
   ReviewEditTarget,
@@ -17,9 +18,13 @@ import { inputClassName } from "@/shared/components/ui/FormField";
  * create: 새 후기 쓰기. from(어디서 들어왔는지)으로 뒤로 가기·취소가 돌아갈 곳을 정합니다.
  * edit: 내 후기 수정. 뒤로 가기·취소는 후기 관리로 돌아갑니다.
  */
-type ReviewWriteTemplateProps =
+type ReviewWriteTemplateProps = (
   | { mode: "create"; eligibility: ReviewEligibility; from: ReviewWriteFrom }
-  | { mode: "edit"; editTarget: ReviewEditTarget };
+  | { mode: "edit"; editTarget: ReviewEditTarget }
+) & {
+  /** 후기 게시판이 본문 사진을 받는지 (못 받으면 "사진 넣기 (준비 중)") */
+  imageUploadEnabled: boolean;
+};
 
 const MANAGE_LINK = { href: "/mypage/reviews", label: "후기 관리로" };
 
@@ -30,6 +35,7 @@ const secondaryLinkClassName =
 /** 후기 작성·수정 화면: (작성일 때) 체험 요약 + 제목 + HTML 에디터 + 등록 */
 export default function ReviewWriteTemplate(props: ReviewWriteTemplateProps) {
   const isEdit = props.mode === "edit";
+  const { imageError, handleImageUpload } = useEditorImageUpload();
   const actionLabel = isEdit ? "수정" : "등록";
   const {
     values,
@@ -147,7 +153,8 @@ export default function ReviewWriteTemplate(props: ReviewWriteTemplateProps) {
             labelId="review-content-label"
             invalid={Boolean(errors.content)}
             describedBy={errors.content ? "review-content-error" : "review-content-hint"}
-            showImagePlaceholder
+            showImagePlaceholder={!props.imageUploadEnabled}
+            onImageUpload={props.imageUploadEnabled ? handleImageUpload : undefined}
             initialContent={
               props.mode === "edit" ? props.editTarget.initialValues.content : undefined
             }
@@ -159,7 +166,14 @@ export default function ReviewWriteTemplate(props: ReviewWriteTemplateProps) {
             </p>
           ) : (
             <p id="review-content-hint" className="mt-2 text-xs text-muted">
-              사진 넣기는 준비 중이에요.
+              {props.imageUploadEnabled
+                ? "사진은 JPG·PNG·WebP, 한 장에 10MB까지 넣을 수 있어요. 첫 번째 사진이 대표 사진이 돼요."
+                : "사진 넣기는 준비 중이에요."}
+            </p>
+          )}
+          {imageError && (
+            <p role="alert" className="mt-2 text-xs text-error">
+              {imageError}
             </p>
           )}
         </div>

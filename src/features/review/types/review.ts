@@ -28,6 +28,8 @@ export type ReviewFormErrors = Partial<Record<keyof ReviewFormValues, string>>;
 /** 후기 등록 요청. 사찰·프로그램은 보내지 않고 백엔드가 작성 자격에서 가져옵니다. */
 export type CreateReviewRequest = ReviewFormValues & {
   bookingUuid: string;
+  /** 대표 사진. 본문에 넣은 사진 중 하나여야 합니다. 없으면 보내지 않음 */
+  thumbnailMediaUuid?: string;
 };
 
 /** 후기 등록 응답 (화면에서 쓰는 칸만) */
