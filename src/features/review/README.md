@@ -15,6 +15,7 @@
   - 삭제: 확인 창 → Server Action → `DELETE /api/v1/reviews/{postUuid}`. 삭제한 후기의 예약으로는 다시 쓸 수 없어서 확인 창에 알립니다.
 - 사찰·프로그램 상세의 후기 목록은 실제 API(`GET /api/v1/reviews`, `api/review-list-api.ts`)를 씁니다. 본문 없이 제목·작성자·대표 사진·공개 시각과 사찰·프로그램 UUID만 오므로, 프로그램 이름은 페이지가 붙입니다.
 - 후기 상세(`/temples/[사찰]/reviews/[postUuid]`)는 게시글 상세 API(`GET /api/v1/posts/{postUuid}`)로 보여 주고, REVIEW 게시판 글만 엽니다.
+  - 내 후기(`mine`)면 작성자·날짜 줄 오른쪽에 수정·삭제가 보입니다. 삭제하면 후기 관리(`/mypage/reviews`)로 이동합니다.
 - 화면 검사는 사용자를 돕기 위한 것이고, HTML 정제와 최종 검증은 Backend가 합니다. 화면에 후기 HTML을 보여 줄 때는 서버에서 `lib/sanitize-html.ts`를 거칩니다.
 
 ## HTML 에디터 (Tiptap)
@@ -26,7 +27,7 @@
 
 - `components/organisms/WritableReviewList`: 작성할 수 있는 후기 (체험 완료 + 아직 안 씀)
 - `components/molecules/ReviewNotice`: 작성·수정 화면을 열 수 없을 때의 안내
-- `components/molecules/DeleteReviewButton`: 삭제 버튼 + 확인 창
+- `components/molecules/DeleteReviewButton`: 삭제 버튼 + 확인 창 (`redirectTo`를 넘기면 지운 뒤 그 주소로 이동)
 - `components/organisms/MyReviewList`: 내가 쓴 후기 (제목을 누르면 후기 상세, 수정·삭제)
 - `components/templates/ReviewWriteTemplate`: 작성(`mode="create"`: 체험 요약 포함)과 수정(`mode="edit"`)을 함께 그립니다. 제목, 에디터, 등록·수정 버튼, 완료 화면
 - `components/templates/ReviewManageTemplate`: 후기 관리 (위 두 목록)

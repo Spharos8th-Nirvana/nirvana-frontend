@@ -6,6 +6,7 @@ import { ApiError } from "@/lib/api/server-api-client";
 import { sanitizeContentHtml } from "@/lib/sanitize-html";
 import { getPrograms } from "@/features/program/api/program-api";
 import { getReviewListState } from "@/features/review/api/review-list-api";
+import DeleteReviewButton from "@/features/review/components/molecules/DeleteReviewButton";
 import {
   REVIEW_BOARD_CODE,
   buildReviewDetailHref,
@@ -21,6 +22,10 @@ import { formatDate } from "@/shared/utils/format-date";
  */
 const REVIEW_BODY =
   "font-section-description text-[15px] leading-8 text-ink/85 md:text-base [&>*:first-child]:mt-0 [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-primary [&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-primary [&_p]:mb-4 [&_img]:my-8 [&_img]:max-h-[480px] [&_img]:w-full [&_img]:rounded-2xl [&_img]:object-cover";
+
+/** 내 후기의 수정·삭제 버튼 (마이페이지 후기 관리와 같은 모양) */
+const OWNER_ACTION =
+  "cursor-pointer rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold transition-colors hover:border-primary hover:bg-subtle";
 
 /** 이전·다음 후기 카드 */
 const ADJACENT_CARD =
@@ -139,13 +144,32 @@ export default async function ReviewDetailPage({ params, searchParams }: ReviewD
           <h1 className="mt-4 font-section-title text-3xl leading-snug font-normal text-primary md:text-[2.5rem]">
             {post.title}
           </h1>
-          <p className="mt-4 flex items-center gap-2 text-sm text-muted">
-            <span className="font-medium text-ink">{post.authorName}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={post.publishedAt ?? post.createdAt}>
-              {formatDate(post.publishedAt ?? post.createdAt)}
-            </time>
-          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-3 text-sm text-muted">
+            <p className="flex items-center gap-2">
+              <span className="font-medium text-ink">{post.authorName}</span>
+              <span aria-hidden="true">·</span>
+              <time dateTime={post.publishedAt ?? post.createdAt}>
+                {formatDate(post.publishedAt ?? post.createdAt)}
+              </time>
+            </p>
+            {/* 화면 표시용 조건입니다. 수정 화면과 삭제 요청에서 서버가 로그인·작성자를 다시 확인합니다. */}
+            {post.mine && (
+              <div className="ml-auto flex gap-2">
+                <Link
+                  href={`/mypage/reviews/${encodeURIComponent(post.postUuid)}/edit`}
+                  className={`${OWNER_ACTION} text-ink-control`}
+                >
+                  수정
+                </Link>
+                <DeleteReviewButton
+                  postUuid={post.postUuid}
+                  title={post.title}
+                  redirectTo="/mypage/reviews"
+                  className={`${OWNER_ACTION} text-error`}
+                />
+              </div>
+            )}
+          </div>
         </header>
 
         <article className="mt-8 rounded-3xl bg-white px-6 py-8 md:mt-10 md:px-12 md:py-12">
