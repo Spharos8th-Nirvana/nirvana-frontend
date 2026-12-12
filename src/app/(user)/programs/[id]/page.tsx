@@ -101,7 +101,8 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
     authorName: review.authorName,
     thumbnailUrl: isReviewThumbnailUrl(review.thumbnailUrl) ? review.thumbnailUrl : null,
     publishedAt: review.publishedAt,
-    href: buildReviewDetailHref(review),
+    // 후기 상세의 "목록으로"가 이 프로그램으로 돌아오도록 출발지를 붙입니다.
+    href: buildReviewDetailHref(review, program.id),
   }));
 
   // 하루 일정표 (날짜·순서대로)
@@ -282,6 +283,8 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
               reviews={reviews}
               totalCount={reviewCount}
               loadFailed={reviewList.loadFailed}
+              // 후기 상세 "목록으로"로 돌아왔으면 보던 후기가 보이게 엽니다.
+              initialReviewId={typeof query.review === "string" ? query.review : undefined}
             />
           </div>
 

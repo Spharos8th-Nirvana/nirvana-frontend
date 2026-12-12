@@ -24,13 +24,23 @@ type ProgramReviewsProps = {
   totalCount: number;
   /** 후기를 불러오지 못했을 때 true */
   loadFailed?: boolean;
+  /** 처음 보이게 할 후기 (후기 상세에서 돌아왔을 때). 목록에 없으면 처음부터 */
+  initialReviewId?: string;
 };
 
 const visibleCount = 2;
 
-export default function ProgramReviews({ reviews, totalCount, loadFailed }: ProgramReviewsProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+export default function ProgramReviews({
+  reviews,
+  totalCount,
+  loadFailed,
+  initialReviewId,
+}: ProgramReviewsProps) {
   const maxIndex = Math.max(0, reviews.length - visibleCount);
+  const [currentIndex, setCurrentIndex] = useState(() => {
+    const index = reviews.findIndex((review) => review.id === initialReviewId);
+    return index < 0 ? 0 : Math.min(index, maxIndex);
+  });
   const visibleReviews = reviews.slice(currentIndex, currentIndex + visibleCount);
 
   return (
