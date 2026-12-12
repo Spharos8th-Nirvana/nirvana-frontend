@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { uploadMediaFile } from "@/features/media/utils/upload-media";
-import { MEDIA_MAX_FILE_SIZE, mediaMimeTypeSchema } from "@/features/media/schemas/media";
+import { useEditorImageUpload } from "@/features/media/hooks/useEditorImageUpload";
 import RichTextEditor from "@/shared/components/editor/RichTextEditor";
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { inputClassName } from "@/shared/components/ui/FormField";
@@ -55,35 +53,7 @@ export default function CommunityWriteTemplate({
       ? `/community/${editTarget.postUuid}`
       : "/mypage/posts";
 
-  const [imageError, setImageError] = useState<string>();
-
-  const handleImageUpload = async (file: File): Promise<string | null> => {
-    setImageError(undefined);
-
-    if (!mediaMimeTypeSchema.safeParse(file.type).success) {
-      setImageError("JPG, PNG, WebP 이미지만 업로드할 수 있어요.");
-      return null;
-    }
-
-    if (file.size > MEDIA_MAX_FILE_SIZE) {
-      setImageError("이미지는 10MB 이하만 업로드할 수 있어요.");
-      return null;
-    }
-
-    try {
-      const result = await uploadMediaFile(file);
-
-      if (!result.ok) {
-        setImageError(result.error.message);
-        return null;
-      }
-
-      return result.data.mediaUrl;
-    } catch {
-      setImageError("이미지 업로드에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
-      return null;
-    }
-  };
+  const { imageError, handleImageUpload } = useEditorImageUpload();
 
   if (status === "draft-saved") {
     return (

@@ -17,6 +17,10 @@ type BookerInfoFormProps = {
   ageRequired: boolean;
   /** 예약자가 첫 번째 참가자이고 숙박형일 때 성별 필수 */
   genderRequired: boolean;
+  /** 회원 정보를 불러왔으면 "회원 정보로 채우기"를 보여 줌 */
+  memberPrefillAvailable: boolean;
+  useMemberInfo: boolean;
+  onUseMemberInfoChange: (checked: boolean) => void;
   onChange: <K extends keyof BookerInfo>(field: K, value: BookerInfo[K]) => void;
   onFieldBlur: (field: keyof BookerInfo) => void;
 };
@@ -34,6 +38,9 @@ export default function BookerInfoForm({
   errors,
   ageRequired,
   genderRequired,
+  memberPrefillAvailable,
+  useMemberInfo,
+  onUseMemberInfoChange,
   onChange,
   onFieldBlur,
 }: BookerInfoFormProps) {
@@ -53,6 +60,21 @@ export default function BookerInfoForm({
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 rounded-lg border border-border bg-white p-6 md:grid-cols-2">
+        {/* 입력 칸 바로 위, 채워질 칸을 함께 안내합니다. */}
+        {memberPrefillAvailable && (
+          <label className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-default bg-subtle px-4 py-3 md:col-span-2">
+            <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <input
+                type="checkbox"
+                checked={useMemberInfo}
+                onChange={(event) => onUseMemberInfoChange(event.target.checked)}
+                className="h-4 w-4 accent-primary"
+              />
+              회원 정보로 채우기
+            </span>
+            <span className="text-xs text-muted">이름·휴대전화·이메일·성별·국적을 내 정보로 채워요.</span>
+          </label>
+        )}
         <FormField label="이름" htmlFor="booker-name" required error={errors.name}>
           <input
             id="booker-name"
@@ -131,8 +153,8 @@ export default function BookerInfoForm({
             onBlur={() => onFieldBlur("gender")}
           >
             <option value="">{genderRequired ? "선택" : "선택 안 함"}</option>
-            <option value="MALE">남성</option>
             <option value="FEMALE">여성</option>
+            <option value="MALE">남성</option>
           </SelectField>
         </FormField>
 

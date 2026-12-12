@@ -4,17 +4,24 @@ import { primaryButtonClassName } from "@/shared/components/ui/Button";
 
 type WritableReviewListProps = {
   eligibilities: ReviewEligibility[];
+  /** 목록을 불러오지 못함 */
+  loadFailed: boolean;
 };
 
 /** 작성할 수 있는 후기: 체험을 마쳤고 아직 후기를 쓰지 않은 예약 */
-export default function WritableReviewList({ eligibilities }: WritableReviewListProps) {
+export default function WritableReviewList({ eligibilities, loadFailed }: WritableReviewListProps) {
   return (
     <section aria-labelledby="writable-reviews-title">
       <h3 id="writable-reviews-title" className="text-base font-bold text-ink">
-        작성할 수 있는 후기 <span className="font-medium text-muted">{eligibilities.length}</span>
+        작성할 수 있는 후기{" "}
+        {!loadFailed && <span className="font-medium text-muted">{eligibilities.length}</span>}
       </h3>
 
-      {eligibilities.length === 0 ? (
+      {loadFailed ? (
+        <p className="mt-3 rounded-default border border-border bg-surface py-10 text-center text-sm text-muted">
+          작성할 수 있는 후기를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
+        </p>
+      ) : eligibilities.length === 0 ? (
         <p className="mt-3 rounded-default border border-border bg-surface py-10 text-center text-sm text-muted">
           지금 작성할 수 있는 후기가 없어요.
         </p>

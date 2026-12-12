@@ -3,6 +3,8 @@ import CommentForm from "@/features/community/components/molecules/CommentForm";
 import CommentItem from "@/features/community/components/molecules/CommentItem";
 
 type CommentSectionProps = {
+  /** 댓글이 달린 글 */
+  postUuid: string;
   /** 원댓글 목록 (답글은 각 댓글의 replies 안에) */
   comments: CommunityComment[];
   /** 답글까지 더한 댓글 수 */
@@ -18,9 +20,12 @@ type CommentSectionProps = {
   submitErrorMessage: string | null;
   /** 로그인이 필요할 때 로그인 화면 주소 */
   loginHref: string | null;
+  /** 댓글 좋아요·수정·삭제에서 로그인이 필요할 때 보낼 로그인 화면 주소 */
+  commentLoginHref: string;
 };
 
 export default function CommentSection({
+  postUuid,
   comments,
   commentCount,
   errorMessage,
@@ -30,6 +35,7 @@ export default function CommentSection({
   isSubmitting,
   submitErrorMessage,
   loginHref,
+  commentLoginHref,
 }: CommentSectionProps) {
   return (
     <section className="mt-14">
@@ -54,7 +60,12 @@ export default function CommentSection({
           </p>
         )}
         {comments.map((comment) => (
-          <CommentItem key={comment.commentUuid} comment={comment} />
+          <CommentItem
+            key={comment.commentUuid}
+            comment={comment}
+            postUuid={postUuid}
+            loginHref={commentLoginHref}
+          />
         ))}
       </div>
     </section>

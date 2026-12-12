@@ -6,6 +6,8 @@ import { usePostLike } from "@/features/community/hooks/usePostLike";
 import type { CommunityComment } from "@/features/community/types/community";
 import CommentSection from "@/features/community/components/organisms/CommentSection";
 import CommunityArticleNav from "@/features/community/components/molecules/CommunityArticleNav";
+import { CommentIcon } from "@/features/community/components/atoms/CommunityIcons";
+import LikeHeart from "@/features/community/components/atoms/LikeHeart";
 
 type CommunityPostEngagementProps = {
   postUuid: string;
@@ -38,11 +40,8 @@ export default function CommunityPostEngagement({
   olderHref,
 }: CommunityPostEngagementProps) {
   const commentForm = useComments(postUuid);
-  const { isLiked, likeCount, isPending, errorMessage, needsLogin, handleToggleLike } = usePostLike(
-    postUuid,
-    initialLikeCount,
-    initialLiked,
-  );
+  const { isLiked, likeCount, isPending, errorMessage, needsLogin, likeBurst, handleToggleLike } =
+    usePostLike(postUuid, initialLikeCount, initialLiked);
   const loginHref = `/login?next=${encodeURIComponent(`/community/${postUuid}`)}`;
 
   return (
@@ -55,40 +54,16 @@ export default function CommunityPostEngagement({
             aria-pressed={isLiked}
             onClick={() => void handleToggleLike()}
             disabled={isPending}
-            className={`flex items-center gap-1.5 rounded-full px-1 py-1.5 transition-colors disabled:cursor-wait disabled:opacity-60 ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-full px-1 py-1.5 transition-colors disabled:cursor-wait disabled:opacity-60 ${
               isLiked ? "font-semibold text-[#C0533F]" : "text-muted hover:text-ink"
             }`}
           >
-            <svg
-              aria-hidden="true"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill={isLiked ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
-            </svg>
+            <LikeHeart liked={isLiked} burst={likeBurst} />
             좋아요 {likeCount}
           </button>
 
           <span className="flex items-center gap-1.5 text-muted">
-            <svg
-              aria-hidden="true"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
-            </svg>
+            <CommentIcon />
             댓글 {commentCount}
           </span>
         </div>
@@ -111,6 +86,7 @@ export default function CommunityPostEngagement({
       </div>
 
       <CommentSection
+        postUuid={postUuid}
         comments={comments}
         commentCount={commentCount}
         errorMessage={commentsErrorMessage}
@@ -120,6 +96,7 @@ export default function CommunityPostEngagement({
         isSubmitting={commentForm.isPending}
         submitErrorMessage={commentForm.errorMessage}
         loginHref={commentForm.needsLogin ? loginHref : null}
+        commentLoginHref={loginHref}
       />
     </>
   );

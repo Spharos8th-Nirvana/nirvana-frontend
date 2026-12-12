@@ -58,3 +58,14 @@ export function formatPhone(phone: string): string {
   }
   return phone;
 }
+
+/** 예약 취소 사유 최대 길이 (백엔드 CancelBookingRequest, DB changeReason VARCHAR(255)) */
+export const CANCEL_REASON_MAX_LENGTH = 255;
+
+/**
+ * 오늘 취소하면 돌려받을 예상 금액. 백엔드와 같이 원 미만은 버립니다.
+ * 화면 안내용이고, 최종 환불 금액은 취소 응답의 refundAmount입니다.
+ */
+export function estimateRefundAmount(totalPrice: number, refundRate: number): number {
+  return Math.floor((totalPrice * refundRate) / 100);
+}

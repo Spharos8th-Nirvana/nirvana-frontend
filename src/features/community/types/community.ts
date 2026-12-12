@@ -28,6 +28,8 @@ export type CommunityBoard = {
   name: string;
   allowComment: boolean;
   allowLike: boolean;
+  /** 본문에 사진을 넣을 수 있는 게시판인지 */
+  allowImage: boolean;
   useCategory: boolean;
   canRead: boolean;
   canWrite: boolean;
@@ -112,8 +114,27 @@ export type CommunityComment = {
   hidden: boolean;
   /** 내가 쓴 댓글인지 (수정·삭제 버튼에 씀) */
   mine: boolean;
+  /** 댓글 좋아요 수 */
+  likeCount: number;
+  /** 내가 좋아요를 눌렀는지 (로그인하지 않았으면 false) */
+  likedByMe: boolean;
   replies: CommunityComment[];
 };
+
+/** 댓글 좋아요 켜기(PUT)·끄기(DELETE) 응답. PUT·DELETE /api/v1/comments/{commentUuid}/like */
+export type CommentLikeResponse = {
+  likeCount: number;
+  liked: boolean;
+};
+
+/** 댓글 좋아요 결과 (Server Action → 화면) */
+export type ToggleCommentLikeResult =
+  | { ok: true; likeCount: number; liked: boolean }
+  | { ok: false; message: string; needsLogin?: boolean };
+
+/** 댓글 수정·삭제 결과 (Server Action → 화면) */
+export type ChangeCommentResult =
+  { ok: true } | { ok: false; message: string; needsLogin?: boolean };
 
 /** 글 상태. DRAFT: 임시저장, PUBLISHED: 바로 공개 (예약 공개 SCHEDULED는 아직 API가 받지 않음) */
 export type CommunityPostStatus = "DRAFT" | "PUBLISHED";

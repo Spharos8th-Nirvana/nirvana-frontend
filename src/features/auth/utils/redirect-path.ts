@@ -21,7 +21,7 @@ export function isLoginRequiredPath(pathname: string): boolean {
 /**
  * 로그인 뒤 돌아갈 주소(next)를 우리 사이트 안 주소로만 허용합니다. (Open Redirect 방지)
  * - "/"로 시작해야 하고 "//", "/\"로 시작하면 안 됩니다. (다른 사이트로 이동 가능)
- * - 로그인 화면 자신은 허용하지 않습니다. (무한 반복 방지)
+ * - 로그인 화면과 그 아래 화면(SNS 로그인·비밀번호 찾기)은 허용하지 않습니다. (무한 반복 방지)
  * 허용하지 않으면 null을 돌려줍니다.
  */
 export function getSafeRedirectPath(value: string | undefined): string | null {
@@ -37,7 +37,11 @@ export function getSafeRedirectPath(value: string | undefined): string | null {
   }
 
   // 탭·줄바꿈 등이 섞여 다른 사이트 주소로 바뀌는 경우까지 한 번 더 막습니다.
-  if (url.origin !== BASE_ORIGIN || url.pathname === "/login") {
+  if (
+    url.origin !== BASE_ORIGIN ||
+    url.pathname === "/login" ||
+    url.pathname.startsWith("/login/")
+  ) {
     return null;
   }
   return `${url.pathname}${url.search}${url.hash}`;

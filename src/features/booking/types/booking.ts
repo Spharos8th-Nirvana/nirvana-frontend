@@ -33,6 +33,9 @@ export type BookerInfo = {
   requestNote: string;
 };
 
+/** "회원 정보로 채우기"로 채우는 예약자 칸 (회원 정보에 나이·지역은 없음) */
+export type MemberPrefill = Pick<BookerInfo, "name" | "phone" | "email" | "gender" | "countryCode">;
+
 export type ParticipantInfo = {
   type: ParticipantType;
   /** 필수. DB name NOT NULL */

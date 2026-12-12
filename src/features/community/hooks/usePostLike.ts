@@ -13,6 +13,8 @@ export function usePostLike(postUuid: string, initialLikeCount: number, initialL
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [needsLogin, setNeedsLogin] = useState(false);
+  // 좋아요를 켤 때마다 1씩 늘려 하트 효과를 다시 보여 줍니다. (누르는 즉시, 서버 응답 전)
+  const [likeBurst, setLikeBurst] = useState(0);
 
   // 좋아요 버튼 클릭: 지금 꺼져 있으면 켜기, 켜져 있으면 끄기
   const handleToggleLike = async () => {
@@ -22,6 +24,9 @@ export function usePostLike(postUuid: string, initialLikeCount: number, initialL
     setIsPending(true);
     setErrorMessage(null);
     setNeedsLogin(false);
+    if (!isLiked) {
+      setLikeBurst((count) => count + 1);
+    }
 
     const result = await togglePostLikeAction(postUuid, !isLiked);
     setIsPending(false);
@@ -41,6 +46,7 @@ export function usePostLike(postUuid: string, initialLikeCount: number, initialL
     isPending,
     errorMessage,
     needsLogin,
+    likeBurst,
     handleToggleLike,
   };
 }

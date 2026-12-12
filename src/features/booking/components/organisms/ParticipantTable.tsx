@@ -189,8 +189,8 @@ export default function ParticipantTable({
                         className={cellSelectClass}
                       >
                         <option value="">선택</option>
-                        <option value="MALE">남성</option>
                         <option value="FEMALE">여성</option>
+                        <option value="MALE">남성</option>
                       </SelectField>
                       <ErrorText id={`${id}-gender-error`} message={rowErrors.gender} />
                     </div>

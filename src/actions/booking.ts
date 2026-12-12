@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getAccessToken } from "@/lib/auth/auth-cookies";
 import { ApiError } from "@/lib/api/server-api-client";
 import { createBooking, getCreateBookingErrorMessage } from "@/features/booking/api/booking-api";
+import { isProgramScheduleStarted } from "@/features/program/api/program-api";
 import type { CreateBookingResult } from "@/features/booking/types/booking";
 
 /** 백엔드 CreateBookingRequest 검증과 같은 규칙 (최종 검증은 백엔드) */
@@ -69,6 +70,16 @@ export async function createBookingAction(input: unknown): Promise<CreateBooking
   }
   if (!(await getAccessToken())) {
     return { ok: false, message: "로그인이 필요해요. 로그인한 뒤 다시 예약해 주세요." };
+  }
+
+  // 화면을 오래 열어 둔 사이 회차가 시작했을 수 있어 한 번 더 확인합니다. (확인 실패 시 백엔드 판단에 맡김)
+  const { programUuid, scheduleUuid } = parsed.data.request;
+  const started = await isProgramScheduleStarted(programUuid, scheduleUuid).catch(() => false);
+  if (started) {
+    return {
+      ok: false,
+      message: "이미 시작한 회차라 예약할 수 없어요. 다른 날짜나 시간을 골라 주세요.",
+    };
   }
 
   try {

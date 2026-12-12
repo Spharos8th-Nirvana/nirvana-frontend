@@ -7,15 +7,13 @@ import { sanitizeContentHtml } from "@/lib/sanitize-html";
 import { getPrograms } from "@/features/program/api/program-api";
 import { getReviewListState } from "@/features/review/api/review-list-api";
 import {
+  REVIEW_BOARD_CODE,
   buildReviewDetailHref,
   getReviewOriginProgram,
   resolveReviewListHref,
   type ReviewDetailSearchParams,
 } from "@/features/review/utils/review-links";
 import { formatDate } from "@/shared/utils/format-date";
-
-/** 후기는 커뮤니티의 REVIEW 게시판 글입니다. */
-const REVIEW_BOARD_CODE = "REVIEW";
 
 /**
  * 후기 본문 (에디터가 만든 HTML) 스타일. 팀 설명 글꼴(아리타돋움)에 줄 간격을 넉넉히 두고,
