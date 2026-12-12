@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getOwnedCommunityPost } from "@/dal/community-post";
 import ReviewNotice from "@/features/review/components/molecules/ReviewNotice";
+import { isReviewImageAllowed } from "@/features/review/api/review-api";
 import ReviewWriteTemplate from "@/features/review/components/templates/ReviewWriteTemplate";
 import type { ReviewEditTarget } from "@/features/review/types/review";
 import { REVIEW_BOARD_CODE } from "@/features/review/utils/review-links";
@@ -74,11 +75,20 @@ async function loadEditTarget(postUuid: string): Promise<EditCheck> {
 /** 마이페이지 후기 수정 (로그인, 내가 쓴 후기만) */
 export default async function ReviewEditPage({ params }: ReviewEditPageProps) {
   const { postUuid } = await params;
-  const result = await loadEditTarget(postUuid);
+  const [result, imageUploadEnabled] = await Promise.all([
+    loadEditTarget(postUuid),
+    isReviewImageAllowed(),
+  ]);
 
   if (result.kind !== "ok") {
     return <ReviewNotice {...NOTICES[result.kind]} />;
   }
 
-  return <ReviewWriteTemplate mode="edit" editTarget={result.editTarget} />;
+  return (
+    <ReviewWriteTemplate
+      mode="edit"
+      editTarget={result.editTarget}
+      imageUploadEnabled={imageUploadEnabled}
+    />
+  );
 }

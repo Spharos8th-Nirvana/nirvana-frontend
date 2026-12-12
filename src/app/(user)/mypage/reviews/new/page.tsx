@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { z } from "zod";
 import { getMyBookingDetail } from "@/features/booking/api/my-booking-api";
-import { getWrittenBookingUuids } from "@/features/review/api/review-api";
+import { getWrittenBookingUuids, isReviewImageAllowed } from "@/features/review/api/review-api";
 import ReviewNotice from "@/features/review/components/molecules/ReviewNotice";
 import ReviewWriteTemplate from "@/features/review/components/templates/ReviewWriteTemplate";
 import type { ReviewEligibility } from "@/features/review/types/review";
@@ -85,7 +85,10 @@ const NOTICES = {
  */
 export default async function ReviewWritePage({ searchParams }: ReviewWritePageProps) {
   const { booking, from } = await searchParams;
-  const result = await checkEligibility(typeof booking === "string" ? booking : "");
+  const [result, imageUploadEnabled] = await Promise.all([
+    checkEligibility(typeof booking === "string" ? booking : ""),
+    isReviewImageAllowed(),
+  ]);
 
   if (result.kind !== "ok") {
     return <ReviewNotice {...NOTICES[result.kind]} />;
@@ -96,6 +99,7 @@ export default async function ReviewWritePage({ searchParams }: ReviewWritePageP
       mode="create"
       eligibility={result.eligibility}
       from={parseReviewWriteFrom(from)}
+      imageUploadEnabled={imageUploadEnabled}
     />
   );
 }

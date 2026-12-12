@@ -19,7 +19,7 @@
 
 ## HTML 에디터 (Tiptap)
 
-- 에디터는 커뮤니티 글쓰기와 함께 쓰려고 `src/shared/components/editor/`로 옮겼습니다 (`RichTextEditor`, `RichTextEditorToolbar`). 후기는 `showImagePlaceholder`로 "사진 넣기 (준비 중)" 자리를 보입니다.
+- 에디터는 커뮤니티 글쓰기와 함께 쓰려고 `src/shared/components/editor/`로 옮겼습니다 (`RichTextEditor`, `RichTextEditorToolbar`). 후기 사진은 커뮤니티 글쓰기와 같은 업로드(`features/media/hooks/useEditorImageUpload`)를 씁니다. 후기 게시판의 사진 허용 설정(`GET /api/v1/boards`의 `allowImage`, `api/review-api.ts`의 `isReviewImageAllowed`)이 꺼져 있거나 확인하지 못하면 "사진 넣기 (준비 중)"으로 둡니다. 대표 사진(`thumbnailMediaUuid`)은 등록·수정 때 본문 첫 번째 사진으로 보냅니다(`features/media/utils/content-media.ts`). 사진이 없으면 대표 사진도 없습니다.
 - 에디터 HTML에서 글자만 꺼내는 `getPlainText`도 `src/shared/utils/html-text.ts`로 옮겼습니다.
 
 ## Component layers

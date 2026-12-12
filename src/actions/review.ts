@@ -6,12 +6,33 @@ import { getAccessToken } from "@/lib/auth/auth-cookies";
 import { getOwnedCommunityPost, type OwnedPostResult } from "@/dal/community-post";
 import { createReview, deleteReview, updateReview } from "@/features/review/api/review-api";
 import type { CreateReviewResult, ReviewChangeResult } from "@/features/review/types/review";
+import { getFirstContentMediaUuid } from "@/features/media/utils/content-media";
 import { REVIEW_BOARD_CODE } from "@/features/review/utils/review-links";
 import { createReviewSchema, reviewFormSchema } from "@/features/review/utils/validate-review";
+
+/** 본문 사진 관련 오류 → 화면 문구 (등록·수정 공통). 해당 없으면 null */
+function getImageErrorMessage(error: ApiError): string | null {
+  switch (error.code) {
+    case "IMAGE_NOT_ALLOWED":
+      return "지금은 후기에 사진을 넣을 수 없어요. 사진을 빼고 다시 시도해 주세요.";
+    case "POST_IMAGE_LIMIT_EXCEEDED":
+      return "사진은 50장까지 넣을 수 있어요.";
+    case "MEDIA_NOT_ATTACHABLE":
+    case "INVALID_THUMBNAIL":
+      return "넣을 수 없는 사진이 있어요. 사진을 다시 올려 주세요.";
+    case "MEDIA_SERVICE_UNAVAILABLE":
+      return "사진을 확인하지 못해 저장하지 않았어요. 잠시 뒤 다시 시도해 주세요.";
+    case "POST_IMAGES_CHANGED":
+      return "다른 수정과 겹쳐 저장하지 않았어요. 화면을 새로 고친 뒤 다시 수정해 주세요.";
+  }
+  return null;
+}
 
 /** 백엔드 오류 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
 function getCreateErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
+    const imageMessage = getImageErrorMessage(error);
+    if (imageMessage) return imageMessage;
     if (error.code === "REVIEW_ALREADY_WRITTEN") return "이미 후기를 쓴 예약이에요.";
     if (error.code === "REVIEW_NOT_ELIGIBLE") {
       return "이 예약은 후기를 쓸 수 없어요. 체험을 마친 예약인지 확인해 주세요.";
@@ -36,7 +57,11 @@ export async function createReviewAction(input: unknown): Promise<CreateReviewRe
   }
 
   try {
-    await createReview(parsed.data);
+    // 대표 사진은 본문 첫 번째 사진 (없으면 보내지 않음)
+    await createReview({
+      ...parsed.data,
+      thumbnailMediaUuid: getFirstContentMediaUuid(parsed.data.content),
+    });
     // revalidatePath를 부르지 않습니다. 부르면 지금 화면(후기 작성)이 다시 그려지면서
     // "이미 쓴 예약" 안내로 바뀌어 등록 완료 화면이 사라집니다. 후기 관리는 열 때마다 서버에서 새로 불러옵니다.
     return { ok: true };
@@ -63,6 +88,8 @@ function getNotOwnedMessage(
 /** 수정·삭제 실패 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
 function getChangeErrorMessage(error: unknown, action: "수정" | "삭제"): string {
   if (error instanceof ApiError) {
+    const imageMessage = getImageErrorMessage(error);
+    if (imageMessage) return imageMessage;
     if (error.code === "POST_ALREADY_DELETED") return "이미 삭제된 후기예요.";
     if (error.status === 401) return "로그인이 필요해요. 로그인한 뒤 다시 시도해 주세요.";
     if (error.status === 403) return `내가 쓴 후기만 ${action}할 수 있어요.`;
@@ -101,14 +128,10 @@ export async function updateReviewAction(
       return { ok: false, message: "후기만 여기서 수정할 수 있어요." };
     }
 
-    // 대표 사진은 빼고 보내면 비워지므로, 본문에 그 사진이 남아 있으면 그대로 둡니다.
-    const thumbnailMediaUuid = owned.post.thumbnailMediaUuid;
+    // 대표 사진은 본문 첫 번째 사진으로 맞춥니다. 사진을 모두 빼면 대표 사진도 비워집니다.
     await updateReview(postUuid, {
       ...parsed.data,
-      thumbnailMediaUuid:
-        thumbnailMediaUuid && parsed.data.content.includes(thumbnailMediaUuid)
-          ? thumbnailMediaUuid
-          : undefined,
+      thumbnailMediaUuid: getFirstContentMediaUuid(parsed.data.content),
     });
     // 등록과 같은 이유로 revalidatePath를 부르지 않습니다. (완료 화면 유지, 후기 관리는 열 때마다 새로 불러옴)
     return { ok: true };

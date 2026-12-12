@@ -9,6 +9,7 @@ import type {
   ReviewWritten,
   UpdateReviewRequest,
 } from "@/features/review/types/review";
+import { REVIEW_BOARD_CODE } from "@/features/review/utils/review-links";
 
 /**
  * 마이페이지 후기 API (서버에서만 부름, 로그인 필요). 로그인 토큰은 serverApiRequest가 쿠키에서 꺼내 붙입니다.
@@ -39,6 +40,30 @@ export async function getWrittenBookingUuids(bookingUuids: string[]): Promise<Se
   }
 
   return written;
+}
+
+/** 게시판 목록 응답 중 사진 허용 여부만 (GET /api/v1/boards) */
+type BoardImageSetting = {
+  code: string;
+  allowImage: boolean;
+};
+
+/**
+ * 후기 게시판이 본문 사진을 받는지. 게시판 설정(allowImage)은 관리자가 정합니다.
+ * 확인하지 못하면 false (사진 넣기를 "준비 중"으로 둠)
+ */
+export async function isReviewImageAllowed(): Promise<boolean> {
+  try {
+    const boards = await serverApiData<BoardImageSetting[]>("/api/v1/boards");
+    return boards.some((board) => board.code === REVIEW_BOARD_CODE && board.allowImage);
+  } catch (error) {
+    // 서버 터미널에만 남깁니다. (서버 주소는 남기지 않음)
+    console.error(
+      "[review] 후기 게시판 사진 설정을 확인하지 못했습니다.",
+      error instanceof ApiError ? { status: error.status, code: error.code } : String(error),
+    );
+    return false;
+  }
 }
 
 /** 후기 등록. 예약 한 건에 하나만 쓸 수 있습니다. */
