@@ -1,16 +1,19 @@
 /**
- * 후기 작성 타입.
- * DB nirvana_community.reviewEligibilities(작성 자격), posts(제목·내용), reviewDetails(예약 연결)를 참고했습니다.
- * 실제 요청·응답 타입은 후기 API(Swagger) 확정 후 맞춥니다.
+ * 후기 타입. 후기 API(community 서비스) 응답 칸 이름을 그대로 씁니다.
+ * - 작성: POST /api/v1/reviews
+ * - 내가 쓴 후기: GET /api/v1/reviews/me
+ * - 작성 여부: GET /api/v1/reviews/written
+ * 시각은 UTC + Z로 옵니다.
  */
 
-/** 후기 작성 자격 = 체험을 마친 예약 하나. DB reviewEligibilities 칸 이름을 그대로 씁니다. */
+/**
+ * 후기를 쓸 수 있는 예약 하나. 작성 가능 목록 API가 따로 없어서 페이지가
+ * "내 예약 중 체험 완료(COMPLETED)" + "아직 후기를 쓰지 않음(written=false)"으로 만듭니다.
+ */
 export type ReviewEligibility = {
   bookingUuid: string;
   templeName: string;
   programTitle: string;
-  /** 후기 작성 시각. null이면 아직 쓸 수 있습니다. */
-  consumedAt: string | null;
 };
 
 /** 입력값. content는 에디터가 만든 HTML입니다. */
@@ -21,24 +24,52 @@ export type ReviewFormValues = {
 
 export type ReviewFormErrors = Partial<Record<keyof ReviewFormValues, string>>;
 
-/** 후기 등록 요청 */
+/** 후기 등록 요청. 사찰·프로그램은 보내지 않고 백엔드가 작성 자격에서 가져옵니다. */
 export type CreateReviewRequest = ReviewFormValues & {
   bookingUuid: string;
 };
 
-/** not-eligible: 쓸 수 없는 예약(없음, 이미 씀) / error: 그 밖의 오류 */
-export type CreateReviewResult = { ok: true } | { ok: false; reason: "not-eligible" | "error" };
-
-/** 내가 쓴 후기 하나. DB posts(제목·내용·작성일) + reviewDetails(예약 연결) 기준. 사찰명·체험명을 어떻게 받을지는 API 확정 후 맞춥니다. */
-export type MyReview = {
+/** 후기 등록 응답 (화면에서 쓰는 칸만) */
+export type CreateReviewResponse = {
   postUuid: string;
   bookingUuid: string;
+  templeUuid: string;
+  programUuid: string;
+};
+
+/** 후기 등록 결과 (화면 문구는 서버에서 정함) */
+export type CreateReviewResult = { ok: true } | { ok: false; message: string };
+
+/** 내가 쓴 후기 한 줄. 본문과 사찰·프로그램 이름은 오지 않습니다. 최근에 쓴 순서로 옵니다. */
+export type MyReviewSummary = {
+  postUuid: string;
+  title: string;
+  thumbnailMediaUuid: string | null;
+  thumbnailUrl: string | null;
+  createdAt: string;
+  /** 관리자가 숨긴 후기 */
+  hidden: boolean;
+  bookingUuid: string;
+  templeUuid: string;
+  programUuid: string;
+};
+
+/** 화면에 보여 줄 내가 쓴 후기. 사찰·프로그램 이름은 페이지가 내 예약 목록에서 찾아 붙입니다. */
+export type MyReview = {
+  postUuid: string;
+  title: string;
   templeName: string;
   programTitle: string;
-  title: string;
-  /** 정제된 HTML */
-  content: string;
   createdAt: string;
+  hidden: boolean;
+  /** 후기 상세 주소 */
+  href: string;
+};
+
+/** 예약별 후기 작성 여부. 삭제한 후기도 쓴 것으로 봅니다. */
+export type ReviewWritten = {
+  bookingUuid: string;
+  written: boolean;
 };
 
 /** 후기 작성 화면에 어디서 들어왔는지 (뒤로 가기·취소가 돌아갈 곳) */

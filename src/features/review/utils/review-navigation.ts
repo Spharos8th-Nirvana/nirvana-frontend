@@ -20,8 +20,3 @@ export function getReviewBackLink(from: ReviewWriteFrom, bookingUuid: string) {
 
   return { href: "/mypage/reviews", label: "후기 관리로" };
 }
-
-/** "2026-11-16T10:20:00" → "2026.11.16" */
-export function formatReviewDate(dateTime: string): string {
-  return dateTime.slice(0, 10).replaceAll("-", ".");
-}
