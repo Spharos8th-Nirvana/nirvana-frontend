@@ -48,7 +48,7 @@ export default function FavoriteToast() {
       : null;
 
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+var(--floating-nav-offset,0px))] z-50 flex justify-center px-4">
       {notice && (
         <div
           key={notice.at}
