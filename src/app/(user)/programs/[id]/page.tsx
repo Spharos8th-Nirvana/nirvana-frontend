@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getProgramDetail, getPrograms } from "@/features/program/api/program-api";
 import { toProgram } from "@/features/program/utils/program-mapper";
 import {
@@ -16,6 +17,7 @@ import {
   sortTimetable,
 } from "@/features/program/utils/timetable";
 import PageHero from "@/shared/components/layout/PageHero";
+import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { formatWon } from "@/shared/utils/format";
 
 import BackToListLink from "@/features/program/components/molecules/BackToListLink";
@@ -68,6 +70,8 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
   }
 
   const { program, schedules } = detail;
+  // 찜 상태 (로그인하지 않았거나 못 불러오면 빈 하트). 다른 조회와 함께 진행되도록 먼저 시작합니다.
+  const favoritedPromise = getFavoritedUuids("PROGRAM", [program.id]);
 
   // 2단계에서 돌아왔다면 이전 선택을 이어서 보여줍니다. 맞지 않는 값은 무시합니다.
   const initialSchedule = schedules.find(
@@ -126,6 +130,8 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
   // 회차 시작 시각 (하루 여러 회차 프로그램 안내용)
   const sessionStartTimes = [...new Set(schedules.map((schedule) => schedule.startTime))].sort();
 
+  const isFavorited = (await favoritedPromise).includes(program.id);
+
   const stay = formatStay(program.nights);
   const programTitle = `${program.temple} ${program.name}`;
   const highlights = [
@@ -144,9 +150,14 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
       />
 
       <section className="mx-auto max-w-[1200px] px-6 py-12 md:px-10">
-        {/* 보던 목록으로 돌아가기 */}
-        <div className="mb-8">
+        {/* 보던 목록으로 돌아가기 + 찜하기 (사찰 상세와 같은 자리) */}
+        <div className="mb-8 flex items-center justify-between gap-4">
           <BackToListLink />
+          <FavoriteButton
+            variant="labeled"
+            target={{ targetType: "PROGRAM", targetUuid: program.id, name: program.name }}
+            initialFavorited={isFavorited}
+          />
         </div>
 
         {/* 프로그램 기본 정보 */}
