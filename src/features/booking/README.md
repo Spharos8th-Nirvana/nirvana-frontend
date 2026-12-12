@@ -26,8 +26,10 @@
 - 상태 이름, 상태 탭, 날짜·인원·전화번호 표시는 `utils/booking-status.ts`에 모았습니다. 미참석(`NOSHOW`)은 탭 없이 '전체'에서만 보입니다.
 - `components/molecules/BookingStatusBadge`: 목록과 상세 패널이 함께 쓰는 상태 배지
 - `components/organisms/MyBookingList`: 예약 목록. 줄 어디를 눌러도 상세 패널이 열립니다.
-- `components/organisms/MyBookingDetailPanel`: 오른쪽에서 밀려 나오는 예약 상세 패널(읽기 전용). 열릴 때 상세를 불러오고, 불러오는 중·실패 안내를 보여 줍니다. 후기 작성은 후기 작성 화면으로 연결(`from=bookings`)했고, 예약 취소는 자리만 있습니다.
+- `components/organisms/MyBookingDetailPanel`: 오른쪽에서 밀려 나오는 예약 상세 패널(읽기 전용). 열릴 때 상세를 불러오고, 불러오는 중·실패 안내를 보여 줍니다. 후기 작성은 후기 작성 화면으로 연결(`from=bookings`)했습니다.
 - `components/molecules/ResumePaymentButton`: 결제 대기 예약의 결제하기. 결제 준비(`preparePaymentAction`) → Toss 카드 결제창으로 이어 갑니다(예약 신청은 건너뜀). 예약 상세를 불러온 뒤에 누를 수 있고, 결제창에 예약자 이름·전화번호를 채웁니다. 결제 요청 키는 패널이 열려 있는 동안 하나만 씁니다. 결제 기한이 지났는지는 백엔드가 판단합니다(`BOOKING_NOT_PAYABLE` 문구).
+- `components/molecules/CancelBookingForm`: 예약 확정 예약의 예약 취소. 버튼을 누르면 확인 단계(오늘 취소 시 환불률·예상 환불 금액, 취소 사유 필수 255자 이하)가 열리고, "예약 취소하기"를 눌러야 취소합니다. 환불 안내는 예약 상세의 `refundGuide`(취소할 수 있는 예약에만 옴)를 쓰고, 최종 환불 금액은 취소 응답 값을 보여 줍니다. 취소하면 패널과 목록의 상태가 바로 '취소'로 바뀝니다.
+  - `src/actions/my-booking.ts`의 `cancelMyBookingAction` → `api/my-booking-api.ts`의 `cancelMyBooking`: `POST /api/v1/bookings/{bookingUuid}/cancel`(`cancelReason`). 실제 카드 환불은 결제 서버가 처리합니다. 결제 대기 예약 취소는 화면에 두지 않았습니다(결제 기한이 지나면 자동 취소).
 - `components/templates/MyBookingsTemplate`: 상태 탭, 목록, 상세 패널을 묶고 고른 탭과 열린 예약을 기억합니다.
 - 화면 조립은 `app/(user)/mypage/page.tsx`가 맡습니다. 주소에 `?booking=예약번호`가 있으면 그 예약의 상세 패널을 연 채로 시작하고, 패널을 닫으면 주소를 `/mypage`로 정리합니다 (후기 작성에서 돌아올 때). 로그인하지 않았거나 목록을 불러오지 못하면 안내를 보여 줍니다.
 

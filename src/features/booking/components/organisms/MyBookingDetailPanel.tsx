@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BookingStatusBadge from "@/features/booking/components/molecules/BookingStatusBadge";
+import CancelBookingForm from "@/features/booking/components/molecules/CancelBookingForm";
 import ResumePaymentButton from "@/features/booking/components/molecules/ResumePaymentButton";
 import { getMyBookingDetailAction } from "@/actions/my-booking";
 import type {
@@ -18,7 +19,7 @@ import {
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { formatWon } from "@/shared/utils/format";
 
-/** 상태별 다음 행동 버튼. 결제하기·후기 작성은 연결했고, 예약 취소는 다음 Issue에서 연결하므로 지금은 비활성입니다. */
+/** 상태별 다음 행동 버튼 (결제 대기 → 결제하기, 예약 확정 → 예약 취소, 체험 완료 → 후기 작성) */
 const statusActionLabels: Partial<Record<BookingStatus, string>> = {
   PENDING_PAYMENT: "결제하기",
   CONFIRMED: "예약 취소",
@@ -29,6 +30,8 @@ type MyBookingDetailPanelProps = {
   /** 목록에서 고른 예약. 제목·상태는 바로 보여 주고, 나머지는 상세를 불러와서 보여 줍니다. */
   booking: MyBookingSummary;
   onClose: () => void;
+  /** 패널에서 예약 상태를 바꿨을 때(예약 취소) 목록에도 알려 줍니다. */
+  onStatusChange: (bookingUuid: string, status: BookingStatus) => void;
 };
 
 /**
@@ -36,11 +39,20 @@ type MyBookingDetailPanelProps = {
  * 오른쪽에서 밀려 나오고, 닫기·패널 밖·Esc를 누르면 다시 밀려 들어간 뒤 사라집니다.
  * 열릴 때 예약 상세(예약번호·금액·예약자·참가자)를 서버에서 불러옵니다.
  */
-export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDetailPanelProps) {
+export default function MyBookingDetailPanel({
+  booking,
+  onClose,
+  onStatusChange,
+}: MyBookingDetailPanelProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isClosing, setIsClosing] = useState(false);
   // null이면 불러오는 중입니다.
   const [result, setResult] = useState<MyBookingDetailResult | null>(null);
+  // 이 패널에서 취소를 마치면 환불 안내를 보여 줍니다.
+  const [cancelResult, setCancelResult] = useState<{
+    refundRate: number;
+    refundAmount: number;
+  } | null>(null);
 
   useEffect(() => {
     // 응답이 오기 전에 패널이 닫히면 결과를 버립니다.
@@ -91,7 +103,8 @@ export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDeta
     };
   }, [requestClose]);
 
-  const actionLabel = statusActionLabels[booking.status];
+  const status: BookingStatus = cancelResult ? "CANCELED" : booking.status;
+  const actionLabel = statusActionLabels[status];
 
   const detail = result?.ok ? result.booking : null;
   const detailRows = detail
@@ -141,7 +154,7 @@ export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDeta
                 {booking.programTitle}
               </h2>
               <div className="mt-3">
-                <BookingStatusBadge status={booking.status} />
+                <BookingStatusBadge status={status} />
               </div>
             </div>
             <button
@@ -205,10 +218,27 @@ export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDeta
           )}
         </div>
 
+        {/* 취소를 마친 뒤의 안내 */}
+        {cancelResult && (
+          <footer role="status" className="border-t border-border px-6 py-4 text-center">
+            <p className="font-bold text-ink">예약을 취소했어요.</p>
+            <p className="mt-1 text-sm text-muted">
+              {cancelResult.refundAmount > 0
+                ? `환불 예정 금액 ${formatWon(cancelResult.refundAmount)} (${cancelResult.refundRate}%)`
+                : "환불되는 금액은 없어요."}
+            </p>
+            {cancelResult.refundAmount > 0 && (
+              <p className="mt-1 text-xs text-muted">
+                결제한 카드로 돌려드려요. 카드사에 따라 며칠 걸릴 수 있어요.
+              </p>
+            )}
+          </footer>
+        )}
+
         {/* 상태에 맞는 다음 행동 버튼. 패널 아래쪽에 고정됩니다. */}
         {actionLabel && (
           <footer className="border-t border-border px-6 py-4">
-            {booking.status === "COMPLETED" ? (
+            {status === "COMPLETED" ? (
               // 후기 작성 화면으로 이동합니다. from=bookings: 뒤로 가기를 누르면 이 패널이 열린 예약 내역으로 돌아옵니다.
               <Link
                 href={`/mypage/reviews/new?booking=${booking.bookingUuid}&from=bookings`}
@@ -216,18 +246,21 @@ export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDeta
               >
                 {actionLabel}
               </Link>
-            ) : booking.status === "PENDING_PAYMENT" ? (
+            ) : status === "PENDING_PAYMENT" ? (
               <ResumePaymentButton
                 bookingUuid={booking.bookingUuid}
                 contact={detail?.contact ?? null}
               />
             ) : (
-              <>
-                <button type="button" disabled className={`${primaryButtonClassName} w-full`}>
-                  {actionLabel}
-                </button>
-                <p className="mt-2 text-center text-xs text-muted">준비 중인 기능이에요.</p>
-              </>
+              <CancelBookingForm
+                bookingUuid={booking.bookingUuid}
+                totalPrice={detail?.totalPrice ?? 0}
+                refundGuide={detail?.refundGuide ?? null}
+                onCanceled={(nextResult) => {
+                  setCancelResult(nextResult);
+                  onStatusChange(booking.bookingUuid, "CANCELED");
+                }}
+              />
             )}
           </footer>
         )}
