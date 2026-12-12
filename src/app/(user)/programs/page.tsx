@@ -1,7 +1,7 @@
 import { searchProgramsAction } from "@/actions/program-list";
 import ProgramFilter from "@/features/program/components/organisms/ProgramFilter";
 import ProgramFilterSidebar from "@/features/program/components/organisms/ProgramFilterSidebar";
-import ProgramResultsSearch from "@/features/program/components/organisms/ProgramResultsSearch";
+import ProgramSearchBar from "@/features/program/components/organisms/ProgramSearchBar";
 import { parseProgramListFilters } from "@/features/program/utils/filter-options";
 import { getRegions } from "@/features/temple/api/temple-api";
 import PageHero from "@/shared/components/layout/PageHero";
@@ -31,7 +31,7 @@ export default async function ProgramsPage({ searchParams }: ProgramsPageProps) 
             <p className="font-section-description mt-3 text-sm text-muted">지역, 날짜, 인원, 가격, 1박/당일을 선택하세요.</p>
           </div>
           <div className="mt-8 md:mt-10">
-            <ProgramResultsSearch key={searchKey} initialValues={filters} />
+            <ProgramSearchBar key={searchKey} initialValues={filters} collapsible />
           </div>
         </section>
         <section id="program-results" className="scroll-mt-24 grid gap-8 md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-10">
