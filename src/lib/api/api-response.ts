@@ -17,6 +17,50 @@ export type PageResponse<T> = {
   totalPages: number;
 };
 
+/** 백엔드 무한 스크롤 목록 응답. hasNext가 false면 nextCursor는 null */
+export type CursorResponse<T> = {
+  content: T[];
+  nextCursor: string | null;
+  hasNext: boolean;
+};
+
+/** 커서 방식으로 바뀌기 전 서버가 주는 응답도 받을 수 있게 둘 다 허용합니다. */
+type CursorOrPageResponse<T> = Partial<CursorResponse<T>> &
+  Partial<Pick<PageResponse<T>, "totalElements">> & { content: T[] };
+
+/**
+ * 커서 목록을 nextCursor로 끝까지 이어 받습니다. (요청 maxRequests번까지)
+ * 예전 페이지 응답(hasNext 없음)이면 첫 묶음만 받고 멈춥니다.
+ * complete: 목록 끝까지 받았으면 true
+ */
+export async function serverApiCursorAll<T>(
+  path: string,
+  query: URLSearchParams,
+  maxRequests: number,
+): Promise<{ items: T[]; complete: boolean }> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+
+  for (let request = 0; request < maxRequests; request += 1) {
+    const requestQuery = new URLSearchParams(query);
+    if (cursor) {
+      requestQuery.set("cursor", cursor);
+    }
+    const page = await serverApiData<CursorOrPageResponse<T>>(`${path}?${requestQuery.toString()}`);
+    items.push(...page.content);
+
+    if (page.hasNext === undefined) {
+      return { items, complete: page.totalElements === page.content.length };
+    }
+    if (!page.hasNext || !page.nextCursor) {
+      return { items, complete: !page.hasNext };
+    }
+    cursor = page.nextCursor;
+  }
+
+  return { items, complete: false };
+}
+
 /** 백엔드에 요청하고 응답 껍데기를 벗겨 data만 돌려줍니다. */
 export async function serverApiData<T>(path: string): Promise<T> {
   const body = await serverApiRequest<ApiResponse<T>>(path);
