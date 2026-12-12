@@ -4,14 +4,18 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Program } from "@/features/program/types/program";
+import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { formatWon } from "@/shared/utils/format";
 
 type PopularProgramsProps = {
   programs: Program[];
+  /** 로그인한 사람이 찜한 프로그램 uuid (하트 처음 상태) */
+  favoriteProgramUuids: string[];
 };
 
-export function PopularPrograms({ programs }: PopularProgramsProps) {
-  const [favoritePrograms, setFavoritePrograms] = useState<string[]>([]);
+export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgramsProps) {
+  // 분류를 바꿔 카드가 다시 그려져도 하트 상태가 유지되도록 여기서 기억합니다.
+  const [favoriteUuids, setFavoriteUuids] = useState(() => new Set(favoriteProgramUuids));
   const [selectedCategory, setSelectedCategory] = useState("전체");
 
   // 분류 버튼은 받은 프로그램에 실제로 있는 분류만 보여 줍니다.
@@ -92,34 +96,18 @@ export function PopularPrograms({ programs }: PopularProgramsProps) {
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
 
-                  <button
-                    type="button"
-                    aria-label="찜하기"
-                    aria-pressed={favoritePrograms.includes(program.id)}
-                    onClick={() => {
-                      setFavoritePrograms((current) =>
-                        current.includes(program.id)
-                          ? current.filter((id) => id !== program.id)
-                          : [...current, program.id],
-                      );
-                    }}
-                    className={`absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(15,26,21,0.25)] shadow-sm backdrop-blur-sm transition-transform duration-200 hover:scale-110 active:scale-95 ${
-                      favoritePrograms.includes(program.id) ? "text-[#D76855]" : "text-white"
-                    }`}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      className="h-5 w-5"
-                      fill={favoritePrograms.includes(program.id) ? "currentColor" : "none"}
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5a5.5 5.5 0 0 0 1-8.9Z" />
-                    </svg>
-                  </button>
+                  <FavoriteButton
+                    target={{ targetType: "PROGRAM", targetUuid: program.id, name: program.name }}
+                    initialFavorited={favoriteUuids.has(program.id)}
+                    onFavoritedChange={(favorited) =>
+                      setFavoriteUuids((current) => {
+                        const next = new Set(current);
+                        if (favorited) next.add(program.id);
+                        else next.delete(program.id);
+                        return next;
+                      })
+                    }
+                  />
 
                   <span className="absolute left-3 top-3 rounded bg-background px-3 py-1 text-xs text-primary">
                     {program.category}

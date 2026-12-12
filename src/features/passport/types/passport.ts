@@ -1,6 +1,8 @@
 /** 지도와 노트에서 쓰는 7개 지역 묶음. DB의 시·도 코드(regions.code)를 화면에서 이 묶음으로 모읍니다. */
-export type PassportRegionGroup =
-  "capital" | "gangwon" | "chung" | "jeolla" | "gbuk" | "gnam" | "jeju";
+import type { KoreaRegionGroup } from "@/shared/data/korea-map";
+
+/** 패스포트 지역 묶음 (공통 지도 데이터의 7개 묶음과 같음) */
+export type PassportRegionGroup = KoreaRegionGroup;
 
 /**
  * 받은 스탬프 한 장. DB nirvana_passport_query.stampCards 모양을 따릅니다.

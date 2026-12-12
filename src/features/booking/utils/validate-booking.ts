@@ -1,15 +1,13 @@
-import type {
-  BookerInfo,
-  BookingTerm,
-  ParticipantInfo,
-} from "@/features/booking/types/booking";
+import type { BookerInfo, BookingTerm, ParticipantInfo } from "@/features/booking/types/booking";
 
 /**
  * 예약 정보 입력값 검사(화면용).
  * 사용자가 빠르게 고칠 수 있도록 돕는 검사이며, 최종 검증은 Backend가 합니다.
  */
 
-export const NAME_MAX_LENGTH = 50;
+/** 이름 길이. 백엔드 예약 신청 규칙(2~20자)과 같습니다. */
+export const NAME_MIN_LENGTH = 2;
+export const NAME_MAX_LENGTH = 20;
 export const REGION_MAX_LENGTH = 50;
 export const EMAIL_MAX_LENGTH = 255;
 export const REQUEST_NOTE_MAX_LENGTH = 200;
@@ -46,6 +44,10 @@ function validateName(value: string): string | undefined {
 
   if (!trimmed) {
     return "이름을 입력해 주세요.";
+  }
+
+  if (trimmed.length < NAME_MIN_LENGTH || trimmed.length > NAME_MAX_LENGTH) {
+    return `이름은 ${NAME_MIN_LENGTH}~${NAME_MAX_LENGTH}자로 입력해 주세요.`;
   }
 
   return NAME_PATTERN.test(trimmed)

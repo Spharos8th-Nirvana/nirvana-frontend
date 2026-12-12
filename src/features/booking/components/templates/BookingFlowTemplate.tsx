@@ -3,6 +3,8 @@
 // 화면 상태 관리와 브라우저 이탈 이벤트 처리를 위한 React Hook
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { createBookingAction } from "@/actions/booking";
+import { preparePaymentAction } from "@/actions/payment";
 import BookerInfoForm from "@/features/booking/components/organisms/BookerInfoForm";
 import BookingSummary from "@/features/booking/components/organisms/BookingSummary";
 // 예약 진행 단계 표시(2단계와 3단계 전환에 사용)
@@ -16,6 +18,7 @@ import PaymentSummary from "../organisms/PaymentSummary";
 
 import ParticipantTable from "@/features/booking/components/organisms/ParticipantTable";
 import TermsAgreement from "@/features/booking/components/organisms/TermsAgreement";
+import { tossPaymentErrorMessages, useTossPayment } from "@/features/booking/hooks/useTossPayment";
 
 import type {
   BookerInfo,
@@ -25,8 +28,10 @@ import type {
   ParticipantInfo,
   RefundRule,
 } from "@/features/booking/types/booking";
+import { toCreateBookingRequest } from "@/features/booking/utils/booking-request";
 import {
   hasBookingErrors,
+  toPhoneDigits,
   validateBooking,
   type BookerField,
   type BookingErrors,
@@ -113,8 +118,16 @@ export default function BookingFlowTemplate({
   // 처음에는 아무 결제수단도 선택하지 않은 상태
   const [paymentMethod, setPaymentMethod] = useState<BookingPaymentMethod | null>(null);
 
-  // 실제 결제 연동이 없으므로 버튼 클릭 시 안내 메시지를 관리
+  // 예약 신청·결제 준비가 실패했을 때 보여 줄 안내
   const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+  // 결제하기를 누른 뒤 결제창이 열릴 때까지 (두 번 누르기 방지)
+  const [isPreparing, setIsPreparing] = useState(false);
+  // 만들어진 결제대기 예약. 결제창을 닫고 다시 결제해도 이 예약을 그대로 씁니다.
+  const [bookingUuid, setBookingUuid] = useState<string | null>(null);
+  // 같은 예약·결제 시도 동안 계속 쓰는 요청 키. 다시 눌러도 예약·결제가 하나만 생깁니다.
+  const bookingKeyRef = useRef<string | null>(null);
+  const paymentKeyRef = useRef<string | null>(null);
+  const { requestCardPayment, isRequesting, error: tossError } = useTossPayment();
 
   // 단계가 바뀔 때 이동할 위치(흐름 영역 맨 위)와 포커스를 받을 제목
   const flowTopRef = useRef<HTMLDivElement>(null);
@@ -142,8 +155,9 @@ export default function BookingFlowTemplate({
 
   // 입력한 정보가 있는 경우 브라우저 이탈 경고를 등록
   useEffect(() => {
-    // 입력한 정보가 없다면 경고를 등록하지 않음
-    if (!hasUnsavedInput) {
+    // 입력한 정보가 없거나, 예약이 이미 만들어졌다면 경고를 등록하지 않음
+    // (예약이 만들어진 뒤에는 Toss가 결제 결과 화면으로 페이지를 옮기므로, 경고가 뜨면 결제 승인이 막힘)
+    if (!hasUnsavedInput || bookingUuid) {
       return;
     }
     // 입력한 정보가 사라지는 것을 방지하기 위해 브라우저 이탈을 취소
@@ -156,7 +170,7 @@ export default function BookingFlowTemplate({
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [hasUnsavedInput]);
+  }, [hasUnsavedInput, bookingUuid]);
 
   // 단계가 바뀌면 흐름 영역 맨 위로 이동하고, 단계 제목에 포커스를 줍니다.
   // 키보드·화면 낭독기 사용자도 화면이 바뀐 것을 알 수 있습니다.
@@ -258,15 +272,17 @@ export default function BookingFlowTemplate({
     if (!canSubmit) {
       return;
     }
-    // 예약 API 연동은 이번 범위가 아닙니다.
-    // 개인정보가 포함되므로 콘솔이나 주소(URL)에 남기지 않습니다.
+    // 개인정보가 포함되므로 콘솔이나 주소(URL)에 남기지 않습니다. 예약 신청은 3단계 결제하기에서 합니다.
     setSubmitted(true);
     shouldFocusStepRef.current = true;
     setCurrentStep(3);
   };
 
-  // 이전 단계로 돌아가는 함수
+  // 이전 단계로 돌아가는 함수. 예약이 이미 만들어졌으면 입력을 바꿔도 반영되지 않으므로 돌아가지 않습니다.
   const handleBackToInfo = () => {
+    if (bookingUuid) {
+      return;
+    }
     setSubmitted(false);
     shouldFocusStepRef.current = true;
     setCurrentStep(2);
@@ -288,13 +304,63 @@ export default function BookingFlowTemplate({
     setPaymentNotice(null);
   };
 
-  // 결제 API를 호출하지 않고 준비 중이라는 안내판 표시
-  const handlePaymentSubmit = () => {
-    if (!paymentMethod) {
+  /**
+   * 결제하기: 예약 신청 → 결제 준비 → Toss 결제창.
+   * 예약은 한 번만 만들고, 결제창을 닫았다가 다시 눌러도 같은 예약·같은 요청 키로 다시 준비합니다.
+   */
+  const handlePaymentSubmit = async () => {
+    if (paymentMethod !== "CARD" || isPreparing || isRequesting) {
       return;
     }
-    setPaymentNotice("실제 결제 기능은 아직 연결되지 않았어요. 결제 연동을 준비 중입니다.");
+    setIsPreparing(true);
+    setPaymentNotice(null);
+
+    try {
+      let currentBookingUuid = bookingUuid;
+      if (!currentBookingUuid) {
+        bookingKeyRef.current ??= crypto.randomUUID();
+        const created = await createBookingAction({
+          request: toCreateBookingRequest({
+            selection,
+            booker,
+            participants: effectiveParticipants,
+            agreedTermIds,
+          }),
+          idempotencyKey: bookingKeyRef.current,
+        });
+        if (!created.ok) {
+          setPaymentNotice(created.message);
+          return;
+        }
+        currentBookingUuid = created.bookingUuid;
+        setBookingUuid(currentBookingUuid);
+      }
+
+      paymentKeyRef.current ??= crypto.randomUUID();
+      const prepared = await preparePaymentAction({
+        bookingUuid: currentBookingUuid,
+        idempotencyKey: paymentKeyRef.current,
+      });
+      if (!prepared.ok) {
+        setPaymentNotice(prepared.message);
+        return;
+      }
+
+      // 결제창으로 넘어가면 Toss가 성공·실패 주소로 화면을 옮깁니다.
+      await requestCardPayment({
+        ...prepared.payment,
+        customerName: booker.name.trim(),
+        customerMobilePhone: toPhoneDigits(booker.phone),
+        customerEmail: booker.email.trim() || undefined,
+      });
+    } catch {
+      setPaymentNotice("결제를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setIsPreparing(false);
+    }
   };
+
+  const paymentMessage = paymentNotice ?? (tossError ? tossPaymentErrorMessages[tossError] : null);
 
   return (
     <div ref={flowTopRef} className="scroll-mt-24 space-y-12">
@@ -311,11 +377,16 @@ export default function BookingFlowTemplate({
         // 입력한 정보가 있다면 이동 전에 확인창 표시
         onBeforeNavigate={handleBeforeEdit}
         // 3단계에서 '예약 정보 입력'을 누르면 화면 안에서 2단계로 돌아감
-        onStepClick={(step) => {
-          if (step === 2) {
-            handleBackToInfo();
-          }
-        }}
+        // 예약이 만들어진 뒤에는 입력을 바꿀 수 없어 '변경' 버튼을 숨깁니다.
+        onStepClick={
+          bookingUuid
+            ? undefined
+            : (step) => {
+                if (step === 2) {
+                  handleBackToInfo();
+                }
+              }
+        }
       />
       {/* 현재 단계가 2이면 예약 정보를 입력하고, 3이면 결제 확인 화면 보여줌 */}
       {currentStep === 2 ? (
@@ -372,7 +443,9 @@ export default function BookingFlowTemplate({
             />
 
             <div className="rounded-lg bg-subtle p-6">
-              <h2 className="font-section-title font-normal text-ink">개인정보는 안전하게 보호됩니다.</h2>
+              <h2 className="font-section-title font-normal text-ink">
+                개인정보는 안전하게 보호됩니다.
+              </h2>
               <p className="font-section-description mt-3 text-sm leading-6 text-muted">
                 입력한 정보는 예약 진행과 사찰 안내를 위해 사용되며, 예약 내역에서 확인할 수
                 있습니다.
@@ -400,11 +473,18 @@ export default function BookingFlowTemplate({
 
             <PaymentMethodSelector value={paymentMethod} onChange={handlePaymentMethodChange} />
 
-            {/* 수정이 필요하면 2단계로 돌아갑니다. */}
-            <button type="button" onClick={handleBackToInfo} className={backActionClass}>
-              <span aria-hidden="true">←</span>
-              예약 정보 입력으로 돌아가기
-            </button>
+            {/* 수정이 필요하면 2단계로 돌아갑니다. 예약이 만들어진 뒤에는 바꿀 수 없어 안내만 합니다. */}
+            {bookingUuid ? (
+              <p className="rounded-md bg-subtle px-4 py-3 text-sm leading-6 text-ink">
+                결제를 기다리는 예약이 만들어졌어요. 예약 정보는 바꿀 수 없고, 결제하기를 다시
+                누르면 같은 예약으로 결제를 이어 가요.
+              </p>
+            ) : (
+              <button type="button" onClick={handleBackToInfo} className={backActionClass}>
+                <span aria-hidden="true">←</span>
+                예약 정보 입력으로 돌아가기
+              </button>
+            )}
           </div>
 
           {/* 오른쪽: 결제 금액과 결제 버튼 */}
@@ -412,8 +492,9 @@ export default function BookingFlowTemplate({
             <PaymentSummary
               selection={selection}
               paymentMethod={paymentMethod}
-              onSubmit={handlePaymentSubmit}
-              noticeMessage={paymentNotice}
+              onSubmit={() => void handlePaymentSubmit()}
+              pending={isPreparing || isRequesting}
+              noticeMessage={paymentMessage}
             />
           </aside>
         </div>

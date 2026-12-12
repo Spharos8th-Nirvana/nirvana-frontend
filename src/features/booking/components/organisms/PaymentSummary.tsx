@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { BookingPaymentMethod, BookingSelection } from "@/features/booking/types/booking";
 import { formatWon } from "@/shared/utils/format";
 import Button from "@/shared/components/ui/Button";
@@ -10,26 +9,25 @@ type PaymentSummaryProps = {
   paymentMethod: BookingPaymentMethod | null;
   /** 결제하기 버튼 클릭 시 상위 Template에 전달 */
   onSubmit: () => void;
-  /** 결제 버튼 클릭 후 표시할 안내 메시지 */
+  /** 예약 신청·결제 준비·결제창 여는 중 (버튼 잠금) */
+  pending: boolean;
+  /** 예약 신청·결제 준비가 실패했을 때 표시할 안내 메시지 */
   noticeMessage: string | null;
 };
 
 /**
  * 결제 금액 및 결제 버튼 Organism
  * - 인원별 금액과 최종 결제 금액을 표시합니다.
- * - 결제수단이 선택된 경우에만 버튼을 활성화합니다.
- * - 실제 결제 요청이나 PG 연동은 담당하지 않습니다.
+ * - 카드 결제를 선택한 경우에만 버튼을 활성화합니다. (가상계좌는 준비 중)
+ * - 예약 신청·결제 요청은 상위 Template이 합니다. 이 영역은 보여 주기만 합니다.
  */
 export default function PaymentSummary({
   selection,
   paymentMethod,
   onSubmit,
+  pending,
   noticeMessage,
 }: PaymentSummaryProps) {
-  // Figma 결제 전 확인 체크박스의 화면 상태입니다.
-  // 필수 동의 여부는 아직 확정되지 않았으므로 버튼 활성 조건에는 포함하지 않습니다.
-  const [noticeChecked, setNoticeChecked] = useState(false);
-
   // 성인과 청소년의 인원별 금액을 계산합니다.
   const adultTotal = selection.adultPrice * selection.adultCount;
   const youthTotal = selection.youthPrice * selection.youthCount;
@@ -78,23 +76,17 @@ export default function PaymentSummary({
         </strong>
       </div>
 
-      {/* 결제 전 확인 체크박스. 실제 필수 약관과는 별도로 관리합니다. */}
-      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-md bg-subtle p-4">
-        <input
-          type="checkbox"
-          checked={noticeChecked}
-          onChange={(event) => setNoticeChecked(event.target.checked)}
-          className="mt-1 h-4 w-4 shrink-0 accent-primary"
-        />
-        <span className="text-sm leading-6 text-ink">결제 전 안내사항을 확인했습니다.</span>
-      </label>
-
-      {/* 결제수단을 선택해야 결제하기 버튼이 활성화됩니다. */}
-      <Button onClick={onSubmit} disabled={!paymentMethod} className="mt-6 w-full">
-        결제하기
+      {/* 카드 결제를 선택해야 결제하기 버튼이 활성화됩니다. */}
+      <Button
+        onClick={onSubmit}
+        disabled={paymentMethod !== "CARD" || pending}
+        aria-busy={pending}
+        className="mt-6 w-full"
+      >
+        {pending ? "결제창을 여는 중…" : "결제하기"}
       </Button>
 
-      {/* 결제 버튼 클릭 시 실제 결제가 진행되지 않는다는 안내 표시 */}
+      {/* 예약 신청·결제 준비 실패 안내 */}
 
       {noticeMessage && (
         <p
@@ -107,7 +99,7 @@ export default function PaymentSummary({
       )}
 
       <p className="mt-3 text-center text-xs text-muted">
-        현재는 테스트 화면으로 실제 결제가 진행되지 않습니다.
+        결제하기를 누르면 결제를 기다리는 예약이 만들어지고, 결제창이 열려요.
       </p>
     </section>
   );

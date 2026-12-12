@@ -5,6 +5,17 @@ import { getAccessToken } from "@/lib/auth/auth-cookies";
 import { ApiError } from "@/lib/api/server-api-client";
 import { getPrepareErrorMessage, preparePayment } from "@/features/booking/api/payment-api";
 import type { PreparePaymentResult } from "@/features/booking/types/payment";
+import {
+  PREPARE_PAYMENT_RETRY_DELAYS_MS,
+  retryWithDelays,
+} from "@/features/booking/utils/retry-with-delays";
+
+/**
+ * 예약 직후에는 결제 대상 등록(백엔드 Kafka 소비)이 조금 늦어 409 PAYMENT_TARGET_NOT_READY가 올 수 있습니다.
+ * 이 경우만 짧게 다시 시도합니다. 다른 오류는 바로 화면 안내로 넘깁니다.
+ */
+const isPaymentTargetNotReady = (error: unknown) =>
+  error instanceof ApiError && error.status === 409 && error.code === "PAYMENT_TARGET_NOT_READY";
 
 const prepareInputSchema = z.object({
   bookingUuid: z.guid(),
@@ -26,10 +37,11 @@ export async function preparePaymentAction(input: unknown): Promise<PreparePayme
   }
 
   try {
-    const prepared = await preparePayment(
-      parsed.data.bookingUuid,
-      "CARD",
-      parsed.data.idempotencyKey,
+    // 재시도마다 같은 예약·같은 본문·같은 Idempotency-Key를 보냅니다. (결제 1개만 만들어짐)
+    const prepared = await retryWithDelays(
+      () => preparePayment(parsed.data.bookingUuid, "CARD", parsed.data.idempotencyKey),
+      isPaymentTargetNotReady,
+      PREPARE_PAYMENT_RETRY_DELAYS_MS,
     );
 
     return {

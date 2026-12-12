@@ -1,13 +1,9 @@
 import type { MyPost } from "@/features/community/types/my-post";
+import { formatDate } from "@/shared/utils/format-date";
 
-/** "2026-11-21T09:10:00" → "2026.11.21" */
-export function formatPostDate(dateTime: string): string {
-  return dateTime.slice(0, 10).replaceAll("-", ".");
-}
-
-/** 목록·패널에 보여 줄 날짜 (공개된 날, 임시저장은 쓴 날) */
+/** 목록·패널에 보여 줄 날짜 (공개된 날, 한국 시간). 임시저장 글은 공개 시각이 없어 "-" */
 export function getPostDate(post: MyPost): string {
-  return formatPostDate(post.publishedAt ?? post.createdAt);
+  return post.publishedAt ? formatDate(post.publishedAt) : "-";
 }
 
 /** 상태 배지. 공개된 보통 글은 배지가 없습니다. */

@@ -15,8 +15,8 @@
   - 쪽 넘김: 한 장이 책등을 축으로 돌며 흐려지고, 뒤로 가면 책등에서 펼쳐져 내려앉음 (Web Animations API, 0.9초). "움직임 줄이기" 설정이면 바로 바뀜
 - `components/molecules/PassportNotePage`: 노트 한 쪽. 받은 스탬프는 그림과 받은 날짜(한국 시간), 받지 않은 곳은 회색 윤곽과 단서 한 줄. 칸이 많으면 이 쪽 안에서만 스크롤
 - 임시 스탬프 그림: `public/images/passport/` 5장 (시안용, 돌려 씀). 진짜 이미지가 나오면 바꿉니다.
-- `data/korea-map`: 시·도 경계 SVG(통계청 시·도 경계 2013을 단순화, 자유 이용), 지역별 숫자 위치와 확대 범위
-- `utils/passport`: 시·도 코드 → 7개 지역 묶음, 지역별 모은 수, 색 단계, 위도·경도 → 지도 좌표, 확대 계산
+- 지도 모양 데이터는 사찰 찾기 지도와 함께 쓰려고 `src/shared/data/korea-map`으로 옮겼습니다. (시·도 경계 SVG, 지역별 숫자 위치와 확대 범위, 시·도 코드 → 7개 지역 묶음)
+- `utils/passport`: 지역별 모은 수, 색 단계, 위도·경도 → 지도 좌표, 확대 계산
 - 글꼴: 제목 함렛(Hahmlet), 숫자 Fraunces. `mypage/passport/page.tsx`에서 불러 이 화면에만 씁니다.
 - 데이터 기준: DB `nirvana_passport_query.stampCards` + 사찰 정보(`catalog_query.temples`의 지역·위도·경도). 받은 시각(`issuedAt`)은 UTC + 오프셋(`Z`) 형식으로 둡니다.
 
