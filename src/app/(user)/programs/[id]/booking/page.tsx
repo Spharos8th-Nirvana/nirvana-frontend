@@ -10,6 +10,7 @@ import { getMyProfile } from "@/features/member/api/profile-api";
 import type { MyProfile } from "@/features/member/types/profile";
 import { getProgramDetail } from "@/features/program/api/program-api";
 import {
+  buildBookingHref,
   buildReservationEditHref,
   calculateTotalPrice,
   formatScheduleRange,
@@ -24,6 +25,7 @@ import { getAccessToken } from "@/lib/auth/auth-cookies";
 import PageHero from "@/shared/components/layout/PageHero";
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { countryOptions } from "@/shared/data/countries";
+import { buildLoginHref } from "@/shared/utils/login-href";
 
 export const metadata: Metadata = {
   title: "예약 정보 입력",
@@ -84,7 +86,12 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
 
   // 예약 신청은 로그인한 회원만 할 수 있어서, 정보를 입력하기 전에 먼저 안내합니다.
   // (막는 일은 예약 신청 Server Action과 백엔드가 다시 합니다)
+  // 로그인을 마치면 고른 회차·인원 그대로 이 화면으로 돌아옵니다.
   if (!(await getAccessToken())) {
+    const loginHref = buildLoginHref(
+      buildBookingHref({ programId: program.id, scheduleId: schedule.id, adultCount, youthCount }),
+    );
+
     return (
       <main className="min-h-screen bg-background">
         <section
@@ -95,7 +102,8 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
             로그인이 필요해요
           </h1>
           <p className="mt-2 text-sm break-keep text-muted">
-            예약은 로그인한 뒤에 할 수 있어요. 로그인하고 날짜와 인원을 다시 선택해 주세요.
+            예약은 로그인한 뒤에 할 수 있어요. 로그인하면 고른 날짜와 인원 그대로 이 화면으로
+            돌아와요.
           </p>
           <div className="mt-8 flex flex-col-reverse justify-center gap-2 sm:flex-row">
             <Link
@@ -104,7 +112,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
             >
               프로그램으로 돌아가기
             </Link>
-            <Link href="/login" className={primaryButtonClassName}>
+            <Link href={loginHref} className={primaryButtonClassName}>
               로그인
             </Link>
           </div>

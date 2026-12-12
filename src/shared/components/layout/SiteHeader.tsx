@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { logoutAction } from "@/actions/auth";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { buildLoginHref } from "@/shared/utils/login-href";
 
 const navItems = [
   { label: "사찰", href: "/temples" },
@@ -19,6 +20,7 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ isLoggedIn }: SiteHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
@@ -84,6 +86,18 @@ export function SiteHeader({ isLoggedIn }: SiteHeaderProps) {
     return { ...item, current } as const;
   });
 
+  /**
+   * 로그인 뒤 지금 보던 화면으로 돌아오게, 누르는 순간의 주소(검색·필터 값 포함)를 next로 넘깁니다.
+   * 새 탭으로 열기(Ctrl·⌘·Shift 클릭, 가운데 클릭)는 브라우저에 맡깁니다. 그때는 href의 주소(경로만)를 씁니다.
+   */
+  const handleLoginClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    router.push(buildLoginHref(`${window.location.pathname}${window.location.search}`));
+  };
+
   return (
     <header
       data-site-header
@@ -144,7 +158,8 @@ export function SiteHeader({ isLoggedIn }: SiteHeaderProps) {
             </>
           ) : (
             <Link
-              href="/login"
+              href={buildLoginHref(pathname)}
+              onClick={handleLoginClick}
               className={`rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
             >
               로그인
