@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BookingStatusBadge from "@/features/booking/components/molecules/BookingStatusBadge";
+import ResumePaymentButton from "@/features/booking/components/molecules/ResumePaymentButton";
 import { getMyBookingDetailAction } from "@/actions/my-booking";
 import type {
   BookingStatus,
@@ -17,7 +18,7 @@ import {
 import { primaryButtonClassName } from "@/shared/components/ui/Button";
 import { formatWon } from "@/shared/utils/format";
 
-/** 상태별 다음 행동 버튼. 후기 작성만 연결했고, 결제하기·예약 취소는 다음 Issue에서 연결하므로 지금은 비활성입니다. */
+/** 상태별 다음 행동 버튼. 결제하기·후기 작성은 연결했고, 예약 취소는 다음 Issue에서 연결하므로 지금은 비활성입니다. */
 const statusActionLabels: Partial<Record<BookingStatus, string>> = {
   PENDING_PAYMENT: "결제하기",
   CONFIRMED: "예약 취소",
@@ -215,6 +216,11 @@ export default function MyBookingDetailPanel({ booking, onClose }: MyBookingDeta
               >
                 {actionLabel}
               </Link>
+            ) : booking.status === "PENDING_PAYMENT" ? (
+              <ResumePaymentButton
+                bookingUuid={booking.bookingUuid}
+                contact={detail?.contact ?? null}
+              />
             ) : (
               <>
                 <button type="button" disabled className={`${primaryButtonClassName} w-full`}>
