@@ -1,8 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import DetailSection from "@/features/program/components/molecules/DetailSection";
+import {
+  getInitialReviewIndex,
+  VISIBLE_REVIEW_COUNT,
+  type ReviewPreviewResult,
+} from "@/features/program/utils/program-reviews";
 import { formatDate } from "@/shared/utils/format-date";
 
 /** 프로그램 상세 후기 카드 하나 (후기 목록 API 값을 페이지에서 바꿔 넘깁니다) */
@@ -10,8 +15,6 @@ export type ProgramReviewItem = {
   id: string;
   title: string;
   authorName: string;
-  /** https 대표 사진 주소. 없으면 null */
-  thumbnailUrl: string | null;
   /** 공개 시각 (UTC + Z) */
   publishedAt: string;
   /** 후기 상세 주소 */
@@ -26,22 +29,62 @@ type ProgramReviewsProps = {
   loadFailed?: boolean;
   /** 처음 보이게 할 후기 (후기 상세에서 돌아왔을 때). 목록에 없으면 처음부터 */
   initialReviewId?: string;
+  /** 서버에서 미리 불러온 본문 미리보기 (처음 보이는 카드) */
+  initialPreviews: Record<string, ReviewPreviewResult>;
+  /** 후기 하나의 본문 미리보기 불러오기 (Server Action) */
+  loadPreview: (postUuid: string) => Promise<ReviewPreviewResult>;
 };
 
-const visibleCount = 2;
+type PreviewState = ReviewPreviewResult | { ok: "loading" };
+
+/*
+ * 후기 목록 API에는 본문이 없어서, 처음 보이는 카드 2개만 서버에서 미리 불러오고
+ * 화살표로 넘길 때 새로 보이는 카드의 본문만 불러옵니다. (한 번 불러온 후기는 다시 부르지 않음)
+ */
 
 export default function ProgramReviews({
   reviews,
   totalCount,
   loadFailed,
   initialReviewId,
+  initialPreviews,
+  loadPreview,
 }: ProgramReviewsProps) {
-  const maxIndex = Math.max(0, reviews.length - visibleCount);
-  const [currentIndex, setCurrentIndex] = useState(() => {
-    const index = reviews.findIndex((review) => review.id === initialReviewId);
-    return index < 0 ? 0 : Math.min(index, maxIndex);
-  });
-  const visibleReviews = reviews.slice(currentIndex, currentIndex + visibleCount);
+  const maxIndex = Math.max(0, reviews.length - VISIBLE_REVIEW_COUNT);
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    getInitialReviewIndex(
+      reviews.map((review) => review.id),
+      initialReviewId,
+    ),
+  );
+  const [previews, setPreviews] = useState<Record<string, PreviewState>>(initialPreviews);
+  // 불러왔거나 불러오는 중인 후기 (실패한 후기는 다시 보이면 한 번 더 불러옵니다)
+  const requested = useRef(
+    new Set(Object.keys(initialPreviews).filter((id) => initialPreviews[id].ok)),
+  );
+  const visibleReviews = reviews.slice(currentIndex, currentIndex + VISIBLE_REVIEW_COUNT);
+
+  const ensurePreview = async (id: string) => {
+    if (requested.current.has(id)) return;
+    requested.current.add(id);
+    setPreviews((current) => ({ ...current, [id]: { ok: "loading" } }));
+    let result: ReviewPreviewResult;
+    try {
+      result = await loadPreview(id);
+    } catch {
+      result = { ok: false };
+    }
+    if (!result.ok) requested.current.delete(id);
+    setPreviews((current) => ({ ...current, [id]: result }));
+  };
+
+  // 화면을 바로 넘기고, 새로 보이는 카드의 본문만 불러옵니다.
+  const goTo = (index: number) => {
+    setCurrentIndex(index);
+    reviews
+      .slice(index, index + VISIBLE_REVIEW_COUNT)
+      .forEach((review) => void ensurePreview(review.id));
+  };
 
   return (
     <DetailSection
@@ -72,16 +115,9 @@ export default function ProgramReviews({
                 key={review.id}
                 className="relative flex min-h-[220px] flex-col border border-ink/40 bg-white"
               >
-                {review.thumbnailUrl && (
-                  <div
-                    role="img"
-                    aria-label={`${review.title} 대표 사진`}
-                    className="h-36 w-full bg-subtle bg-cover bg-center"
-                    style={{ backgroundImage: `url("${review.thumbnailUrl}")` }}
-                  />
-                )}
                 <div className="flex flex-1 flex-col px-5 py-5">
-                  <h3 className="line-clamp-2 font-bold leading-6 text-ink">
+                  {/* 제목은 두 줄 높이로 고정하고 넘치면 말줄임표 (카드마다 아래 선 위치를 맞춤) */}
+                  <h3 className="line-clamp-2 min-h-12 font-bold leading-6 text-ink">
                     {/* 카드 전체를 누르면 후기 상세로 이동 */}
                     <Link
                       href={review.href}
@@ -91,6 +127,7 @@ export default function ProgramReviews({
                     </Link>
                   </h3>
                   <hr className="my-4 border-ink/30" />
+                  <ReviewPreview state={previews[review.id]} />
                   <p className="mt-auto flex items-center justify-between gap-3 text-sm">
                     <span className="font-bold text-ink">{review.authorName}</span>
                     {/* 공개일 (한국 시간 YYYY.MM.DD), 오른쪽 정렬 */}
@@ -109,7 +146,7 @@ export default function ProgramReviews({
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))}
+                  onClick={() => goTo(Math.max(0, currentIndex - 1))}
                   disabled={currentIndex === 0}
                   aria-label="이전 후기"
                   className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-30"
@@ -118,7 +155,7 @@ export default function ProgramReviews({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCurrentIndex((index) => Math.min(maxIndex, index + 1))}
+                  onClick={() => goTo(Math.min(maxIndex, currentIndex + 1))}
                   disabled={currentIndex >= maxIndex}
                   aria-label="다음 후기"
                   className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-30"
@@ -132,7 +169,7 @@ export default function ProgramReviews({
                   <button
                     key={index}
                     type="button"
-                    onClick={() => setCurrentIndex(index)}
+                    onClick={() => goTo(index)}
                     aria-label={`${index + 1}번째 후기 페이지`}
                     aria-current={currentIndex === index ? "true" : undefined}
                     className={`h-1.5 rounded-full transition-all ${
@@ -147,4 +184,19 @@ export default function ProgramReviews({
       )}
     </DetailSection>
   );
+}
+
+/** 카드 본문 미리보기: 세 줄까지 보이고 넘치면 말줄임표 */
+function ReviewPreview({ state }: { state: PreviewState | undefined }) {
+  const base = "mb-2.5 line-clamp-3 text-sm leading-5.5";
+  if (!state || state.ok === "loading") {
+    return <p className={`${base} text-muted`}>내용을 불러오고 있어요…</p>;
+  }
+  if (!state.ok) {
+    return <p className={`${base} text-muted`}>내용을 불러오지 못했어요.</p>;
+  }
+  if (!state.text) {
+    return <p className={`${base} text-muted`}>사진으로 남긴 후기예요.</p>;
+  }
+  return <p className={`${base} text-ink/80`}>{state.text}</p>;
 }

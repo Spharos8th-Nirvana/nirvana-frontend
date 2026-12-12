@@ -28,8 +28,13 @@ import ProgramOverview from "@/features/program/components/organisms/ProgramOver
 import RelatedPrograms from "@/features/program/components/organisms/RelatedPrograms";
 import ReservationPanel from "@/features/program/components/organisms/ReservationPanel";
 import ProgramReviews from "@/features/program/components/organisms/ProgramReviews";
+import {
+  getInitialReviewIndex,
+  VISIBLE_REVIEW_COUNT,
+} from "@/features/program/utils/program-reviews";
+import { getReviewPreviewAction } from "@/actions/review-preview";
 import { getReviewListState } from "@/features/review/api/review-list-api";
-import { buildReviewDetailHref, isReviewThumbnailUrl } from "@/features/review/utils/review-links";
+import { buildReviewDetailHref } from "@/features/review/utils/review-links";
 
 type ProgramDetailPageProps = {
   params: Promise<{
@@ -99,11 +104,21 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
     id: review.postUuid,
     title: review.title,
     authorName: review.authorName,
-    thumbnailUrl: isReviewThumbnailUrl(review.thumbnailUrl) ? review.thumbnailUrl : null,
     publishedAt: review.publishedAt,
     // 후기 상세의 "목록으로"가 이 프로그램으로 돌아오도록 출발지를 붙입니다.
     href: buildReviewDetailHref(review, program.id),
   }));
+  // 처음 보이는 카드 2개의 본문 미리보기만 미리 불러옵니다. (나머지는 화살표로 넘길 때 불러옴)
+  const initialReviewId = typeof query.review === "string" ? query.review : undefined;
+  const reviewIds = reviews.map((review) => review.id);
+  const firstReviewIndex = getInitialReviewIndex(reviewIds, initialReviewId);
+  const previewIds = reviewIds.slice(firstReviewIndex, firstReviewIndex + VISIBLE_REVIEW_COUNT);
+  const previewResults = await Promise.all(
+    previewIds.map((postUuid) => getReviewPreviewAction(postUuid)),
+  );
+  const initialPreviews = Object.fromEntries(
+    previewIds.map((postUuid, index) => [postUuid, previewResults[index]]),
+  );
 
   // 하루 일정표 (날짜·순서대로)
   const timetable = sortTimetable(program.timetable);
@@ -284,7 +299,9 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
               totalCount={reviewCount}
               loadFailed={reviewList.loadFailed}
               // 후기 상세 "목록으로"로 돌아왔으면 보던 후기가 보이게 엽니다.
-              initialReviewId={typeof query.review === "string" ? query.review : undefined}
+              initialReviewId={initialReviewId}
+              initialPreviews={initialPreviews}
+              loadPreview={getReviewPreviewAction}
             />
           </div>
 

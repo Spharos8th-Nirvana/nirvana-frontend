@@ -4,7 +4,10 @@ import { getTemple } from "@/features/temple/api/temple-api";
 import { getLoadErrorMessage, getPost } from "@/features/community/api/community-api";
 import { ApiError } from "@/lib/api/server-api-client";
 import { sanitizeContentHtml } from "@/lib/sanitize-html";
+import { getReviewListState } from "@/features/review/api/review-list-api";
 import {
+  buildReviewDetailHref,
+  getReviewOriginProgram,
   resolveReviewListHref,
   type ReviewDetailSearchParams,
 } from "@/features/review/utils/review-links";
@@ -47,6 +50,13 @@ export default async function ReviewDetailPage({ params, searchParams }: ReviewD
   }
   const listHref = resolveReviewListHref(temple.templeUuid, search, reviewId);
 
+  // 이전·다음 후기: 들어온 화면과 같은 목록(프로그램 또는 사찰 후기, 최신 공개 순)에서 앞뒤 후기를 찾습니다.
+  // 목록을 못 불러오면 오류 없이 빈 목록이 오고, 이동 버튼만 빠집니다.
+  const originProgram = getReviewOriginProgram(search);
+  const reviewListPromise = getReviewListState(
+    originProgram ? { programUuid: originProgram } : { templeUuid: temple.templeUuid },
+  );
+
   let post;
   try {
     post = await getPost(reviewId);
@@ -70,6 +80,14 @@ export default async function ReviewDetailPage({ params, searchParams }: ReviewD
   if (post.boardCode !== REVIEW_BOARD_CODE) {
     notFound();
   }
+
+  const { reviews } = await reviewListPromise;
+  const currentIndex = reviews.findIndex((review) => review.postUuid === reviewId);
+  // 목록에 이 후기가 없으면(앞쪽 일부 밖의 후기 등) 이동 버튼을 보여 주지 않습니다.
+  const previous = currentIndex > 0 ? reviews[currentIndex - 1] : undefined;
+  const next = currentIndex >= 0 ? reviews[currentIndex + 1] : undefined;
+  const toAdjacentHref = (review: (typeof reviews)[number]) =>
+    buildReviewDetailHref(review, originProgram ?? undefined);
 
   return (
     <main className="min-h-screen bg-background px-4 py-12">
@@ -100,6 +118,41 @@ export default async function ReviewDetailPage({ params, searchParams }: ReviewD
             __html: sanitizeContentHtml(post.content),
           }}
         />
+
+        {(previous || next) && (
+          <nav
+            aria-label="다른 후기"
+            className="mt-12 grid grid-cols-1 border-t border-border sm:grid-cols-2"
+          >
+            {previous ? (
+              <Link
+                href={toAdjacentHref(previous)}
+                className="group flex min-w-0 flex-col gap-1 py-5 sm:pr-6"
+              >
+                <span className="text-xs text-muted">← 이전 후기</span>
+                <span className="truncate font-semibold text-primary group-hover:underline">
+                  {previous.title}
+                </span>
+              </Link>
+            ) : (
+              <span className="hidden sm:block" />
+            )}
+            {next && (
+              <Link
+                href={toAdjacentHref(next)}
+                // 이전 후기가 있을 때만 사이에 구분선을 넣습니다.
+                className={`group flex min-w-0 flex-col gap-1 border-border py-5 text-right sm:pl-6 ${
+                  previous ? "border-t sm:border-t-0 sm:border-l" : ""
+                }`}
+              >
+                <span className="text-xs text-muted">다음 후기 →</span>
+                <span className="truncate font-semibold text-primary group-hover:underline">
+                  {next.title}
+                </span>
+              </Link>
+            )}
+          </nav>
+        )}
       </article>
     </main>
   );
