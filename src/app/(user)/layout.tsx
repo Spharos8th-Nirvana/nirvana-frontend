@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getMyAccount } from "@/features/auth/api/login-api";
+import NotificationBell from "@/features/notification/components/organisms/NotificationBell";
 import { SiteHeader } from "@/shared/components/layout/SiteHeader";
 import { SiteFooter } from "@/shared/components/layout/SiteFooter";
 import FavoriteToast from "@/shared/components/ui/FavoriteToast";
@@ -14,7 +15,7 @@ export default async function UserLayout({ children }: UserLayoutProps) {
 
   return (
     <>
-      <SiteHeader isLoggedIn={myAccount !== null} />
+      <SiteHeader isLoggedIn={myAccount !== null} notificationSlot={<NotificationBell />} />
       {children}
       <SiteFooter />
       <FavoriteToast />

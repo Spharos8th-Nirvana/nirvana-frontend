@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { logoutAction } from "@/actions/auth";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,9 +16,11 @@ const navItems = [
 type SiteHeaderProps = {
   /** 로그인 상태. 서버(layout)가 내 계정 API로 확인해서 넘깁니다. */
   isLoggedIn: boolean;
+  /** 로그인했을 때 마이페이지 왼쪽에 넣을 알림 버튼. 레이아웃(app)이 넘깁니다. */
+  notificationSlot?: ReactNode;
 };
 
-export function SiteHeader({ isLoggedIn }: SiteHeaderProps) {
+export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -141,6 +143,7 @@ export function SiteHeader({ isLoggedIn }: SiteHeaderProps) {
           {/* 로그인 전: 로그인 / 로그인 후: 마이페이지·로그아웃 */}
           {isLoggedIn ? (
             <>
+              {notificationSlot && <div className={textColor}>{notificationSlot}</div>}
               <Link
                 href="/mypage"
                 className={`hidden text-xs font-semibold sm:inline ${textColor}`}
