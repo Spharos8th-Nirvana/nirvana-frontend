@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CommentIcon, HeartIcon } from "@/features/community/components/atoms/CommunityIcons";
 import type { CommunityPostSummary } from "@/features/community/types/community";
 import { formatDate } from "@/shared/utils/format-date";
 
@@ -14,6 +15,8 @@ type CommunityPostTableProps = {
   postHrefOf?: (postUuid: string) => string;
   /** 분류 칸에 모든 글이 같은 이름을 보일 때 (공지사항 목록은 "공지사항") */
   categoryLabel?: string;
+  /** 제목 옆에 댓글 수·좋아요 수를 보일지 (공지사항 목록은 숨김) */
+  showEngagement?: boolean;
 };
 
 /** 넓은 화면(lg)에서만 표, 좁은 화면에서는 제목 아래에 작성자·날짜·조회수를 한 줄로 */
@@ -63,6 +66,7 @@ export default function CommunityPostTable({
   emptyMessage,
   postHrefOf = defaultPostHref,
   categoryLabel,
+  showEngagement = true,
 }: CommunityPostTableProps) {
   return (
     <div className="mt-6 overflow-hidden rounded-2xl border border-border/70 bg-white">
@@ -113,9 +117,18 @@ export default function CommunityPostTable({
             >
               {post.title}
             </Link>
-            {post.commentCount > 0 && (
-              <span className="shrink-0 text-xs leading-5 text-primary">
-                <span className="sr-only">댓글 </span>[{post.commentCount}]
+            {showEngagement && (
+              <span className="flex shrink-0 items-center gap-2.5 text-xs leading-5 font-normal text-muted tabular-nums">
+                <span className="inline-flex items-center gap-1">
+                  <CommentIcon size={14} />
+                  <span className="sr-only">댓글</span>
+                  {post.commentCount}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <HeartIcon size={14} />
+                  <span className="sr-only">좋아요</span>
+                  {post.likeCount}
+                </span>
               </span>
             )}
             {post.likeCount >= BEST_LIKE_COUNT && (

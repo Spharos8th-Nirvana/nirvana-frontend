@@ -26,6 +26,7 @@ export default function CommunityNoticeList({
       emptyMessage={emptyMessage}
       postHrefOf={noticeHref}
       categoryLabel="공지사항"
+      showEngagement={false}
     />
   );
 }

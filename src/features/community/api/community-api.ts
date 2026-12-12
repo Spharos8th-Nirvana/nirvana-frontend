@@ -6,6 +6,7 @@ import type {
   CommunityBoard,
   CommunityCategory,
   CommunityComment,
+  CommentLikeResponse,
   CommunityPostDetailResponse,
   CommunityPostSort,
   CommunityPostSummary,
@@ -154,6 +155,34 @@ export async function setPostLike(postUuid: string, like: boolean): Promise<Post
     { method: like ? "PUT" : "DELETE" },
   );
   return response.data;
+}
+
+/** 댓글 좋아요 켜기(PUT)·끄기(DELETE). 같은 요청을 여러 번 보내도 결과가 같습니다. */
+export async function setCommentLike(
+  commentUuid: string,
+  like: boolean,
+): Promise<CommentLikeResponse> {
+  const response = await serverApiRequest<ApiResponse<CommentLikeResponse>>(
+    `/api/v1/comments/${encodeURIComponent(commentUuid)}/like`,
+    { method: like ? "PUT" : "DELETE" },
+  );
+  return response.data;
+}
+
+/** 댓글 수정 (작성자 본인만, 백엔드가 최종 확인. 일반 텍스트 2000자 이내) */
+export async function updateComment(commentUuid: string, content: string): Promise<void> {
+  await serverApiRequest<unknown>(`/api/v1/comments/${encodeURIComponent(commentUuid)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content }),
+  });
+}
+
+/** 댓글 삭제 (작성자 본인, 백엔드가 최종 확인. 답글이 있으면 자리만 남음) */
+export async function deleteComment(commentUuid: string): Promise<void> {
+  await serverApiRequest<void>(`/api/v1/comments/${encodeURIComponent(commentUuid)}`, {
+    method: "DELETE",
+  });
 }
 
 /** 불러오기에 실패했을 때 화면에 보일 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */

@@ -134,6 +134,13 @@ html:has([data-floating-nav]) {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* 커뮤니티 좋아요 하트: 누르면 살짝 커졌다 돌아옵니다. */
+@keyframes like-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
 @layer base {
   /* 기본 링크 스타일 */
   a {

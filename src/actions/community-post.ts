@@ -8,14 +8,19 @@ import {
   COMMUNITY_BOARD_CODE,
   createComment,
   createPost,
+  deleteComment,
   deletePost,
+  setCommentLike,
   setPostLike,
+  updateComment,
   updatePost,
 } from "@/features/community/api/community-api";
 import type {
+  ChangeCommentResult,
   CreateCommentResult,
   CreateCommunityPostResult,
   DeleteCommunityPostResult,
+  ToggleCommentLikeResult,
   TogglePostLikeResult,
   UpdateCommunityPostResult,
 } from "@/features/community/types/community";
@@ -23,7 +28,12 @@ import {
   communityPostSchema,
   communityPostUpdateSchema,
 } from "@/features/community/utils/validate-post";
-import { createCommentSchema } from "@/features/community/utils/validate-comment";
+import {
+  commentLikeSchema,
+  createCommentSchema,
+  deleteCommentSchema,
+  updateCommentSchema,
+} from "@/features/community/utils/validate-comment";
 
 /** 백엔드 오류 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
 function getCreateErrorMessage(error: unknown): string {
@@ -259,5 +269,122 @@ export async function createCommentAction(
       error instanceof ApiError ? { status: error.status, code: error.code } : "",
     );
     return { ok: false, ...getCommentErrorMessage(error) };
+  }
+}
+
+/** 서버 터미널에만 남깁니다. (서버 주소나 댓글 내용은 남기지 않음) */
+function logCommentError(label: string, error: unknown) {
+  console.error(
+    `[community] ${label}`,
+    error instanceof ApiError ? { status: error.status, code: error.code } : "",
+  );
+}
+
+/** 댓글 좋아요·수정·삭제 실패 문구 중 동작마다 다른 부분 */
+const commentChangeMessages = {
+  좋아요: {
+    login: "로그인한 뒤 좋아요를 누를 수 있어요.",
+    failed: "좋아요를 반영하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+  },
+  수정: {
+    login: "로그인한 뒤 댓글을 수정할 수 있어요.",
+    failed: "댓글을 수정하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+  },
+  삭제: {
+    login: "로그인한 뒤 댓글을 삭제할 수 있어요.",
+    failed: "댓글을 삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+  },
+} as const;
+
+/** 댓글 좋아요·수정·삭제 실패 → 화면 문구. 서버 주소나 오류 내용은 화면에 내보내지 않습니다. */
+function getCommentChangeErrorMessage(
+  error: unknown,
+  action: "좋아요" | "수정" | "삭제",
+): { message: string; needsLogin?: boolean } {
+  if (error instanceof ApiError) {
+    if (error.status === 401) {
+      return { message: commentChangeMessages[action].login, needsLogin: true };
+    }
+    if (error.status === 403) {
+      return {
+        message:
+          action === "좋아요" ? "좋아요는 회원만 누를 수 있어요." : "내 댓글만 바꿀 수 있어요.",
+      };
+    }
+    if (error.code === "COMMENT_NOT_LIKEABLE") {
+      return { message: "삭제되거나 숨겨진 댓글에는 좋아요를 누를 수 없어요." };
+    }
+    if (error.code === "COMMENT_ALREADY_DELETED") return { message: "이미 삭제된 댓글이에요." };
+    if (error.code === "LIKE_NOT_ALLOWED") return { message: "좋아요를 쓰지 않는 게시판이에요." };
+    if (error.status === 404) return { message: "댓글을 찾을 수 없어요." };
+    if (error.status === 400) return { message: "입력한 내용을 확인해 주세요." };
+    return { message: commentChangeMessages[action].failed };
+  }
+  return { message: "서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요." };
+}
+
+/**
+ * 댓글 좋아요 켜기·끄기. 로그인·회원 여부는 Gateway와 백엔드가 확인합니다.
+ * 응답의 좋아요 수와 상태를 그대로 돌려줘 화면을 서버 값에 맞춥니다.
+ */
+export async function toggleCommentLikeAction(
+  commentUuid: unknown,
+  like: unknown,
+): Promise<ToggleCommentLikeResult> {
+  const parsed = commentLikeSchema.safeParse({ commentUuid, like });
+  if (!parsed.success) {
+    return { ok: false, message: "댓글을 찾을 수 없어요." };
+  }
+
+  try {
+    const result = await setCommentLike(parsed.data.commentUuid, parsed.data.like);
+    return { ok: true, likeCount: result.likeCount, liked: result.liked };
+  } catch (error) {
+    logCommentError("댓글 좋아요를 반영하지 못했습니다.", error);
+    return { ok: false, ...getCommentChangeErrorMessage(error, "좋아요") };
+  }
+}
+
+/** 댓글 수정. 내 댓글인지는 백엔드가 확인하고, 성공하면 글 상세를 다시 그립니다. */
+export async function updateCommentAction(
+  postUuid: unknown,
+  commentUuid: unknown,
+  content: unknown,
+): Promise<ChangeCommentResult> {
+  const parsed = updateCommentSchema.safeParse({ postUuid, commentUuid, content });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "입력한 내용을 확인해 주세요.",
+    };
+  }
+
+  try {
+    await updateComment(parsed.data.commentUuid, parsed.data.content);
+    revalidatePath(`/community/${parsed.data.postUuid}`);
+    return { ok: true };
+  } catch (error) {
+    logCommentError("댓글을 수정하지 못했습니다.", error);
+    return { ok: false, ...getCommentChangeErrorMessage(error, "수정") };
+  }
+}
+
+/** 댓글 삭제. 내 댓글인지는 백엔드가 확인하고, 성공하면 글 상세를 다시 그립니다. */
+export async function deleteCommentAction(
+  postUuid: unknown,
+  commentUuid: unknown,
+): Promise<ChangeCommentResult> {
+  const parsed = deleteCommentSchema.safeParse({ postUuid, commentUuid });
+  if (!parsed.success) {
+    return { ok: false, message: "댓글을 찾을 수 없어요." };
+  }
+
+  try {
+    await deleteComment(parsed.data.commentUuid);
+    revalidatePath(`/community/${parsed.data.postUuid}`);
+    return { ok: true };
+  } catch (error) {
+    logCommentError("댓글을 삭제하지 못했습니다.", error);
+    return { ok: false, ...getCommentChangeErrorMessage(error, "삭제") };
   }
 }
