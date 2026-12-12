@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isNotFoundError, serverApiCursorAll, serverApiData, type PageResponse } from "@/lib/api/api-response";
+import { isNotFoundError, serverApiCursorAll, serverApiData, type CursorResponse, type PageResponse } from "@/lib/api/api-response";
 import { getTemple } from "@/features/temple/api/temple-api";
 import type {
   Program,
@@ -57,6 +57,40 @@ async function getAllProgramPages(
   return { programs: [...programs.values()], complete };
 }
 
+/** 무한 스크롤 목록에서 백엔드가 거르는 조건 (값이 없으면 조건 없음) */
+export type ProgramBatchConditions = {
+  keyword?: string;
+  category?: ProgramCategoryCode;
+  /** 시·도 코드 1개 */
+  region?: string;
+  /** 그날 입실하는 회차가 있는 프로그램 (YYYY-MM-DD) */
+  date?: string;
+  languageSupport?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
+};
+
+/**
+ * 판매 중 프로그램 한 묶음 (최신 등록순). 첫 묶음은 cursor 없이, 다음은 받은 nextCursor로 부릅니다.
+ * 조건이 바뀌면 이전 cursor를 쓰면 안 됩니다.
+ */
+export async function getProgramBatch(
+  conditions: ProgramBatchConditions,
+  size: number,
+  cursor: string | null,
+): Promise<CursorResponse<ProgramSummaryResponse>> {
+  const query = new URLSearchParams({ size: String(size) });
+  for (const [key, value] of Object.entries(conditions)) {
+    if (value !== undefined && value !== "") {
+      query.set(key, String(value));
+    }
+  }
+  if (cursor) {
+    query.set("cursor", cursor);
+  }
+  return serverApiData<CursorResponse<ProgramSummaryResponse>>(`/api/v1/programs?${query.toString()}`);
+}
+
 /** 프로그램 목록 (판매 중, 끝까지). templeUuid를 주면 그 사찰 것만 */
 export async function getPrograms(templeUuid?: string): Promise<ProgramSummaryResponse[]> {
   const { programs } = await getAllProgramPages(templeUuid);
@@ -103,12 +137,6 @@ async function getProgram(programUuid: string): Promise<ProgramDetailResponse | 
     }
     throw error;
   }
-}
-
-/** 언어 안내 필터용 프로그램 상세 정보. 상세 응답의 확정된 필드를 사용합니다. */
-export async function getProgramLanguageSupport(programUuid: string): Promise<boolean> {
-  const program = await getProgram(programUuid);
-  return program?.languageSupport === true;
 }
 
 /**
