@@ -76,6 +76,9 @@ export type RefundRule = {
 
 /** 오른쪽 요약에 보여줄 예약 내용 (1단계에서 넘어온 값) */
 export type BookingSelection = {
+  /** 예약 신청에 보내는 프로그램·회차 UUID */
+  programUuid: string;
+  scheduleUuid: string;
   programName: string;
   templeName: string;
   category: string;
@@ -92,3 +95,49 @@ export type BookingSelection = {
   /** 1단계로 돌아가 날짜·인원을 바꾸는 주소 (선택값 유지) */
   editHref: string;
 };
+
+/** 예약 신청 참가자 한 명. POST /api/v1/bookings */
+export type CreateBookingParticipant = {
+  /** 대표 참가자. 한 명만 true */
+  representative: boolean;
+  name: string;
+  age: number;
+  gender?: Gender;
+  countryCode?: string;
+  phone?: string;
+  email?: string;
+  type: ParticipantType;
+};
+
+/** 예약 신청 요청. 금액은 보내지 않고 서버가 계산합니다. */
+export type CreateBookingRequest = {
+  programUuid: string;
+  scheduleUuid: string;
+  adultCount: number;
+  youthCount: number;
+  contactName: string;
+  contactPhone: string;
+  contactAge?: number;
+  contactGender?: Gender;
+  contactCountryCode?: string;
+  contactRegion?: string;
+  contactEmail?: string;
+  requestNote?: string;
+  participants: CreateBookingParticipant[];
+  /** 동의한 약관 UUID (필수 약관은 모두 포함) */
+  agreedTermsUuids: string[];
+};
+
+/** 예약 신청 응답 (201). 신청 직후 상태는 항상 결제대기(PENDING_PAYMENT)입니다. */
+export type CreateBookingResponse = {
+  bookingUuid: string;
+  bookingNumber: string;
+  status: string;
+  totalPrice: number;
+  /** 결제 기한 (기록 시각). 백엔드가 Z가 붙은 UTC로 바꾸기 전에는 화면에 보여 주지 않습니다. */
+  paymentExpiresAt: string;
+};
+
+/** 예약 신청 결과 (Server Action → 화면) */
+export type CreateBookingResult =
+  { ok: true; bookingUuid: string } | { ok: false; message: string };

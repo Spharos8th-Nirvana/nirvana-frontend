@@ -1,9 +1,10 @@
 import {
+  getKoreaRegionGroup,
   MAP_HEIGHT,
   MAINLAND,
   MAP_WIDTH,
   regionMapAreas,
-} from "@/features/passport/data/korea-map";
+} from "@/shared/data/korea-map";
 import type {
   MyPassport,
   PassportRegionGroup,
@@ -69,29 +70,8 @@ export const passportRegions: {
   },
 ];
 
-/** 시·도 코드(regions.code) → 화면 지역 묶음. 광역시는 가까운 도와 같은 묶음입니다. */
-const regionCodeGroups: Record<string, PassportRegionGroup> = {
-  "11": "capital", // 서울
-  "28": "capital", // 인천
-  "41": "capital", // 경기
-  "51": "gangwon", // 강원
-  "30": "chung", // 대전
-  "36": "chung", // 세종
-  "43": "chung", // 충북
-  "44": "chung", // 충남
-  "29": "jeolla", // 광주
-  "46": "jeolla", // 전남
-  "52": "jeolla", // 전북
-  "27": "gbuk", // 대구
-  "47": "gbuk", // 경북
-  "26": "gnam", // 부산
-  "31": "gnam", // 울산
-  "48": "gnam", // 경남
-  "50": "jeju", // 제주
-};
-
 export function getRegionGroup(regionCode: string): PassportRegionGroup | null {
-  return regionCodeGroups[regionCode] ?? null;
+  return getKoreaRegionGroup(regionCode);
 }
 
 export function getRegionLabel(region: PassportRegionGroup): string {

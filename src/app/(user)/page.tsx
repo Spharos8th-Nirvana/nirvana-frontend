@@ -4,6 +4,7 @@ import { PopularPrograms } from "@/features/home/components/organisms/PopularPro
 import { RecommendedTemples } from "@/features/home/components/organisms/RecommendedTemples";
 import { CommunityStories } from "@/features/home/components/organisms/CommunityStories";
 import { NoticeEvents } from "@/features/home/components/organisms/NoticeEvents";
+import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getPrograms } from "@/features/program/api/program-api";
 import { toProgram } from "@/features/program/utils/program-mapper";
 import { getTemples } from "@/features/temple/api/temple-api";
@@ -34,12 +35,17 @@ async function getHomeData() {
 
 export default async function HomePage() {
   const { programs, temples } = await getHomeData();
+  // 로그인했으면 인기 체험의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
+  const favoriteProgramUuids = await getFavoritedUuids(
+    "PROGRAM",
+    programs.map((program) => program.id),
+  );
 
   return (
     <main>
       <HeroSection />
       <ProgramSearch />
-      <PopularPrograms programs={programs} />
+      <PopularPrograms programs={programs} favoriteProgramUuids={favoriteProgramUuids} />
       <RecommendedTemples temples={temples} />
       <CommunityStories />
       <NoticeEvents />
