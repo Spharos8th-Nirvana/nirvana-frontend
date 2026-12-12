@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getOwnedCommunityPost, getOwnedPostMessage } from "@/dal/community-post";
 import PageHero from "@/shared/components/layout/PageHero";
+import { buildLoginHref } from "@/shared/utils/login-href";
 import {
   COMMUNITY_BOARD_CODE,
   getBoards,
@@ -48,7 +49,14 @@ async function loadEditForm(postUuid: string): Promise<EditForm> {
             icon: "lock",
             title: "로그인이 필요해요",
             description: "로그인한 뒤 내가 쓴 글을 수정할 수 있어요.",
-            actions: [LIST_ACTION, { href: "/login", label: "로그인하기", primary: true }],
+            actions: [
+              LIST_ACTION,
+              {
+                href: buildLoginHref(`/community/${postUuid}/edit`),
+                label: "로그인하기",
+                primary: true,
+              },
+            ],
           },
         };
       }

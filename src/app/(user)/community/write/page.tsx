@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import PageHero from "@/shared/components/layout/PageHero";
+import { buildLoginHref } from "@/shared/utils/login-href";
 import {
   COMMUNITY_BOARD_CODE,
   getBoards,
@@ -61,7 +62,7 @@ export default async function CommunityWritePage() {
               description={form.message}
               actions={[
                 { href: "/community", label: "목록으로" },
-                { href: "/login", label: "로그인하기", primary: true },
+                { href: buildLoginHref("/community/write"), label: "로그인하기", primary: true },
               ]}
             />
           ) : (
