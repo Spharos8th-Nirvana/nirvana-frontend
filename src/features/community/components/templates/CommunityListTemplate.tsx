@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import type {
   CommunityCategory,
   CommunityPostSummary,
@@ -60,8 +61,12 @@ export default function CommunityListTemplate({
       <section className="mx-auto max-w-[1200px] px-6 py-12 md:px-10">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-ink">커뮤니티</h1>
-            <p className="mt-3 text-sm text-muted">마음을 나누고, 일상을 나누는 너바나의 이야기</p>
+            <h1 className="font-section-title text-2xl font-normal text-primary sm:text-[28px]">
+              커뮤니티
+            </h1>
+            <p className="mt-3 font-section-description text-sm text-muted">
+              마음을 나누고, 일상을 나누는 너바나의 이야기
+            </p>
           </div>
         </div>
 
@@ -79,7 +84,7 @@ export default function CommunityListTemplate({
           <div className="mt-6 flex justify-end">
             <Link
               href="/community/write"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold !text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className={buttonClassName({ variant: "primary", size: "md" })}
             >
               <svg
                 aria-hidden="true"

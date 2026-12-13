@@ -33,7 +33,7 @@ export default function MyPageSidebar() {
   return (
     <nav
       aria-label="마이페이지 메뉴"
-      className="md:overflow-hidden md:rounded-default md:border md:border-border md:bg-surface"
+      className="md:overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface"
     >
       {/* 휴대폰: 위쪽 가로 목록(옆으로 밀기) / 넓은 화면: 왼쪽 세로 목록 */}
       <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 md:mx-0 md:flex-col md:gap-0 md:divide-y md:divide-border md:overflow-visible md:px-0 md:pb-0">
@@ -57,7 +57,7 @@ export default function MyPageSidebar() {
           if (!menu.ready) {
             return (
               <li key={menu.href} className="shrink-0">
-                <span className="flex items-center gap-2 rounded-full px-4 py-2 text-sm text-muted/70 md:rounded-default md:px-4 md:py-3">
+                <span className="flex items-center gap-2 rounded-full px-4 py-2 text-sm text-muted/70 md:rounded-xl md:px-4 md:py-3">
                   {menu.label}
                   <span className="rounded-full bg-subtle px-2 py-0.5 text-[11px] text-muted">
                     준비 중

@@ -1,5 +1,5 @@
 import { koreaRegions, type KoreaRegionGroup } from "@/shared/data/korea-map";
-import { PRESSABLE } from "@/features/temple/utils/temple-detail-style";
+import { chipClassName } from "@/shared/components/ui/Button";
 
 type TempleRegionChipsProps = {
   selected: KoreaRegionGroup | null;
@@ -10,8 +10,8 @@ type TempleRegionChipsProps = {
   onHover: (region: KoreaRegionGroup | null) => void;
 };
 
-const CHIP_BASE = `shrink-0 rounded-full border px-3.5 py-2 text-sm ${PRESSABLE}`;
-const CHIP_SELECTED = "border-primary bg-primary font-semibold text-white";
+/** 사찰이 없는 지역: 공용 칩 모양에 점선 테두리 + 흐리게 */
+const EMPTY_CHIP_EXTRA = "border-dashed opacity-60";
 
 /**
  * 지역 칩: "전국" + 7개 지역 묶음.
@@ -35,9 +35,7 @@ export default function TempleRegionChips({
         type="button"
         aria-pressed={!selected}
         onClick={() => onSelect(null)}
-        className={`${CHIP_BASE} ${
-          selected ? "border-border bg-white text-ink hover:border-primary" : CHIP_SELECTED
-        }`}
+        className={chipClassName({ selected: !selected })}
       >
         전국 <span className="ml-0.5 tabular-nums opacity-70">{total}</span>
       </button>
@@ -53,13 +51,10 @@ export default function TempleRegionChips({
             onClick={() => onSelect(active ? null : region.id)}
             onMouseEnter={() => onHover(region.id)}
             onMouseLeave={() => onHover(null)}
-            className={`${CHIP_BASE} ${
-              active
-                ? CHIP_SELECTED
-                : count > 0
-                  ? "border-border bg-white text-ink hover:border-primary"
-                  : "border-dashed border-sage-06 bg-transparent text-muted hover:border-primary hover:text-ink"
-            }`}
+            className={chipClassName({
+              selected: active,
+              className: !active && count === 0 ? EMPTY_CHIP_EXTRA : "",
+            })}
           >
             {region.label}
             {count > 0 && <span className="ml-1 tabular-nums opacity-70">{count}</span>}

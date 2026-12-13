@@ -4,7 +4,7 @@ import type {
   useSocialSignupForm,
 } from "@/features/auth/hooks/useSocialSignupForm";
 import type { SignupGender } from "@/features/auth/types/signup";
-import Button from "@/shared/components/ui/Button";
+import Button, { buttonClassName } from "@/shared/components/ui/Button";
 import FormField, { inputBaseClassName } from "@/shared/components/ui/FormField";
 import SelectField from "@/shared/components/ui/SelectField";
 import { countryOptions } from "@/shared/data/countries";
@@ -27,8 +27,7 @@ type SocialSignupInfoFormProps = {
 
 const signupInputClass = `${inputBaseClassName} bg-white`;
 
-const sideButtonClass =
-  "h-12 shrink-0 rounded-md border border-border bg-white px-4 text-sm font-bold text-ink transition-colors hover:border-primary hover:bg-subtle";
+const sideButtonClass = buttonClassName({ variant: "outline", size: "lg", className: "shrink-0" });
 
 const fieldInputIds: Record<SocialSignupFormField, string> = {
   name: "social-signup-name",
@@ -218,7 +217,7 @@ export default function SocialSignupInfoForm({
               {form.submitError}
             </p>
           )}
-          <Button type="submit" disabled={form.isSubmitting} className="w-full">
+          <Button size="lg" type="submit" disabled={form.isSubmitting} className="w-full">
             {form.isSubmitting ? "가입 중…" : "가입 완료"}
           </Button>
         </div>

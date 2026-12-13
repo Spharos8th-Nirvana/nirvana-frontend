@@ -9,6 +9,7 @@ import type {
   FavoriteTargetType,
 } from "@/features/favorite/types/favorite";
 import { favoriteBrowseLinks, favoriteTabs } from "@/features/favorite/utils/favorite";
+import { chipClassName } from "@/shared/components/ui/Button";
 import { publishFavoriteNotice } from "@/shared/utils/favorite-notice";
 
 type MyFavoritesTemplateProps = {
@@ -52,7 +53,7 @@ export default function MyFavoritesTemplate({
 
   return (
     <section>
-      <h2 className="text-xl font-bold text-ink">즐겨찾기</h2>
+      <h2 className="font-section-title text-2xl font-normal text-primary">즐겨찾기</h2>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {favoriteTabs.map((tab) => {
@@ -65,11 +66,7 @@ export default function MyFavoritesTemplate({
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                isActive
-                  ? "border-primary bg-primary text-white"
-                  : "border-border bg-surface text-ink-nav hover:border-primary hover:text-primary"
-              }`}
+              className={chipClassName({ selected: isActive })}
             >
               {tab.label} {count}
             </button>
@@ -82,7 +79,7 @@ export default function MyFavoritesTemplate({
       </div>
 
       {visibleFavorites.length === 0 ? (
-        <div className="mt-6 rounded-default border border-border bg-surface px-6 py-10 text-center">
+        <div className="mt-6 rounded-2xl border border-border bg-surface px-6 py-10 text-center">
           <p className="text-sm text-muted">{emptyMessage}</p>
           <Link
             href={browseLink.href}

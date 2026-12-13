@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useEmailVerification } from "@/features/auth/hooks/useEmailVerification";
-import Button from "@/shared/components/ui/Button";
+import Button, { buttonClassName } from "@/shared/components/ui/Button";
 import FormField, { inputBaseClassName } from "@/shared/components/ui/FormField";
 
 type EmailVerificationStepProps = {
@@ -24,8 +24,7 @@ const EMAIL_DOMAINS = [
 const signupInputClass = `${inputBaseClassName} bg-white`;
 
 /** 도움말 안 보조 버튼 (인증번호 다시 받기, 다른 이메일로 변경) */
-const helpButtonClass =
-  "h-11 flex-1 rounded-md border border-border bg-white px-4 text-sm font-bold text-ink transition-colors hover:border-primary hover:bg-subtle disabled:cursor-not-allowed disabled:text-muted disabled:hover:border-border disabled:hover:bg-white";
+const helpButtonClass = buttonClassName({ variant: "outline", className: "flex-1" });
 
 function formatTimer(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -141,6 +140,7 @@ export default function EmailVerificationStep({
 
       {isSent ? (
         <Button
+          size="lg"
           onClick={verification.confirmCode}
           disabled={isVerifying || verification.code.length !== 6}
           className="mt-8 w-full"
@@ -149,7 +149,12 @@ export default function EmailVerificationStep({
           {!isVerifying && <span aria-hidden="true">→</span>}
         </Button>
       ) : (
-        <Button onClick={verification.requestCode} disabled={isSending} className="mt-8 w-full">
+        <Button
+          size="lg"
+          onClick={verification.requestCode}
+          disabled={isSending}
+          className="mt-8 w-full"
+        >
           {isSending ? "발송 중…" : "인증번호 받기"}
         </Button>
       )}

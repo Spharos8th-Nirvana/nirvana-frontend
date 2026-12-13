@@ -38,6 +38,7 @@
 // 회원 한 명의 "모양(타입)" — props 의 모양을 정할 때 씁니다.
 import type { AdminMember } from "@/features/admin/types/admin-member";
 // 팀 공용 선택칸 ("20개씩" 고르는 칸)
+import { buttonClassName, pageButtonClassName } from "@/shared/components/ui/Button";
 import SelectField from "@/shared/components/ui/SelectField";
 
 // 이 부품이 받는 값(props)의 모양
@@ -59,8 +60,11 @@ const badgeStrongClassName = `${badgeBaseClassName} bg-primary text-white`;
 const badgeNormalClassName = `${badgeBaseClassName} border border-border text-ink`;
 
 // 표 안 작은 버튼의 공통 모양 (테두리 + 작은 글자). 마우스를 올리면 연한 배경
-const smallButtonClassName =
-  "rounded-md border border-border px-3 py-1.5 text-label-12 whitespace-nowrap text-ink hover:bg-subtle";
+const smallButtonClassName = buttonClassName({
+  variant: "outline",
+  size: "sm",
+  className: "whitespace-nowrap",
+});
 
 // 이름 붙여 내보내기: 페이지에서 import { AdminMemberTable } 로 가져다 씁니다.
 // ({ members }: AdminMemberTableProps): 페이지가 넘겨준 회원 목록을 members 라는 이름으로 받습니다.
@@ -162,28 +166,18 @@ export function AdminMemberTable({ members }: AdminMemberTableProps) {
         <nav aria-label="회원 목록 페이지" className="flex items-center gap-1">
           {/* disabled: 지금은 1쪽뿐이라 이전·다음을 누를 수 없게 흐리게 */}
           {/* aria-label: 화살표 기호만 있어서, 화면 읽기 프로그램에 "이전 페이지"라고 알려 줌 */}
-          <button
-            type="button"
-            disabled
-            aria-label="이전 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
+          <button type="button" disabled aria-label="이전 페이지" className={pageButtonClassName()}>
             &lt;
           </button>
           {/* 지금 보고 있는 1쪽: 진한 색. aria-current="page" = "지금 이 쪽" 표시 */}
           <button
             type="button"
             aria-current="page"
-            className="size-8 rounded-md bg-primary text-label-13 font-bold text-white"
+            className={pageButtonClassName({ current: true })}
           >
             1
           </button>
-          <button
-            type="button"
-            disabled
-            aria-label="다음 페이지"
-            className="size-8 rounded-md border border-border text-label-13 disabled:opacity-40"
-          >
+          <button type="button" disabled aria-label="다음 페이지" className={pageButtonClassName()}>
             &gt;
           </button>
         </nav>

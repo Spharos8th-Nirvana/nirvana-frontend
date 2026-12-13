@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import MyBookingDetailPanel from "@/features/booking/components/organisms/MyBookingDetailPanel";
 import MyBookingList from "@/features/booking/components/organisms/MyBookingList";
+import { chipClassName } from "@/shared/components/ui/Button";
 import type { BookingStatus, MyBookingSummary } from "@/features/booking/types/booking-view";
 import {
   bookingStatusTabs,
@@ -54,7 +55,7 @@ export default function MyBookingsTemplate({
 
   return (
     <section>
-      <h2 className="text-xl font-bold text-ink">예약 내역</h2>
+      <h2 className="font-section-title text-2xl font-normal text-primary">예약 내역</h2>
 
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
         {bookingStatusTabs.map((tab) => {
@@ -66,11 +67,7 @@ export default function MyBookingsTemplate({
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                isActive
-                  ? "border-primary bg-primary text-white"
-                  : "border-border bg-surface text-ink-nav hover:border-primary hover:text-primary"
-              }`}
+              className={chipClassName({ selected: isActive })}
             >
               {tab.label}
             </button>

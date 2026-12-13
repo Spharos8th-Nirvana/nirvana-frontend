@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import PriceRangeSlider from "@/features/program/components/molecules/PriceRangeSlider";
+import { buttonClassName, textButtonClassName } from "@/shared/components/ui/Button";
 import {
   PRICE_MAX,
   categoryOptions,
@@ -22,7 +23,7 @@ function toggleValue<T extends string>(values: T[], value: T): T[] {
 }
 
 const groupClassName = "border-b border-primary/10 pb-6 last:border-b-0 last:pb-0";
-const groupTitleClassName = "mb-4 text-sm font-bold text-primary";
+const groupTitleClassName = "mb-4 font-section-description text-sm font-semibold text-primary";
 const optionClassName = "flex cursor-pointer items-center gap-2.5 text-[15px] text-ink transition-colors hover:text-primary";
 const checkboxClassName = "size-4 shrink-0 cursor-pointer accent-primary";
 
@@ -55,12 +56,12 @@ export default function ProgramFilterSidebar({ filters: initial }: ProgramFilter
   return (
     <aside aria-label="상세 필터" className="self-start md:sticky md:top-24">
       <div className="mb-4 hidden items-baseline justify-between md:flex">
-        <h2 className="text-lg font-bold text-primary">상세 필터</h2>
-        {selectedCount > 0 && <button type="button" onClick={reset} className="text-sm text-muted underline-offset-4 hover:text-primary hover:underline">초기화</button>}
+        <h2 className="font-section-title text-xl font-normal text-primary">상세 필터</h2>
+        {selectedCount > 0 && <button type="button" onClick={reset} className={textButtonClassName()}>초기화</button>}
       </div>
 
-      <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-expanded={mobileOpen} aria-controls={panelId} className="flex w-full items-center justify-between rounded-2xl bg-subtle px-5 py-4 text-left font-bold text-primary md:hidden">
-        <span className="flex items-center gap-2">상세 필터{selectedCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs text-white">{selectedCount}</span>}</span>
+      <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-expanded={mobileOpen} aria-controls={panelId} className="flex w-full items-center justify-between rounded-2xl bg-subtle px-5 py-4 text-left text-primary md:hidden">
+        <span className="flex items-center gap-2"><span className="font-section-title text-lg font-normal">상세 필터</span>{selectedCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs text-white">{selectedCount}</span>}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`transition-transform duration-300 motion-reduce:transition-none ${mobileOpen ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
 
@@ -97,8 +98,8 @@ export default function ProgramFilterSidebar({ filters: initial }: ProgramFilter
         </fieldset>
 
         <div className="flex items-center justify-between md:hidden">
-          <button type="button" onClick={reset} disabled={selectedCount === 0} className="text-sm text-muted underline-offset-4 hover:text-primary hover:underline disabled:opacity-40">초기화</button>
-          <button type="button" onClick={() => setMobileOpen(false)} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white">결과 보기</button>
+          <button type="button" onClick={reset} disabled={selectedCount === 0} className={textButtonClassName()}>초기화</button>
+          <button type="button" onClick={() => setMobileOpen(false)} className={buttonClassName({ variant: "secondary" })}>결과 보기</button>
         </div>
       </div>
     </aside>

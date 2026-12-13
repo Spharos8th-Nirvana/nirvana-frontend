@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DeleteReviewButton from "@/features/review/components/molecules/DeleteReviewButton";
 import type { MyReview } from "@/features/review/types/review";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import { formatDate } from "@/shared/utils/format-date";
 
 type MyReviewListProps = {
@@ -10,8 +11,8 @@ type MyReviewListProps = {
 };
 
 /** 수정·삭제 버튼 */
-const actionButtonClassName =
-  "rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold transition-colors hover:border-primary hover:bg-subtle";
+const editButtonClassName = buttonClassName({ variant: "outline", size: "sm" });
+const deleteButtonClassName = buttonClassName({ variant: "outline-danger", size: "sm" });
 
 /**
  * 내가 쓴 후기 목록. 제목을 누르면 후기 상세로 갑니다.
@@ -20,21 +21,24 @@ const actionButtonClassName =
 export default function MyReviewList({ reviews, loadFailed }: MyReviewListProps) {
   return (
     <section aria-labelledby="my-reviews-title">
-      <h3 id="my-reviews-title" className="text-base font-bold text-ink">
+      <h3
+        id="my-reviews-title"
+        className="font-section-description text-base font-semibold text-ink"
+      >
         내가 쓴 후기{" "}
         {!loadFailed && <span className="font-medium text-muted">{reviews.length}</span>}
       </h3>
 
       {loadFailed ? (
-        <p className="mt-3 rounded-default border border-border bg-surface py-10 text-center text-sm text-muted">
+        <p className="mt-3 rounded-2xl border border-border bg-surface py-10 text-center text-sm text-muted">
           내가 쓴 후기를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
         </p>
       ) : reviews.length === 0 ? (
-        <p className="mt-3 rounded-default border border-border bg-surface py-10 text-center text-sm text-muted">
+        <p className="mt-3 rounded-2xl border border-border bg-surface py-10 text-center text-sm text-muted">
           아직 쓴 후기가 없어요.
         </p>
       ) : (
-        <ul className="mt-3 overflow-hidden rounded-default border border-border bg-surface">
+        <ul className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface">
           {reviews.map((review) => (
             <li
               key={review.postUuid}
@@ -75,14 +79,14 @@ export default function MyReviewList({ reviews, loadFailed }: MyReviewListProps)
                   <Link
                     href={`/mypage/reviews/${encodeURIComponent(review.postUuid)}/edit`}
                     aria-label={`${review.title} 후기 수정`}
-                    className={`${actionButtonClassName} text-ink-control`}
+                    className={editButtonClassName}
                   >
                     수정
                   </Link>
                   <DeleteReviewButton
                     postUuid={review.postUuid}
                     title={review.title}
-                    className={`${actionButtonClassName} text-error`}
+                    className={deleteButtonClassName}
                   />
                 </div>
               </div>

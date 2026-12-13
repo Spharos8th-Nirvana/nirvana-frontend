@@ -16,7 +16,7 @@ import {
   formatHeadcount,
   formatPhone,
 } from "@/features/booking/utils/booking-status";
-import { primaryButtonClassName } from "@/shared/components/ui/Button";
+import { buttonClassName, primaryButtonClassName } from "@/shared/components/ui/Button";
 import { formatWon } from "@/shared/utils/format";
 
 /** 상태별 다음 행동 버튼 (결제 대기 → 결제하기, 예약 확정 → 예약 취소, 체험 완료 → 후기 작성) */
@@ -164,7 +164,11 @@ export default function MyBookingDetailPanel({
               ref={closeButtonRef}
               type="button"
               onClick={requestClose}
-              className="shrink-0 rounded-full px-3 py-1 text-sm whitespace-nowrap text-muted transition hover:bg-subtle hover:text-ink"
+              className={buttonClassName({
+                variant: "ghost",
+                size: "sm",
+                className: "shrink-0 whitespace-nowrap",
+              })}
             >
               닫기
             </button>
@@ -201,7 +205,7 @@ export default function MyBookingDetailPanel({
                   {detail.participants.map((participant, index) => (
                     <li
                       key={`${participant.name}-${index}`}
-                      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-default bg-subtle px-4 py-3 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-subtle px-4 py-3 text-sm"
                     >
                       <span className="min-w-0 break-words text-ink">
                         {participant.name}

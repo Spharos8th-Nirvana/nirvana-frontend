@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type SearchDateCalendarProps = {
   /** 고른 날짜 YYYY-MM-DD. 없으면 "" */
@@ -49,7 +50,7 @@ export default function SearchDateCalendar({ value, onChange }: SearchDateCalend
             onClick={() => moveMonth(-1)}
             disabled={isCurrentMonth}
             aria-label="이전 달"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-lg text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:text-sage-03 disabled:hover:bg-transparent"
+            className={buttonClassName({ variant: "ghost", size: "iconSm", className: "text-lg" })}
           >
             ‹
           </button>
@@ -57,7 +58,7 @@ export default function SearchDateCalendar({ value, onChange }: SearchDateCalend
             type="button"
             onClick={() => moveMonth(1)}
             aria-label="다음 달"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-lg text-ink transition-colors hover:bg-subtle"
+            className={buttonClassName({ variant: "ghost", size: "iconSm", className: "text-lg" })}
           >
             ›
           </button>

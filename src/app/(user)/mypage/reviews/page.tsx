@@ -64,8 +64,8 @@ export default async function ReviewManagePage() {
   if (!(await getAccessToken())) {
     return (
       <section>
-        <h2 className="text-xl font-bold text-ink">후기 관리</h2>
-        <div className="mt-6 rounded-default border border-border bg-surface px-6 py-16 text-center">
+        <h2 className="font-section-title text-2xl font-normal text-primary">후기 관리</h2>
+        <div className="mt-6 rounded-2xl border border-border bg-surface px-6 py-16 text-center">
           <p className="text-sm text-muted">후기 관리는 로그인한 뒤 볼 수 있어요.</p>
           <Link href="/login" className={`${primaryButtonClassName} mt-6`}>
             로그인

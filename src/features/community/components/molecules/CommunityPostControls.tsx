@@ -7,6 +7,7 @@ import {
   KEYWORD_MAX_LENGTH,
   type CommunityListQuery,
 } from "@/features/community/utils/community-list-query";
+import Button, { chipClassName } from "@/shared/components/ui/Button";
 
 type CommunityPostControlsProps = {
   categories: CommunityCategory[];
@@ -37,11 +38,7 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
               // 조건만 바뀌므로 화면을 맨 위로 올리지 않고 지금 위치에 둡니다.
               scroll={false}
               aria-current={isActive ? "page" : undefined}
-              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
-                isActive
-                  ? "border-primary bg-primary font-semibold !text-white"
-                  : "border-border bg-white text-ink hover:border-primary hover:text-primary"
-              }`}
+              className={chipClassName({ selected: isActive })}
             >
               {category.name}
             </Link>
@@ -73,12 +70,9 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
             placeholder="게시글 제목을 검색하세요."
             className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted/70 sm:w-72"
           />
-          <button
-            type="submit"
-            className="shrink-0 rounded-full bg-primary px-5 py-2 text-sm font-semibold !text-white transition-colors hover:bg-primary-hover"
-          >
+          <Button type="submit" variant="secondary" className="shrink-0">
             검색
-          </button>
+          </Button>
         </Form>
       </div>
     </>

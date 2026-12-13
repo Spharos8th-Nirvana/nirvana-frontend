@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import ZoomablePhoto from "@/features/temple/components/molecules/ZoomablePhoto";
 import type { BoardContentResult, TempleBoardItem } from "@/features/temple/types/temple-detail";
-import { EASE_OUT, FOCUS_RING } from "@/features/temple/utils/temple-detail-style";
+import { FOCUS_RING } from "@/features/temple/utils/temple-detail-style";
+import { buttonClassName, pageButtonClassName } from "@/shared/components/ui/Button";
 import { ChevronDownIcon } from "@/shared/components/ui/Icons";
 
 /*
@@ -204,7 +205,11 @@ export default function TempleBoard({
           <button
             type="button"
             onClick={() => setMobileCount((count) => count + pageSize)}
-            className={`mt-6 flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full border border-primary/25 text-sm font-medium text-primary transition-transform duration-150 ${EASE_OUT} active:scale-[0.97] motion-reduce:transition-none ${FOCUS_RING}`}
+            className={buttonClassName({
+              variant: "outline",
+              size: "lg",
+              className: "mt-6 w-full touch-manipulation",
+            })}
           >
             {label} 더 보기
             <span className="text-muted">
@@ -274,7 +279,6 @@ function Pagination({
   pageCount: number;
   onChange: (page: number) => void;
 }) {
-  const base = `flex size-11 items-center justify-center rounded-full text-sm transition-colors duration-150 ease-out ${FOCUS_RING}`;
   return (
     <nav aria-label={`${label} 페이지`} className="mt-6 flex items-center justify-center gap-1">
       <button
@@ -282,7 +286,7 @@ function Pagination({
         aria-label="이전 페이지"
         disabled={page === 1}
         onClick={() => onChange(page - 1)}
-        className={`${base} text-primary hover:bg-primary/[0.06] disabled:opacity-30 disabled:hover:bg-transparent`}
+        className={pageButtonClassName()}
       >
         <ChevronDownIcon size={16} strokeWidth={1.75} className="rotate-90" />
       </button>
@@ -302,7 +306,7 @@ function Pagination({
             aria-label={`${n}페이지`}
             aria-current={n === page ? "page" : undefined}
             onClick={() => onChange(n)}
-            className={`${base} ${n === page ? "bg-primary font-semibold text-action" : "text-ink hover:bg-primary/[0.06]"}`}
+            className={pageButtonClassName({ current: n === page })}
           >
             {n}
           </button>
@@ -313,7 +317,7 @@ function Pagination({
         aria-label="다음 페이지"
         disabled={page === pageCount}
         onClick={() => onChange(page + 1)}
-        className={`${base} text-primary hover:bg-primary/[0.06] disabled:opacity-30 disabled:hover:bg-transparent`}
+        className={pageButtonClassName()}
       >
         <ChevronDownIcon size={16} strokeWidth={1.75} className="-rotate-90" />
       </button>

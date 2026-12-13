@@ -29,6 +29,8 @@ export type ProgramImageResponse = {
 /** GET /api/v1/programs/{programUuid} */
 export type ProgramDetailResponse = ProgramSummaryResponse & {
   description: string | null;
+  /** 한 줄 소개 (사찰 입력, 선택). 없으면 null */
+  summary?: string | null;
   languageSupport: boolean | null;
   rules: string | null;
   images?: ProgramImageResponse[] | null;

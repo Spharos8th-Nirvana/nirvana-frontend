@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { COMMENT_MAX_LENGTH } from "@/features/community/utils/validate-comment";
+import Button from "@/shared/components/ui/Button";
 
 type CommentFormProps = {
   newComment: string;
@@ -49,14 +50,13 @@ export default function CommentForm({
       )}
 
       <div className="mt-3 flex justify-end">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={handleAddComment}
           disabled={!newComment.trim() || isSubmitting}
-          className="bg-primary px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isSubmitting ? "등록 중…" : "등록"}
-        </button>
+        </Button>
       </div>
     </div>
   );

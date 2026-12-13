@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteReviewAction } from "@/actions/review";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type DeleteReviewButtonProps = {
   postUuid: string;
@@ -65,7 +66,7 @@ export default function DeleteReviewButton({
         ref={dialogRef}
         aria-labelledby={`delete-review-title-${postUuid}`}
         aria-describedby={`delete-review-desc-${postUuid}`}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-default bg-surface p-6 text-left text-ink shadow-xl backdrop:bg-black/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-6 text-left text-ink shadow-xl backdrop:bg-black/40"
       >
         <h2 id={`delete-review-title-${postUuid}`} className="text-lg font-bold">
           후기를 삭제할까요?
@@ -87,7 +88,7 @@ export default function DeleteReviewButton({
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="h-11 rounded-full border border-border px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
+            className={buttonClassName({ variant: "outline" })}
           >
             취소
           </button>
@@ -95,7 +96,7 @@ export default function DeleteReviewButton({
             type="button"
             onClick={() => void handleConfirm()}
             disabled={isDeleting}
-            className="h-11 rounded-full bg-error px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className={buttonClassName({ variant: "danger" })}
           >
             {isDeleting ? "삭제 중…" : "삭제"}
           </button>

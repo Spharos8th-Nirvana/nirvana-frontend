@@ -66,7 +66,7 @@ export function toProgram(
     gallery,
     languageSupport: detail?.languageSupport ?? false,
     date: "",
-    summary: "",
+    summary: detail?.summary?.trim() ?? "",
     contactEmail: "",
     templeAddress: [temple?.address, temple?.addressDetail].filter(Boolean).join(" "),
     templePhone: temple?.contactNumber ?? "",

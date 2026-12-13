@@ -5,7 +5,7 @@ import {
   passwordResetInputIds as ids,
   usePasswordResetForm,
 } from "@/features/auth/hooks/usePasswordResetForm";
-import Button, { primaryButtonClassName } from "@/shared/components/ui/Button";
+import Button, { buttonClassName, primaryButtonClassName } from "@/shared/components/ui/Button";
 import FormField, { inputBaseClassName } from "@/shared/components/ui/FormField";
 import { passwordRules } from "@/shared/utils/validate-user";
 
@@ -197,7 +197,7 @@ export default function PasswordResetForm() {
               {form.formError}
             </p>
           )}
-          <Button type="submit" disabled={form.isSubmitting} className="w-full">
+          <Button size="lg" type="submit" disabled={form.isSubmitting} className="w-full">
             {form.isSubmitting ? "처리 중…" : texts.submit}
           </Button>
         </div>
@@ -220,14 +220,14 @@ export default function PasswordResetForm() {
               type="button"
               onClick={() => void form.requestCode()}
               disabled={form.isSubmitting || form.resendWaitSeconds > 0}
-              className="h-11 flex-1 rounded-md border border-border bg-white px-4 text-sm font-bold text-ink transition-colors hover:border-primary hover:bg-subtle disabled:cursor-not-allowed disabled:text-muted disabled:hover:border-border disabled:hover:bg-white"
+              className={buttonClassName({ variant: "outline", className: "flex-1" })}
             >
               인증번호 다시 받기
             </button>
             <button
               type="button"
               onClick={form.restart}
-              className="h-11 flex-1 rounded-md border border-border bg-white px-4 text-sm font-bold text-ink transition-colors hover:border-primary hover:bg-subtle"
+              className={buttonClassName({ variant: "outline", className: "flex-1" })}
             >
               다른 이메일로 변경
             </button>

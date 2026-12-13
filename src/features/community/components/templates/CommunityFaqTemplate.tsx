@@ -23,8 +23,10 @@ export default function CommunityFaqTemplate({ faqs }: CommunityFaqTemplateProps
       <section className="mx-auto max-w-[1200px] px-6 py-12 md:px-10">
         <div className="flex items-start justify-between gap-6">
           <div className="mb-10">
-            <h1 className="text-2xl font-bold text-ink">자주 묻는 질문</h1>
-            <p className="mt-3 text-sm text-muted">
+            <h1 className="font-section-title text-2xl font-normal text-primary sm:text-[28px]">
+              자주 묻는 질문
+            </h1>
+            <p className="mt-3 font-section-description text-sm text-muted">
               템플스테이를 준비하며 자주 받는 질문에 답해 드려요.
             </p>
           </div>

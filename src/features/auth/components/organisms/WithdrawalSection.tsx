@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { requestWithdrawalAction } from "@/actions/withdrawal";
 import { WITHDRAWAL_PENDING_PATH } from "@/features/auth/utils/redirect-path";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 /**
  * 회원 탈퇴: 안내 → 확인 창(동의 체크) → 탈퇴 신청
@@ -43,11 +44,14 @@ export default function WithdrawalSection() {
   return (
     <section
       aria-labelledby="withdrawal-title"
-      className="rounded-default border border-border bg-surface p-5 md:p-7"
+      className="rounded-2xl border border-border bg-surface p-5 md:p-7"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 id="withdrawal-title" className="text-base font-bold text-ink">
+          <h3
+            id="withdrawal-title"
+            className="font-section-description text-base font-semibold text-ink"
+          >
             회원 탈퇴
           </h3>
           <p className="mt-1 text-sm text-muted">
@@ -57,7 +61,7 @@ export default function WithdrawalSection() {
         <button
           type="button"
           onClick={openDialog}
-          className="h-11 shrink-0 rounded-full border border-border px-6 text-sm font-bold text-error transition-colors hover:border-error hover:bg-error/5"
+          className={buttonClassName({ variant: "outline-danger", className: "shrink-0" })}
         >
           탈퇴 신청
         </button>
@@ -68,7 +72,7 @@ export default function WithdrawalSection() {
         ref={dialogRef}
         aria-labelledby="withdrawal-dialog-title"
         aria-describedby="withdrawal-dialog-desc"
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-default bg-surface p-6 text-ink shadow-xl backdrop:bg-black/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-6 text-ink shadow-xl backdrop:bg-black/40"
       >
         <h4 id="withdrawal-dialog-title" className="text-lg font-bold">
           정말 탈퇴할까요?
@@ -105,7 +109,7 @@ export default function WithdrawalSection() {
           <button
             type="button"
             onClick={closeDialog}
-            className="h-11 rounded-full border border-border px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
+            className={buttonClassName({ variant: "outline" })}
           >
             취소
           </button>
@@ -113,7 +117,7 @@ export default function WithdrawalSection() {
             type="button"
             onClick={handleConfirm}
             disabled={!acknowledged || isSubmitting}
-            className="h-11 rounded-full bg-error px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className={buttonClassName({ variant: "danger" })}
           >
             {isSubmitting ? "신청 중…" : "탈퇴 신청"}
           </button>

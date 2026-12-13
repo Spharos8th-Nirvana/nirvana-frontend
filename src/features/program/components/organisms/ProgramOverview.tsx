@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import ProgramGallery from "@/features/program/components/organisms/ProgramGallery";
 import type { Program } from "@/features/program/types/program";
 import { formatStay } from "@/features/program/utils/booking";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type ProgramOverviewProps = {
   program: Program;
@@ -128,7 +129,7 @@ export default function ProgramOverview({ program }: ProgramOverviewProps) {
         {/* 사찰 안내 (피그마 오른쪽 알약 버튼) */}
         <Link
           href={`/temples/${program.templeId}`}
-          className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-border bg-white px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:border-primary"
+          className={buttonClassName({ variant: "outline", className: "w-fit shrink-0" })}
         >
           사찰 안내
           <ArrowUpRightIcon />

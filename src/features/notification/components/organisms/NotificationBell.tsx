@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { buttonClassName, textButtonClassName } from "@/shared/components/ui/Button";
 import {
   getRecentNotificationsAction,
   getUnreadNotificationCountAction,
@@ -104,7 +105,7 @@ export default function NotificationBell() {
         role="dialog"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="fixed inset-x-0 bottom-0 z-[61] flex max-h-[75vh] flex-col rounded-t-2xl bg-white text-ink shadow-[0_-12px_35px_rgba(23,63,53,0.16)] outline-none sm:inset-x-auto sm:bottom-auto sm:right-[max(1.5rem,calc((100vw-1440px)/2+2.5rem))] sm:top-[4.5rem] sm:max-h-[min(70vh,520px)] sm:w-[380px] sm:rounded-2xl sm:border sm:border-border sm:shadow-[0_12px_35px_rgba(23,63,53,0.16)]"
+        className="fixed inset-x-0 bottom-0 z-[61] flex max-h-[75vh] flex-col overflow-hidden rounded-t-2xl bg-white text-ink shadow-[0_-12px_35px_rgba(23,63,53,0.16)] outline-none sm:inset-x-auto sm:bottom-auto sm:right-[max(1.5rem,calc((100vw-1440px)/2+2.5rem))] sm:top-[4.5rem] sm:max-h-[min(70vh,520px)] sm:w-[380px] sm:rounded-2xl sm:border sm:border-border sm:shadow-[0_12px_35px_rgba(23,63,53,0.16)]"
       >
         <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
           <h2 id={titleId} className="text-base font-bold text-ink">
@@ -116,7 +117,7 @@ export default function NotificationBell() {
                 type="button"
                 onClick={readAll}
                 disabled={isPending}
-                className="cursor-pointer text-sm text-muted underline-offset-4 hover:text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                className={textButtonClassName()}
               >
                 모두 읽음
               </button>
@@ -125,7 +126,11 @@ export default function NotificationBell() {
               type="button"
               onClick={() => close(true)}
               aria-label="알림 닫기"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-lg text-muted hover:bg-subtle hover:text-ink sm:hidden"
+              className={buttonClassName({
+                variant: "ghost",
+                size: "iconSm",
+                className: "text-lg sm:hidden",
+              })}
             >
               ×
             </button>

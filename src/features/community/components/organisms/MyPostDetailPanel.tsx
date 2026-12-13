@@ -7,6 +7,7 @@ import { getMyPostContentAction } from "@/actions/my-post";
 import DeletePostButton from "@/features/community/components/molecules/DeletePostButton";
 import type { MyPost, MyPostContentResult } from "@/features/community/types/my-post";
 import { canOpenInCommunity, getPostBadges, getPostDate } from "@/features/community/utils/my-post";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type MyPostDetailPanelProps = {
   post: MyPost;
@@ -14,8 +15,8 @@ type MyPostDetailPanelProps = {
 };
 
 /** 수정·삭제 버튼 (로그인·작성자 확인은 수정 화면과 Server Action에서 다시 함) */
-const actionButtonClassName =
-  "rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold transition-colors hover:border-primary hover:bg-subtle";
+const editButtonClassName = buttonClassName({ variant: "outline", size: "sm" });
+const deleteButtonClassName = buttonClassName({ variant: "outline-danger", size: "sm" });
 
 /**
  * 내가 쓴 글 미리보기 패널. 예약 상세 패널과 같은 방식으로
@@ -120,7 +121,11 @@ export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelPr
                 ref={closeButtonRef}
                 type="button"
                 onClick={requestClose}
-                className="-mt-1 shrink-0 rounded-full px-3 py-1 text-sm whitespace-nowrap text-muted transition hover:bg-subtle hover:text-ink"
+                className={buttonClassName({
+                  variant: "ghost",
+                  size: "sm",
+                  className: "-mt-1 shrink-0 whitespace-nowrap",
+                })}
               >
                 닫기
               </button>
@@ -172,15 +177,12 @@ export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelPr
             </p>
           )}
           <div className="flex gap-2">
-            <Link
-              href={`/community/${post.postUuid}/edit`}
-              className={`${actionButtonClassName} text-ink-control`}
-            >
+            <Link href={`/community/${post.postUuid}/edit`} className={editButtonClassName}>
               수정
             </Link>
             <DeletePostButton
               postUuid={post.postUuid}
-              className={`${actionButtonClassName} text-error`}
+              className={deleteButtonClassName}
               onDeleted={() => {
                 onClose();
                 router.refresh();

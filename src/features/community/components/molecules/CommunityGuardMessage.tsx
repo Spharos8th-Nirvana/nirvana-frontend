@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { primaryButtonClassName } from "@/shared/components/ui/Button";
+import { buttonClassName, primaryButtonClassName } from "@/shared/components/ui/Button";
 
 /** 안내 아이콘 종류. lock: 로그인·권한, info: 없는 글·준비 안 됨·오류 */
 type GuardIcon = "lock" | "info";
@@ -18,8 +18,7 @@ type CommunityGuardMessageProps = {
   actions: CommunityGuardAction[];
 };
 
-const secondaryButtonClassName =
-  "inline-flex items-center justify-center rounded-full border border-border bg-surface px-6 py-4 font-bold text-ink-control transition-colors hover:border-primary hover:bg-subtle";
+const secondaryButtonClassName = buttonClassName({ variant: "outline", size: "lg" });
 
 /**
  * 글쓰기·글 수정 화면을 열 수 없을 때 보이는 안내 카드

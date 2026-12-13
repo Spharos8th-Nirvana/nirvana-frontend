@@ -63,20 +63,22 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
     };
   }, []);
 
+  // 모바일 메뉴를 열면 hero 위라도 흰 헤더로 바꿔, 아래로 펼쳐지는 메뉴와 바탕이 이어지게 합니다.
+  const isSolid = isScrolled || isMenuOpen;
+
   // 기본은 흰 배경 헤더입니다. 최상단(스크롤 전)이면서 페이지에 hero가 있을 때만
   // over-hero: 스타일(투명 배경, 흰 글씨)이 적용됩니다. (globals.css의 over-hero 변형)
-  const headerTone = isScrolled
+  const headerTone = isSolid
     ? "border-border bg-white/95 text-primary shadow-sm backdrop-blur-lg"
     : "border-border bg-white/95 text-primary shadow-sm backdrop-blur-lg over-hero:border-white/20 over-hero:bg-transparent over-hero:text-white over-hero:shadow-none over-hero:backdrop-blur-none";
-  const textColor = isScrolled ? "text-primary" : "text-primary over-hero:text-white";
-  const separatorColor = isScrolled ? "text-sage-05" : "text-sage-05 over-hero:text-white/50";
-  const subTextColor = isScrolled ? "text-primary/60" : "text-primary/60 over-hero:text-white/60";
-  const loginTone = isScrolled
+  const textColor = isSolid ? "text-primary" : "text-primary over-hero:text-white";
+  const separatorColor = isSolid ? "text-sage-05" : "text-sage-05 over-hero:text-white/50";
+  const subTextColor = isSolid ? "text-primary/60" : "text-primary/60 over-hero:text-white/60";
+  const loginTone = isSolid
     ? "border-primary hover:bg-primary hover:!text-white"
     : "border-primary hover:bg-primary hover:!text-white over-hero:border-white over-hero:hover:bg-white over-hero:hover:!text-primary";
-  const mobileMenuTone = isScrolled
-    ? "border-border bg-background"
-    : "border-border bg-background over-hero:border-white/20 over-hero:bg-primary/95 over-hero:backdrop-blur-md";
+  // 메뉴가 열리면 헤더가 항상 흰색이라, 메뉴도 헤더와 같은 바탕으로 이어 붙입니다.
+  const mobileMenuTone = "border-border bg-white/95 backdrop-blur-lg";
 
   const navigation = navItems.map((item) => {
     const current = pathname === item.href

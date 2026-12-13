@@ -58,7 +58,7 @@ type PageStepProps = {
 
 /** 이전·다음·묶음 이동 버튼. 갈 쪽이 없으면 누를 수 없는 모양으로 보여 줍니다. */
 function PageStep({ href, className, children }: PageStepProps) {
-  const baseClassName = `${className} shrink-0 items-center justify-center whitespace-nowrap rounded-full text-base`;
+  const baseClassName = `${className} shrink-0 items-center justify-center whitespace-nowrap rounded-full text-sm`;
 
   if (!href) {
     return (
@@ -109,11 +109,11 @@ export default function CommunityPagination({
   const hasMobilePrevGroup = mobileFirstPage > 1;
   const hasMobileNextGroup = mobileLastPage < totalPages;
 
-  // 좁은 화면은 칸이 최대 9개라 32px 동그라미, 넓은 화면은 40px입니다.
+  // 좁은 화면은 칸이 최대 9개라 32px 동그라미, 넓은 화면은 공용 페이지 번호와 같은 36px입니다.
   // 이전/다음은 좁은 화면에서 화살표만, 넓은 화면에서 글자만 보입니다.
   const mobileGroupStepClassName = "flex size-8 sm:hidden";
-  const groupStepClassName = "hidden size-10 sm:flex";
-  const stepClassName = "flex size-8 sm:h-10 sm:w-auto sm:px-4";
+  const groupStepClassName = "hidden size-9 sm:flex";
+  const stepClassName = "flex size-8 sm:h-9 sm:w-auto sm:px-4";
 
   return (
     <nav
@@ -149,7 +149,7 @@ export default function CommunityPagination({
             key={page}
             href={pageHref(page)}
             aria-current={currentPage === page ? "page" : undefined}
-            className={`${isMobileVisible ? "flex" : "hidden sm:flex"} size-8 shrink-0 items-center justify-center rounded-full text-base transition-colors sm:size-10 ${
+            className={`${isMobileVisible ? "flex" : "hidden sm:flex"} size-8 shrink-0 items-center justify-center rounded-full text-sm transition-colors sm:size-9 ${
               currentPage === page
                 ? "bg-primary font-semibold !text-white"
                 : "text-ink-control hover:bg-subtle hover:text-primary"

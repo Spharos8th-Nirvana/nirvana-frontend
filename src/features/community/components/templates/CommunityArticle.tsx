@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { sanitizeContentHtml } from "@/lib/sanitize-html";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type CommunityArticleProps = {
   /** 뒤로 가기 화살표와 위치 표시의 분류가 가는 목록 주소 */
@@ -39,7 +40,7 @@ export default function CommunityArticle({
           <Link
             href={listHref}
             aria-label="목록으로"
-            className="flex size-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-subtle hover:text-primary"
+            className={buttonClassName({ variant: "ghost", size: "icon" })}
           >
             <svg
               aria-hidden="true"

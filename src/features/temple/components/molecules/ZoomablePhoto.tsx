@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { CloseIcon, ExpandIcon } from "@/features/temple/components/atoms/TempleIcons";
+import { CloseIcon } from "@/features/temple/components/atoms/TempleIcons";
 
 /*
  * 후기 속 사진: 누르면 화면 가득 커지고, 위나 아래로 끌어서 닫습니다.
@@ -73,18 +73,15 @@ export default function ZoomablePhoto({ src, alt }: { src: string; alt: string }
         type="button"
         onClick={openViewer}
         aria-label={`${alt} 크게 보기`}
-        className="group relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden rounded-xl bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="relative block aspect-[3/2] w-full cursor-pointer overflow-hidden rounded-xl bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <Image
           src={src}
           alt=""
           fill
           sizes="(min-width: 768px) 720px, 100vw"
-          className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02]"
+          className="object-cover"
         />
-        <span className="absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full bg-white/85 text-primary backdrop-blur-sm">
-          <ExpandIcon />
-        </span>
       </button>
 
       <dialog

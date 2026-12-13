@@ -9,7 +9,9 @@ import { PROGRAM_CATEGORY_LABELS } from "@/features/program/utils/program-mapper
 import type { RegionResponse } from "@/features/temple/types/temple";
 import { formatPriceRange, scheduleOptions, type ProgramListFilters } from "@/features/program/utils/filter-options";
 import { saveProgramListUrl } from "@/features/program/utils/list-url";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
+import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
 import { formatWon } from "@/shared/utils/format";
 
 type ProgramFilterProps = {
@@ -18,6 +20,16 @@ type ProgramFilterProps = {
   filters: ProgramListFilters;
   regions: RegionResponse[];
 };
+
+/** 선택한 필터 하나. 라임 칩으로 눈에 띄게 보여 주고, 누르면 그 필터만 해제합니다. */
+function SelectedFilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <button type="button" onClick={onRemove} aria-label={`${label} 필터 해제`} className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-action pr-2 pl-3 text-xs font-semibold whitespace-nowrap text-primary transition-[background-color,scale] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#c6e070] active:scale-95 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:active:scale-100">
+      {label}
+      <span aria-hidden="true" className="text-sm leading-none">×</span>
+    </button>
+  );
+}
 
 function getStayLabel(program: Program) {
   return program.nights > 0 ? `${program.nights}박 ${program.nights + 1}일` : "당일 체험";
@@ -89,6 +101,18 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
     router.push(query ? `${pathname}?${query}#program-results` : `${pathname}#program-results`, { scroll: false });
   };
 
+  // 선택한 필터 칩의 ×: 그 조건만 주소에서 빼고 다시 검색합니다. value가 있으면 여러 개 중 그 값만 뺍니다.
+  const removeFilter = (keys: string[], value?: string) => {
+    const next = new URLSearchParams(params);
+    for (const key of keys) {
+      const rest = value === undefined ? [] : next.getAll(key).filter((item) => item !== value);
+      next.delete(key);
+      rest.forEach((item) => next.append(key, item));
+    }
+    const query = next.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ""}#program-results`, { scroll: false });
+  };
+
   const regionLabelByCode = new Map(regions.map((region) => [region.code, region.name]));
   const hasFilter = selectedRegionLabels.length > 0 || filters.categories.length > 0 || !!nightsLabel || filters.languageOnly || !!priceLabel;
 
@@ -96,14 +120,17 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
     <div className="min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-5">
         <div>
-          <div className="flex flex-wrap gap-x-2 text-sm text-muted">
-            {selectedRegionLabels.length > 0 && <span>{selectedRegionLabels.join(", ")}</span>}
-            {filters.categories.map((category) => <span key={category}>{PROGRAM_CATEGORY_LABELS[category] ?? category}</span>)}
-            {nightsLabel && <span>{nightsLabel}</span>}
-            {priceLabel && <span>{priceLabel}</span>}
-            {filters.languageOnly && <span>외국어 안내 가능</span>}
-            {!hasFilter && <span>원하는 체험을 찾아보세요</span>}
-          </div>
+          {hasFilter ? (
+            <ul aria-label="선택한 필터" className="-mx-1 flex h-7 gap-1.5 overflow-x-auto px-1 [scrollbar-width:none]">
+              {filters.regions.map((region, index) => <li key={region}><SelectedFilterChip label={selectedRegionLabels[index]} onRemove={() => removeFilter(["region"], region)} /></li>)}
+              {filters.categories.map((category) => <li key={category}><SelectedFilterChip label={PROGRAM_CATEGORY_LABELS[category] ?? category} onRemove={() => removeFilter(["category"], category)} /></li>)}
+              {nightsLabel && <li><SelectedFilterChip label={nightsLabel} onRemove={() => removeFilter(["nights"])} /></li>}
+              {priceLabel && <li><SelectedFilterChip label={priceLabel} onRemove={() => removeFilter(["minPrice", "maxPrice"])} /></li>}
+              {filters.languageOnly && <li><SelectedFilterChip label="외국어 안내 가능" onRemove={() => removeFilter(["language"])} /></li>}
+            </ul>
+          ) : (
+            <p className="flex h-7 items-center text-sm text-muted">원하는 체험을 찾아보세요</p>
+          )}
           <h2 className="mt-2 font-section-title text-2xl font-normal leading-tight text-primary sm:text-[28px]">조건에 맞는 체험</h2>
         </div>
       </div>
@@ -118,14 +145,16 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
               <article key={program.id} className="group pointer-events-none relative min-w-0">
                 <Link href={`/programs/${program.id}`} aria-label={`${program.name} 상세 보기`} className="pointer-events-auto absolute inset-0 z-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" />
                 <div className="relative">
-                  <div role="img" aria-label={`${program.temple} ${program.name}`} className="aspect-[1.38] overflow-hidden rounded-2xl bg-subtle bg-cover bg-center" style={{ backgroundImage: `url("${program.image}")` }}>
+                  <div role="img" aria-label={`${program.temple} ${program.name}`} className="relative aspect-[1.38] overflow-hidden rounded-2xl bg-subtle">
+                    {/* 마우스를 올리면 사진이 살짝 커져 지금 고른 카드임을 보여 줍니다. (마우스 기기만) */}
+                    <span aria-hidden="true" className={`absolute inset-0 bg-cover bg-center ${imageHoverZoomClassName}`} style={{ backgroundImage: `url("${program.image}")` }} />
                     <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-primary shadow-sm">{getStayLabel(program)}</span>
                   </div>
                   <FavoriteButton target={{ targetType: "PROGRAM", targetUuid: program.id, name: program.name }} initialFavorited={favoriteUuids.has(program.id)} />
                 </div>
                 <div className="relative z-[1] pointer-events-none px-1 pt-4">
                   <p className="text-xs font-medium text-muted">{program.category} <span className="mx-1.5 text-border">·</span> {program.temple}{regionName ? ` · ${regionName}` : ""}</p>
-                  <h3 className="mt-2 line-clamp-2 text-base font-semibold leading-6 text-ink transition-colors group-hover:text-primary">{program.name}</h3>
+                  <h3 className="mt-2 line-clamp-2 text-base font-semibold leading-6 text-ink underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-primary [@media(hover:hover)_and_(pointer:fine)]:group-hover:underline">{program.name}</h3>
                   <p className="mt-3 text-sm font-semibold tabular-nums text-primary">{formatWon(program.adultPrice)} <span className="font-normal text-muted">/ 1인</span></p>
                 </div>
               </article>
@@ -136,7 +165,7 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
         <div className="mt-6 rounded-2xl border border-dashed border-sage-03 bg-white px-5 py-16 text-center">
           <p className="font-section-title text-lg text-primary">조건에 맞는 체험이 없습니다</p>
           <p className="mt-2 text-sm text-muted">필터를 조정하거나 초기화해 주세요.</p>
-          <button type="button" onClick={clearFilters} className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">필터 초기화</button>
+          <button type="button" onClick={clearFilters} className={buttonClassName({ variant: "secondary", className: "mt-5" })}>필터 초기화</button>
         </div>
       ) : null}
 
@@ -145,7 +174,7 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
       {error && (
         <div role="alert" className="mt-8 flex flex-col items-center gap-3 text-center text-sm text-muted">
           <p>{error}</p>
-          <button type="button" onClick={() => (nextCursor ? void loadMore() : router.refresh())} className="cursor-pointer rounded-full border border-border bg-white px-5 py-2 text-sm font-medium text-primary transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">다시 시도</button>
+          <button type="button" onClick={() => (nextCursor ? void loadMore() : router.refresh())} className={buttonClassName({ variant: "outline" })}>다시 시도</button>
         </div>
       )}
       {!nextCursor && !error && programs.length > 0 && <p className="mt-10 text-center text-sm text-muted">조건에 맞는 체험을 모두 보여 드렸어요.</p>}

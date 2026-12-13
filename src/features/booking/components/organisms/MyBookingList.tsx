@@ -14,14 +14,14 @@ type MyBookingListProps = {
 export default function MyBookingList({ bookings, emptyMessage, onSelect }: MyBookingListProps) {
   if (bookings.length === 0) {
     return (
-      <p className="mt-6 rounded-default border border-border bg-surface py-16 text-center text-sm text-muted">
+      <p className="mt-6 rounded-2xl border border-border bg-surface py-16 text-center text-sm text-muted">
         {emptyMessage}
       </p>
     );
   }
 
   return (
-    <div className="mt-6 overflow-hidden rounded-default border border-border bg-surface">
+    <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface">
       {/* 머리글은 넓은 화면에서만 보입니다. 휴대폰·태블릿에서는 행마다 카드처럼 쌓입니다. */}
       <div
         className={`${gridClassName} hidden border-b border-border bg-subtle px-4 py-3 text-sm font-semibold text-ink lg:grid`}
