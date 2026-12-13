@@ -1,0 +1,514 @@
+:global(body):has(.page) {
+  --about-paper: #f5f2e9;
+}
+
+:global(body):has(.page) :global([data-site-header][data-scrolled="false"]) {
+  background-color: var(--about-paper);
+  border-bottom-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* 푸터도 같은 한지 톤으로 이어서 마지막 장면과 경계가 없게 해요 */
+:global(body):has(.page) > :global(footer) {
+  background-color: var(--about-paper);
+}
+
+.page {
+  --soft-ink: #45554a;
+  background: var(--about-paper);
+  color: var(--color-primary);
+  word-break: keep-all;
+}
+
+.hero,
+.intro,
+.closing {
+  width: min(100% - clamp(40px, 12vw, 200px), 1280px);
+  margin-inline: auto;
+}
+
+.hero {
+  --opening-delay: 140ms;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  min-height: calc(100svh - 4rem);
+  padding-block: clamp(40px, 6vh, 76px) 28px;
+}
+
+.hero h1 {
+  position: relative;
+  z-index: 1;
+  grid-row: 2;
+  justify-self: center;
+  width: min(100%, 11.5em);
+  font-family: var(--font-passport-title), var(--font-section-title);
+  font-size: clamp(2.2rem, 4.5vw, 4.1rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  word-spacing: -0.08em;
+  line-height: 1.18;
+  /* 글자를 그라데이션으로 칠해서 text-shadow 대신 drop-shadow로 종이 위에 살짝 띄워요 */
+  filter: drop-shadow(0 4px 14px rgb(20 41 29 / 0.14));
+}
+
+.heroLine {
+  display: block;
+}
+
+.heroLine:nth-child(2) {
+  text-align: right;
+}
+
+.heroLine:nth-child(3) {
+  padding-inline-start: 12%;
+}
+
+.heroWord {
+  white-space: nowrap;
+}
+
+.glyphMask,
+.glyphExit,
+.glyph {
+  display: inline-block;
+}
+
+.glyphMask {
+  clip-path: inset(-0.2em 0);
+}
+
+/* 글자가 왼쪽에서 오른쪽으로 나타나는 흐름을 따라 색도 흘러요.
+   첫 글자 짙은 녹색 → 마지막 글자 올리브빛. 글자마다 앞 글자가 끝난 색(--t0)에서 시작해 --t1까지 이어져요. */
+.glyph {
+  --ink-start: #14291d;
+  --ink-end: #a39f58;
+  padding-block: 0.08em;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ink-end) var(--t0, 0%), var(--ink-start)),
+    color-mix(in oklab, var(--ink-end) var(--t1, 0%), var(--ink-start))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glyph {
+    animation: glyphEnter 780ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--opening-delay) + var(--glyph-delay));
+  }
+
+  .heroImage img {
+    animation: leafEnter 960ms ease-out var(--opening-delay) backwards;
+  }
+}
+
+@keyframes glyphEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+}
+
+@keyframes leafEnter {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+.heroFooter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  grid-row: 3;
+  align-self: start;
+  justify-self: center;
+  margin-top: clamp(24px, 5vh, 48px);
+  text-align: center;
+}
+
+.heroFooter p,
+.prose {
+  font-family: var(--font-section-description);
+  color: var(--soft-ink);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.8;
+}
+
+/*
+ * 처음 크기(높이 90%, 폭 최대 min(72vw, 780px))는 그대로 두고 상자 비율만 사진(1122×1402)과 맞춰요.
+ * 상자가 사진보다 길쭉하면 사진 위아래 테두리가 페이드 안쪽에 남아 툭 끊겨 보였어요.
+ */
+.heroImage {
+  position: absolute;
+  /* 히어로는 고정 헤더(4rem) 밑까지 깔려 있어서, 2rem을 더해야 브라우저 창 한가운데에 와요 */
+  top: calc(50% + 2rem);
+  left: 50%;
+  height: min(90%, calc(min(72vw, 780px) * 1.2496));
+  aspect-ratio: 1122 / 1402;
+  translate: -50% -50%;
+  /* 스크롤하며 커질 때 윗부분이 장면 밖으로 잘리지 않게 위쪽을 기준으로 키워요 */
+  transform-origin: 50% 15%;
+}
+
+.heroImage img,
+.closingImage img {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse 50% 50% at center, black 56%, transparent 100%);
+}
+
+/* 처음과 같은 타원 페이드에 네 변 끝만 한 번 더 흐려서 사진 프레임 선이 종이에 녹아들게 해요 */
+.heroImage img {
+  mask-image:
+    radial-gradient(ellipse 60% 52% at center, black 56%, transparent 100%),
+    linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
+    linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-composite: intersect;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .heroStory {
+      view-timeline: --about-opening block;
+      overflow: clip;
+    }
+
+    .heroStory::after {
+      content: "";
+      display: block;
+      /* 연잎과 첫 문장이 사라지는 구간을 길게 잡아 천천히 흐려지게 해요 */
+      height: clamp(320px, 80svh, 760px);
+    }
+
+    .heroStory .hero {
+      position: sticky;
+      top: 0;
+    }
+
+    .heroLine {
+      --exit-start: 5%;
+      --exit-end: 59%;
+    }
+
+    .heroLine:nth-child(2) {
+      --exit-start: 23%;
+      --exit-end: 77%;
+    }
+
+    .heroLine:nth-child(3) {
+      --exit-start: 42%;
+      --exit-end: 94%;
+    }
+
+    .glyphExit {
+      animation: glyphExit cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation-timeline: --about-opening;
+      animation-range: contain calc(var(--exit-start) + var(--glyph-order) * 0.8%) contain
+        calc(var(--exit-end) + var(--glyph-order) * 0.8%);
+    }
+
+    .heroImage {
+      animation: openingLeaf cubic-bezier(0.45, 0, 0.55, 1) both;
+      animation-timeline: --about-opening;
+      animation-range: contain 6% contain 100%;
+    }
+
+    /* 아래 소개 문장도 첫 문장보다 먼저 천천히 흐려지며 빠져요 */
+    .heroFooter {
+      animation: heroFooterExit cubic-bezier(0.45, 0, 0.55, 1) both;
+      animation-timeline: --about-opening;
+      animation-range: contain 0% contain 40%;
+    }
+
+    .introImage {
+      animation: templeReveal cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: --glyph-scene;
+      animation-range: entry 10% entry 90%;
+    }
+
+    .introCopy .links {
+      animation: copyReveal cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: --glyph-scene;
+      animation-range: var(--word-range, contain) 84% var(--word-range, contain) 96%;
+    }
+
+    /* 스크롤에 묶인 움직임이라 고른 곡선으로 스크롤한 만큼 올라오게 해요 */
+    .closing .links {
+      animation: copyReveal cubic-bezier(0.45, 0, 0.55, 1) both;
+      animation-timeline: --glyph-scene;
+      animation-range: contain 76% contain 92%;
+    }
+
+    .hero:focus-within .glyphExit,
+    .hero:focus-within .heroImage,
+    .hero:focus-within .heroFooter {
+      animation: none;
+    }
+  }
+}
+
+@keyframes glyphExit {
+  to {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+}
+
+@keyframes heroFooterExit {
+  to {
+    opacity: 0;
+    translate: 0 -24px;
+  }
+}
+
+@keyframes openingLeaf {
+  to {
+    opacity: 0.16;
+    scale: 1.12;
+  }
+}
+
+/* 블롭 사진은 크기를 바꾸지 않고 아래에서 살짝 떠오르며 나타나기만 해요 */
+@keyframes templeReveal {
+  from {
+    opacity: 0;
+    translate: 0 80px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes copyReveal {
+  from {
+    opacity: 0;
+    translate: 0 56px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 32px;
+}
+
+/* 소개 문단 아래 '사찰 둘러보기'는 오른쪽 끝에 둬요 */
+.introCopy .links {
+  justify-content: flex-end;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 650;
+}
+
+.textLink {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.textLink:active {
+  scale: 0.97;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .textLink:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.page a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.intro {
+  display: grid;
+  scroll-margin-top: 4rem;
+  grid-template-columns: 0.95fr 1fr;
+  gap: clamp(40px, 10vw, 150px);
+  align-items: center;
+  padding-block: clamp(64px, 10vw, 148px) clamp(36px, 6vw, 88px);
+}
+
+.introImage {
+  min-width: 0;
+}
+
+.page h2 {
+  font-family: var(--font-section-title);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  font-size: clamp(2.1rem, 4.5vw, 4.3rem);
+  line-height: 1.22;
+}
+
+.prose {
+  max-width: 50ch;
+  margin-top: 20px;
+}
+
+.guide {
+  scroll-margin-top: 4rem;
+}
+
+.closing {
+  padding-block: clamp(24px, 3.5vw, 52px) clamp(56px, 7vw, 100px);
+  text-align: center;
+}
+
+.introScene {
+  scroll-margin-top: 4rem;
+}
+
+/* 소개 장면: 블롭은 머문 채 제목 → 문장(단어씩) → 링크 순서로 또렷해져요 */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .introScene {
+      view-timeline: --glyph-scene block;
+      height: 220svh;
+      --scene-start: 0%;
+    }
+
+    .introScene .intro {
+      position: sticky;
+      top: 0;
+      min-height: 100svh;
+      align-content: center;
+      padding-block: 4rem 2rem;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .introScene {
+    --word-range: cover;
+    --word-scale: 0.6;
+  }
+
+  .introScene.introScene {
+    height: auto;
+  }
+
+  .introScene .introCopy .links {
+    animation-range: cover 40% cover 52%;
+  }
+
+  .introScene .intro.intro {
+    position: static;
+    min-height: 0;
+    padding-block: clamp(64px, 10vw, 148px) clamp(36px, 6vw, 88px);
+  }
+}
+
+/* 연꽃 장면: 화면에 머문 채 연꽃 → 문장 → 버튼 순서로 피어나요 */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .closingScene {
+      view-timeline: --glyph-scene block;
+      position: relative;
+      z-index: 1;
+      height: 240svh;
+      /* 안내 장면 끝자락과 겹쳐서 빈 종이 구간을 줄여요 */
+      margin-top: -45svh;
+    }
+
+    .closingScene .closing {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-content: center;
+      min-height: 100svh;
+      padding-block: 4rem 2rem;
+    }
+  }
+}
+
+.closingImage {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
+}
+
+@keyframes lotusReveal {
+  from {
+    opacity: 0;
+    rotate: -24deg;
+    scale: 0.45;
+  }
+
+  to {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .closingImage {
+      /* 스크롤에 묶인 움직임이라 고른 곡선으로 스크롤한 만큼 피어나게 해요 */
+      animation: lotusReveal cubic-bezier(0.45, 0, 0.55, 1) both;
+      animation-timeline: --glyph-scene;
+      animation-range: entry 40% contain 25%;
+    }
+  }
+}
+
+.closing .links {
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: min(760px, calc(100svh - 4rem));
+  }
+
+  .hero h1 {
+    font-size: clamp(1.6rem, 7vw, 2.8rem);
+    line-height: 1.3;
+  }
+
+  .heroLine:nth-child(3) {
+    padding-inline-start: 4%;
+  }
+
+  .heroFooter {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .heroImage {
+    height: min(81%, calc((100vw + 24px) * 1.2496));
+  }
+
+  .intro {
+    grid-template-columns: 1fr;
+  }
+
+  .introImage {
+    grid-row: 2;
+  }
+}
