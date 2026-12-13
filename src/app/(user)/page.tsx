@@ -2,6 +2,7 @@ import { HeroSection } from "@/features/home/components/organisms/HeroSection";
 import { PopularPrograms } from "@/features/home/components/organisms/PopularPrograms";
 import { RecommendedTemples } from "@/features/home/components/organisms/RecommendedTemples";
 import { CommunityStories } from "@/features/home/components/organisms/CommunityStories";
+import { GrainInterlude } from "@/features/home/components/organisms/SectionInterlude";
 import { NoticeEvents } from "@/features/home/components/organisms/NoticeEvents";
 import { getMyAccount } from "@/features/auth/api/login-api";
 import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
@@ -70,6 +71,7 @@ export default async function HomePage() {
       </section>
       <PopularPrograms programs={programs} favoriteProgramUuids={favoriteProgramUuids} />
       <RecommendedTemples temples={temples} />
+      <GrainInterlude compactCopy />
       <CommunityStories />
       <NoticeEvents />
       {passportPeek && <HomePassportPeek peek={passportPeek} />}
