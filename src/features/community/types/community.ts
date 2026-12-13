@@ -54,6 +54,8 @@ export type CommunityPostSummary = {
   categoryUuid: string | null;
   categoryName: string | null;
   thumbnailMediaUuid: string | null;
+  /** 대표 이미지 주소. 없으면 null */
+  thumbnailUrl: string | null;
   publishedAt: string;
   viewCount: number;
   likeCount: number;
