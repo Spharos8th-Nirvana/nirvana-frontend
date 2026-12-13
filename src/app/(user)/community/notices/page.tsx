@@ -52,8 +52,12 @@ export default async function CommunityNoticesPage({ searchParams }: CommunityNo
 
       <section className="mx-auto max-w-[1200px] px-6 py-12 md:px-10">
         <div className="mb-10">
-          <h1 className="text-2xl font-bold text-ink">공지사항</h1>
-          <p className="mt-3 text-sm text-muted">너바나의 소식과 중요한 안내를 확인해 보세요.</p>
+          <h1 className="font-section-title text-2xl font-normal text-primary sm:text-[28px]">
+            공지사항
+          </h1>
+          <p className="mt-3 font-section-description text-sm text-muted">
+            너바나의 소식과 중요한 안내를 확인해 보세요.
+          </p>
         </div>
         <CommunityNoticeList
           notices={noticePage?.content ?? []}
