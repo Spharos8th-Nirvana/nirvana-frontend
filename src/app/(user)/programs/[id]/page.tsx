@@ -54,8 +54,11 @@ type ProgramDetailPageProps = {
  */
 function OutlineBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="overflow-hidden bg-white">
-      <dt className="bg-subtle px-5 py-3 text-sm font-bold text-ink">{label}</dt>
+    // 프로그램 일정 표와 같은 가로선만: 위아래 진한 선 + 머리글 아래 연한 선
+    <div className="border-y border-ink/40 bg-white">
+      <dt className="border-b border-border bg-subtle px-5 py-3 text-sm font-bold text-ink">
+        {label}
+      </dt>
       <dd className="px-5 py-5 text-lg font-bold text-ink">{value}</dd>
     </div>
   );
