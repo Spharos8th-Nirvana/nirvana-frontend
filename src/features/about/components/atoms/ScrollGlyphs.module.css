@@ -1,0 +1,51 @@
+.root {
+  display: block;
+  view-timeline-name: --glyph-line;
+}
+
+.word {
+  white-space: nowrap;
+}
+
+.mask,
+.glyph {
+  display: inline-block;
+}
+
+.mask {
+  clip-path: inset(-0.25em -0.05em);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /*
+     * 스크롤에 직접 묶인 움직임이라 강한 ease-out을 쓰면 글자가 구간 초반에 한 번에 튀어 올라 뚝뚝 끊겨 보여요.
+     * 양 끝만 살짝 부드러운 곡선으로 스크롤 양만큼 고르게 올라오게 해요.
+     */
+    .glyph {
+      animation: glyphRise cubic-bezier(0.45, 0, 0.55, 1) both;
+      animation-timeline: --glyph-line;
+      animation-range: cover calc(4% + min(var(--order) * 1.6%, 18%)) cover
+        calc(30% + min(var(--order) * 1.6%, 18%));
+    }
+
+    .root[data-scene] .glyph {
+      animation-timeline: --glyph-scene;
+      animation-range: var(--word-range, contain)
+        calc(var(--scene-start, 30%) + var(--order) * 2.4%) var(--word-range, contain)
+        calc(var(--scene-start, 30%) + 18% + var(--order) * 2.4%);
+    }
+  }
+}
+
+@keyframes glyphRise {
+  from {
+    opacity: 0;
+    transform: translateY(105%) rotate(8deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,20 @@
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .word {
+      animation: wordFocus ease-out both;
+      animation-timeline: --glyph-scene;
+      animation-range: var(--word-range, contain) calc(var(--word-start) * var(--word-scale, 1))
+        var(--word-range, contain) calc(var(--word-start) * var(--word-scale, 1) + 10%);
+    }
+  }
+}
+
+@keyframes wordFocus {
+  from {
+    opacity: 0.12;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

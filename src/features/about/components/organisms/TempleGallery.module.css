@@ -1,0 +1,59 @@
+.blob {
+  position: relative;
+  aspect-ratio: 6 / 5;
+  overflow: hidden;
+  background: var(--color-sage-04);
+  /* 각진 사진 대신 천천히 테두리가 일렁이는 블롭 (변마다 반지름 합이 100%를 넘어야 평평한 면이 안 생겨요) */
+  border-radius: 58% 46% 50% 54% / 52% 48% 56% 52%;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.8s ease-in-out;
+}
+
+.photo[data-active="true"] {
+  opacity: 1;
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: center 60%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blob {
+    animation: blob 14s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+
+  .blob[data-visible="true"] {
+    animation-play-state: running;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    transition: none;
+  }
+}
+
+@keyframes blob {
+  0% {
+    border-radius: 58% 46% 50% 54% / 52% 48% 56% 52%;
+  }
+
+  33% {
+    border-radius: 46% 58% 62% 42% / 44% 60% 46% 60%;
+  }
+
+  66% {
+    border-radius: 54% 50% 40% 64% / 62% 42% 60% 44%;
+  }
+
+  100% {
+    border-radius: 42% 62% 56% 48% / 50% 58% 46% 56%;
+  }
+}

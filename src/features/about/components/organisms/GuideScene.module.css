@@ -1,0 +1,312 @@
+.track {
+  --base: #eef2e8;
+  --fill-color-1: #c5d1bf;
+  --fill-color-2: var(--color-primary);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  height: 440svh;
+  color: var(--color-primary);
+}
+
+.screen {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  background: var(--base);
+}
+
+/*
+ * 단계마다 오른쪽 아래 모서리에서 퍼져 나오는 배경색.
+ * 원 크기는 스크립트가 각 요소의 clip-path에 바로 넣어요(부모 변수를 바꾸면 하위 전체가 다시 계산돼요).
+ */
+.fill,
+.exitFill {
+  position: absolute;
+  inset: 0;
+  background: var(--fill-color-1);
+  clip-path: circle(0 at 100% 100%);
+  pointer-events: none;
+}
+
+.fill + .fill {
+  background: var(--fill-color-2);
+}
+
+/* 03단계가 끝날 때 다음 장면의 종이색이 화면을 덮어요 */
+.exitFill {
+  z-index: 2;
+  background: var(--about-paper, #f5f2e9);
+}
+
+.inner {
+  position: relative;
+  width: min(100% - clamp(40px, 12vw, 200px), 1280px);
+  height: 100%;
+  margin-inline: auto;
+}
+
+.screen {
+  transition: color 500ms var(--ease);
+}
+
+.track[data-step="2"] .screen {
+  color: #f5f2e9;
+}
+
+.heading {
+  position: absolute;
+  top: clamp(88px, 15vh, 150px);
+  left: 0;
+  max-width: 24rem;
+}
+
+.heading h2 {
+  font-family: var(--font-section-title);
+  font-size: clamp(1.9rem, 3.4vw, 3.2rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.heading p {
+  margin-top: 16px;
+  font-family: var(--font-section-description);
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.8;
+  opacity: 0.78;
+}
+
+/* 0 + 굴러가는 숫자 */
+.counter {
+  position: absolute;
+  bottom: clamp(8px, 2vh, 24px);
+  left: -0.04em;
+  display: flex;
+  font-family: var(--font-section-title);
+  font-size: clamp(9rem, 34vh, 22rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.zero {
+  opacity: 0.18;
+}
+
+.window {
+  position: relative;
+  display: inline-block;
+  width: 0.72em;
+}
+
+.digit {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transition:
+    transform 900ms var(--ease),
+    clip-path 900ms var(--ease),
+    opacity 600ms ease;
+}
+
+.digit[data-state="active"] {
+  clip-path: inset(-0.1em -0.3em);
+}
+
+.digit[data-state="past"] {
+  opacity: 0.3;
+  transform: translateY(-20%);
+  clip-path: inset(-0.1em -0.3em 100%);
+}
+
+.digit[data-state="next"] {
+  opacity: 0.3;
+  transform: translateY(20%);
+  clip-path: inset(100% -0.3em -0.1em);
+}
+
+/* 교체되는 카드 */
+.cards {
+  position: absolute;
+  top: 50%;
+  right: clamp(0px, 6vw, 110px);
+  width: min(100%, 520px);
+  transform: translateY(-50%);
+  list-style: none;
+  padding: 0;
+}
+
+.card {
+  grid-area: 1 / 1;
+  transition:
+    opacity 700ms var(--ease),
+    transform 900ms var(--ease);
+}
+
+.cards {
+  display: grid;
+}
+
+.card[data-state="past"] {
+  opacity: 0;
+  transform: translateY(-34%);
+  visibility: hidden;
+  transition:
+    opacity 500ms ease,
+    transform 900ms var(--ease),
+    visibility 0s 900ms;
+}
+
+.card[data-state="next"] {
+  opacity: 0;
+  transform: translateY(34%);
+  visibility: hidden;
+  transition:
+    opacity 500ms ease,
+    transform 900ms var(--ease),
+    visibility 0s 900ms;
+}
+
+.cardNumber {
+  display: block;
+  margin-bottom: 18px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  opacity: 0.6;
+}
+
+.cardTitle {
+  font-family: var(--font-section-title);
+  font-size: clamp(2rem, 3.8vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.22;
+}
+
+.card p {
+  margin-top: 18px;
+  max-width: 30em;
+  font-family: var(--font-section-description);
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.8;
+  opacity: 0.8;
+}
+
+.word {
+  white-space: nowrap;
+}
+
+.mask,
+.glyph {
+  display: inline-block;
+}
+
+.mask {
+  clip-path: inset(-0.25em -0.05em);
+}
+
+.glyph {
+  transform: translateY(105%);
+  transition: transform 700ms var(--ease);
+}
+
+.card[data-state="active"] .glyph {
+  transform: none;
+  transition-delay: calc(180ms + var(--order) * 34ms);
+}
+
+/* 오른쪽 아래 세 잎 연꽃: 지나온 단계만큼 꽃잎이 채워져요 */
+.progress {
+  position: absolute;
+  right: clamp(40px, 6vw, 110px);
+  bottom: clamp(36px, 6vh, 64px);
+  width: clamp(64px, 5.6vw, 90px);
+  overflow: visible;
+}
+
+.petal {
+  fill: currentcolor;
+  fill-opacity: 0;
+  stroke: currentcolor;
+  stroke-width: 1.4;
+  stroke-opacity: 0.45;
+  transition:
+    fill-opacity 700ms var(--ease),
+    stroke-opacity 700ms var(--ease);
+}
+
+.petal[data-done="true"] {
+  fill-opacity: 0.85;
+  stroke-opacity: 0.85;
+}
+
+@media (max-width: 760px) {
+  .track {
+    height: 340svh;
+  }
+
+  .heading {
+    top: 84px;
+    max-width: none;
+  }
+
+  .counter {
+    font-size: clamp(7rem, 26vh, 11rem);
+  }
+
+  .cards {
+    top: 54%;
+    right: 0;
+  }
+
+  .progress {
+    right: 24px;
+    bottom: 28px;
+    width: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+
+  .screen {
+    position: static;
+    height: auto;
+    padding-block: 72px;
+  }
+
+  .fill,
+  .exitFill,
+  .counter,
+  .progress {
+    display: none;
+  }
+
+  .inner,
+  .heading,
+  .cards {
+    position: static;
+    transform: none;
+  }
+
+  .cards {
+    display: grid;
+    gap: 40px;
+    margin-top: 48px;
+  }
+
+  .card,
+  .card[data-state] {
+    grid-area: auto;
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+
+  .glyph {
+    transform: none;
+  }
+}
