@@ -1,13 +1,8 @@
 import Image from "next/image";
 import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
 import Link from "next/link";
-
-const notices = [
-  { id: 1, title: "너바나 서비스 이용 안내", date: "2026.11.20" },
-  { id: 2, title: "템플스테이 예약 및 변경 안내", date: "2026.11.18" },
-  { id: 3, title: "새로운 사찰 프로그램 오픈", date: "2026.11.15" },
-  { id: 4, title: "너바나 이벤트 참여 안내", date: "2026.11.12" },
-];
+import type { CommunityPostSummary } from "@/features/community/types/community";
+import { formatDate } from "@/shared/utils/format-date";
 
 const events = [
   {
@@ -26,7 +21,12 @@ const events = [
   },
 ];
 
-export function NoticeEvents() {
+type NoticeEventsProps = {
+  /** 최신 공지. null이면 불러오지 못한 것 */
+  notices: CommunityPostSummary[] | null;
+};
+
+export function NoticeEvents({ notices }: NoticeEventsProps) {
   return (
     <section className="bg-background px-4 py-14 sm:px-6 sm:py-16 md:px-10 md:py-20 lg:py-24">
       <div className="mx-auto max-w-6xl">
@@ -61,24 +61,36 @@ export function NoticeEvents() {
             </div>
 
             <div className="border-t border-border">
-              {notices.map((notice) => (
-                // 임시 공지라 실제 공지 주소가 없어 공지 목록으로 보냅니다. (홈 공지 연결은 다음 Issue)
-                <Link
-                  key={notice.id}
-                  href="/community/notices"
-                  className="flex min-h-12 items-center justify-between gap-2 border-b border-border py-3 transition-colors hover:text-sage-07 sm:gap-3"
-                >
-                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                    <span className="shrink-0 bg-sage-05 px-2 py-1 text-xs text-muted">공지</span>
+              {!notices || notices.length === 0 ? (
+                <p className="border-b border-border py-6 text-center text-xs text-muted sm:text-sm">
+                  {notices
+                    ? "아직 등록된 공지가 없어요."
+                    : "공지를 불러오지 못했어요. 잠시 후 다시 확인해 주세요."}
+                </p>
+              ) : (
+                notices.map((notice) => (
+                  <Link
+                    key={notice.postUuid}
+                    href={`/community/notices/${encodeURIComponent(notice.postUuid)}`}
+                    className="flex min-h-12 items-center justify-between gap-2 border-b border-border py-3 transition-colors hover:text-sage-07 sm:gap-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                      <span className="shrink-0 bg-sage-05 px-2 py-1 text-xs text-muted">공지</span>
 
-                    <span className="truncate text-xs text-primary sm:text-sm">{notice.title}</span>
-                  </div>
+                      <span className="truncate text-xs text-primary sm:text-sm">
+                        {notice.title}
+                      </span>
+                    </div>
 
-                  <time className="shrink-0 text-[10px] text-muted/70 sm:text-xs">
-                    {notice.date}
-                  </time>
-                </Link>
-              ))}
+                    <time
+                      dateTime={notice.publishedAt}
+                      className="shrink-0 text-[10px] text-muted/70 sm:text-xs"
+                    >
+                      {formatDate(notice.publishedAt)}
+                    </time>
+                  </Link>
+                ))
+              )}
             </div>
           </div>
 

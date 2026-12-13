@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { sanitizeContentHtml } from "@/lib/sanitize-html";
-import { buttonClassName } from "@/shared/components/ui/Button";
+import BackArrowLink from "@/features/community/components/atoms/BackArrowLink";
 
 type CommunityArticleProps = {
-  /** 뒤로 가기 화살표와 위치 표시의 분류가 가는 목록 주소 */
+  /** 위치 표시의 분류가 가는 목록 주소. 뒤로 갈 이전 페이지가 없을 때 화살표도 이 주소로 갑니다. */
   listHref: string;
   /** 분류 이름 (공지는 "공지사항"). 없으면 분류 표시를 뺍니다. */
   category: string | null;
@@ -37,25 +37,7 @@ export default function CommunityArticle({
     <div className="mx-auto max-w-[1200px] px-6 py-12 sm:py-16 md:px-10">
       <article className="rounded-3xl bg-white px-5 py-6 sm:px-10 sm:py-8">
         <div className="-mx-2 flex items-center justify-between gap-4 border-b border-border/60 pb-4">
-          <Link
-            href={listHref}
-            aria-label="목록으로"
-            className={buttonClassName({ variant: "ghost", size: "icon" })}
-          >
-            <svg
-              aria-hidden="true"
-              width={20}
-              height={20}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M11 18l-6-6 6-6" />
-            </svg>
-          </Link>
+          <BackArrowLink fallbackHref={listHref} />
 
           <nav aria-label="현재 위치">
             <ol className="flex items-center gap-1.5 text-xs text-muted">
