@@ -7,6 +7,8 @@ import {
 } from "@/shared/data/korea-map";
 import type {
   MyPassport,
+  PassportNoteItem,
+  PassportPeek,
   PassportRegionGroup,
   PassportTemple,
 } from "@/features/passport/types/passport";
@@ -224,16 +226,6 @@ export const passportPages: (PassportRegionGroup | null)[] = [
   ...passportRegions.map((item) => item.id),
 ];
 
-/** 노트 한 칸 (받은 스탬프 또는 아직 받지 않은 사찰) */
-export type PassportNoteItem = {
-  templeUuid: string;
-  templeName: string;
-  imageUrl: string | null;
-  /** 받은 날짜 ("2026.10.20"). 받지 않았으면 null */
-  collectedDate: string | null;
-  clue: string | null;
-};
-
 /** 노트 한 쪽에 보일 칸들. region이 null이면 전체. 받은 곳을 먼저, 받은 순서대로 */
 export function getNoteItems(
   passport: MyPassport,
@@ -264,4 +256,30 @@ export function getNoteItems(
       return 0;
     })
     .map((row) => row.item);
+}
+
+/** 홈 패스포트 간단 보기에 보여 줄 최근 스탬프 수 */
+const PEEK_STAMP_COUNT = 3;
+
+/** 홈 패스포트 간단 보기: 받은 스탬프 수, 전체 사찰 수, 다녀온 지역 수, 최근에 받은 스탬프 3장 (최근 것부터) */
+export function getPassportPeek(passport: MyPassport): PassportPeek {
+  const recentStamps = passport.stamps
+    .toSorted((a, b) => b.issuedAt.localeCompare(a.issuedAt))
+    .slice(0, PEEK_STAMP_COUNT)
+    .map((stamp): PassportNoteItem => ({
+      templeUuid: stamp.templeUuid,
+      templeName: stamp.templeName,
+      imageUrl: stamp.thumbnailUrl,
+      collectedDate: formatStampDate(stamp.issuedAt),
+      clue: null,
+    }));
+
+  return {
+    stampCount: passport.stamps.length,
+    templeCount: passport.temples.length,
+    visitedRegionCount: Object.values(countStampsByRegion(passport)).filter((count) => count > 0)
+      .length,
+    regionCount: passportRegions.length,
+    recentStamps,
+  };
 }

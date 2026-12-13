@@ -44,3 +44,25 @@ export type MyPassport = {
   stamps: StampCard[];
   temples: PassportTemple[];
 };
+
+/** 노트 한 칸 (받은 스탬프 또는 아직 받지 않은 사찰) */
+export type PassportNoteItem = {
+  templeUuid: string;
+  templeName: string;
+  imageUrl: string | null;
+  /** 받은 날짜 ("2026.10.20"). 받지 않았으면 null */
+  collectedDate: string | null;
+  clue: string | null;
+};
+
+/** 홈 패스포트 간단 보기: 받은 스탬프 수, 전체 사찰 수, 다녀온 지역 수, 최근 스탬프 */
+export type PassportPeek = {
+  stampCount: number;
+  templeCount: number;
+  /** 스탬프를 받은 지역 수 (7개 지역 중) */
+  visitedRegionCount: number;
+  /** 전체 지역 수 */
+  regionCount: number;
+  /** 최근에 받은 스탬프 (최근 것부터) */
+  recentStamps: PassportNoteItem[];
+};
