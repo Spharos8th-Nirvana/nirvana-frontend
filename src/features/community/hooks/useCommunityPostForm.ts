@@ -89,7 +89,7 @@ export function useCommunityPostForm(
         setSubmitError(updated.message);
         return;
       }
-      router.push(
+      router.replace(
         updated.status === "PUBLISHED" ? `/community/${updated.postUuid}` : "/mypage/posts",
       );
       return;
@@ -110,7 +110,7 @@ export function useCommunityPostForm(
     }
 
     if (result.status === "PUBLISHED") {
-      router.push(`/community/${result.postUuid}`);
+      router.replace(`/community/${result.postUuid}`);
       return;
     }
     setStatus("draft-saved");
