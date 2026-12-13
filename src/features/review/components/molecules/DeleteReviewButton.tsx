@@ -66,7 +66,7 @@ export default function DeleteReviewButton({
         ref={dialogRef}
         aria-labelledby={`delete-review-title-${postUuid}`}
         aria-describedby={`delete-review-desc-${postUuid}`}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-default bg-surface p-6 text-left text-ink shadow-xl backdrop:bg-black/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-6 text-left text-ink shadow-xl backdrop:bg-black/40"
       >
         <h2 id={`delete-review-title-${postUuid}`} className="text-lg font-bold">
           후기를 삭제할까요?

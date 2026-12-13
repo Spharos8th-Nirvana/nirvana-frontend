@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** 배경색을 뺀 입력 칸 스타일. 놓이는 바탕에 맞춰 배경을 붙여 씁니다. (예: 회원가입은 bg-white) */
 export const inputBaseClassName =
-  "h-12 w-full rounded-md border border-border px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/60 focus:border-primary aria-[invalid=true]:border-error disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted";
+  "h-12 w-full rounded-xl border border-border px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/60 focus:border-primary aria-[invalid=true]:border-error disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted";
 
 /** 입력 칸 기본 스타일 (흰 카드 위에 놓는 예약 화면 등) */
 export const inputClassName = `${inputBaseClassName} bg-background`;

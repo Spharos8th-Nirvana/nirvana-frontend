@@ -27,7 +27,7 @@ const baseClassName =
 
 /** box: 테두리 있는 입력칸 (오른쪽 pr-9는 화살표 자리) */
 const boxClassName =
-  "h-12 rounded-md border border-border px-3 pr-9 text-ink transition-colors focus:border-primary aria-[invalid=true]:border-error disabled:bg-subtle disabled:text-muted";
+  "h-12 rounded-xl border border-border px-3 pr-9 text-ink transition-colors focus:border-primary aria-[invalid=true]:border-error disabled:bg-subtle disabled:text-muted";
 
 /** box의 바탕색 */
 const surfaceClassNames = {

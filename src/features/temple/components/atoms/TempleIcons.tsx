@@ -78,15 +78,6 @@ export function ExternalIcon() {
   );
 }
 
-/** 크게 보기 */
-export function ExpandIcon() {
-  return (
-    <IconBase>
-      <path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" />
-    </IconBase>
-  );
-}
-
 /** 닫기(X) */
 export function CloseIcon() {
   return (

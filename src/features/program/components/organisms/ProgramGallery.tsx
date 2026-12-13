@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
 import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 
 type ProgramGalleryProps = {
@@ -86,7 +87,7 @@ export default function ProgramGallery({ images, name, caption }: ProgramGallery
 
   const thumbButtonClass =
     "group relative block h-full w-full overflow-hidden rounded-2xl bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
-  const thumbImageClass = "object-cover transition-transform duration-500 group-hover:scale-[1.03]";
+  const thumbImageClass = `object-cover ${imageHoverZoomClassName}`;
 
   return (
     <>

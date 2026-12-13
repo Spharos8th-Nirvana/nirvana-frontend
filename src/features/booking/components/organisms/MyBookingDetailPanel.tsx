@@ -205,7 +205,7 @@ export default function MyBookingDetailPanel({
                   {detail.participants.map((participant, index) => (
                     <li
                       key={`${participant.name}-${index}`}
-                      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-default bg-subtle px-4 py-3 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-subtle px-4 py-3 text-sm"
                     >
                       <span className="min-w-0 break-words text-ink">
                         {participant.name}

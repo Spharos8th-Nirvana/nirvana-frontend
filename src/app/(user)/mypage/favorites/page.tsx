@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 function FavoritesNotice({ message, showLogin }: { message: string; showLogin: boolean }) {
   return (
     <section>
-      <h2 className="text-xl font-bold text-ink">즐겨찾기</h2>
-      <div className="mt-6 rounded-default border border-border bg-surface px-6 py-16 text-center">
+      <h2 className="font-section-title text-2xl font-normal text-primary">즐겨찾기</h2>
+      <div className="mt-6 rounded-2xl border border-border bg-surface px-6 py-16 text-center">
         <p className="text-sm text-muted">{message}</p>
         {showLogin && (
           <Link

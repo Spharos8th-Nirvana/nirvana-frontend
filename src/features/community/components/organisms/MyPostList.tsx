@@ -16,7 +16,7 @@ const gridClassName =
  */
 export default function MyPostList({ posts, onSelect }: MyPostListProps) {
   return (
-    <div className="mt-6 overflow-hidden rounded-default border border-border bg-surface">
+    <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface">
       {/* 머리글은 넓은 화면에서만 보입니다. */}
       <div
         className={`${gridClassName} hidden border-b border-border bg-subtle px-4 py-3 text-sm font-semibold text-ink md:grid`}

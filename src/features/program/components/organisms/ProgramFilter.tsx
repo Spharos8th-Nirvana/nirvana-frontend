@@ -11,6 +11,7 @@ import { formatPriceRange, scheduleOptions, type ProgramListFilters } from "@/fe
 import { saveProgramListUrl } from "@/features/program/utils/list-url";
 import { buttonClassName } from "@/shared/components/ui/Button";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
+import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
 import { formatWon } from "@/shared/utils/format";
 
 type ProgramFilterProps = {
@@ -146,7 +147,7 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
                 <div className="relative">
                   <div role="img" aria-label={`${program.temple} ${program.name}`} className="relative aspect-[1.38] overflow-hidden rounded-2xl bg-subtle">
                     {/* 마우스를 올리면 사진이 살짝 커져 지금 고른 카드임을 보여 줍니다. (마우스 기기만) */}
-                    <span aria-hidden="true" className="absolute inset-0 bg-cover bg-center transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.04]" style={{ backgroundImage: `url("${program.image}")` }} />
+                    <span aria-hidden="true" className={`absolute inset-0 bg-cover bg-center ${imageHoverZoomClassName}`} style={{ backgroundImage: `url("${program.image}")` }} />
                     <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-primary shadow-sm">{getStayLabel(program)}</span>
                   </div>
                   <FavoriteButton target={{ targetType: "PROGRAM", targetUuid: program.id, name: program.name }} initialFavorited={favoriteUuids.has(program.id)} />

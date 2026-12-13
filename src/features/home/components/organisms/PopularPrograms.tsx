@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Program } from "@/features/program/types/program";
 import { buttonClassName, chipClassName } from "@/shared/components/ui/Button";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
+import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
 import { formatWon } from "@/shared/utils/format";
 
 type PopularProgramsProps = {
@@ -90,7 +91,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
                     alt={program.name}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    className={`object-cover ${imageHoverZoomClassName}`}
                   />
 
                   <FavoriteButton

@@ -26,7 +26,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
   return (
     <section
       aria-labelledby="profile-form-title"
-      className="rounded-default border border-border bg-surface p-5 md:p-7"
+      className="rounded-2xl border border-border bg-surface p-5 md:p-7"
     >
       <h3 id="profile-form-title" className="text-base font-bold text-ink">
         내 정보

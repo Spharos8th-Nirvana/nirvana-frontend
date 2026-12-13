@@ -20,7 +20,7 @@ export default function PasswordChangeForm() {
   return (
     <section
       aria-labelledby="password-change-title"
-      className="rounded-default border border-border bg-surface p-5 md:p-7"
+      className="rounded-2xl border border-border bg-surface p-5 md:p-7"
     >
       <h3 id="password-change-title" className="text-base font-bold text-ink">
         비밀번호 변경

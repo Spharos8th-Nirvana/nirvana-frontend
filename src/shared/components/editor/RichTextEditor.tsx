@@ -107,7 +107,7 @@ export default function RichTextEditor({
 
   return (
     <div
-      className={`overflow-hidden rounded-md border bg-background transition-colors focus-within:border-primary ${
+      className={`overflow-hidden rounded-xl border bg-background transition-colors focus-within:border-primary ${
         invalid ? "border-error" : "border-border"
       }`}
     >

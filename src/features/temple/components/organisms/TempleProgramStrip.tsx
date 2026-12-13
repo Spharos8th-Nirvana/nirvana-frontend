@@ -11,6 +11,7 @@ import {
   useDragScroll,
 } from "@/features/temple/hooks/useDragScroll";
 import type { TempleProgramTile } from "@/features/temple/types/temple-detail";
+import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
 
 /*
  * 체험 타일 줄.
@@ -19,7 +20,7 @@ import type { TempleProgramTile } from "@/features/temple/types/temple-detail";
  * - 넓은 화면은 3장, 태블릿은 2장 남짓, 모바일은 1장 남짓이 보이고 나머지는 옆으로 넘깁니다.
  * - 한 줄에 다 들어가면 가운데 정렬합니다. (넘칠 때는 왼쪽부터 시작해 잘리는 곳이 없게)
  * - 손가락·트랙패드는 밀어서, 마우스는 끌어서, 키보드·마우스는 아래 이전/다음 버튼으로 넘깁니다.
- * - 넘칠 때만 진행 막대와 버튼을 보여 줍니다.
+ * - 넘칠 때만 오른쪽 아래에 이전/다음 버튼을 보여 줍니다. (위 사찰 사진 갤러리와 같은 자리·모양)
  */
 export default function TempleProgramStrip({ programs }: { programs: TempleProgramTile[] }) {
   const listRef = useRef<HTMLUListElement>(null);
@@ -27,8 +28,6 @@ export default function TempleProgramStrip({ programs }: { programs: TempleProgr
     overflow: false,
     atStart: true,
     atEnd: false,
-    start: 0,
-    size: 1,
   });
   const drag = useDragScroll(listRef, { snap: true });
 
@@ -40,8 +39,6 @@ export default function TempleProgramStrip({ programs }: { programs: TempleProgr
       overflow: max > 4,
       atStart: list.scrollLeft <= 4,
       atEnd: list.scrollLeft >= max - 4,
-      start: list.scrollWidth > 0 ? list.scrollLeft / list.scrollWidth : 0,
-      size: list.scrollWidth > 0 ? list.clientWidth / list.scrollWidth : 1,
     });
   }, []);
 
@@ -87,7 +84,7 @@ export default function TempleProgramStrip({ programs }: { programs: TempleProgr
                 fill
                 draggable={false}
                 sizes="(min-width: 1024px) 368px, (min-width: 640px) 45vw, 78vw"
-                className="pointer-events-none object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
+                className={`pointer-events-none object-cover ${imageHoverZoomClassName}`}
               />
               <div
                 aria-hidden="true"
@@ -110,22 +107,10 @@ export default function TempleProgramStrip({ programs }: { programs: TempleProgr
       </ul>
 
       {scroll.overflow ? (
-        <div className="mt-8 flex items-center justify-center gap-4">
+        <div className="mt-5 flex justify-end gap-2">
           <CarouselButton label="이전 체험" disabled={scroll.atStart} onClick={() => moveBy(-1)}>
             <ChevronIcon direction="left" />
           </CarouselButton>
-          <div
-            aria-hidden="true"
-            className="relative h-0.5 w-32 overflow-hidden rounded-full bg-primary/10 sm:w-48"
-          >
-            <span
-              className="absolute inset-y-0 left-0 rounded-full bg-primary/60"
-              style={{
-                width: `${scroll.size * 100}%`,
-                transform: `translateX(${(scroll.start / scroll.size) * 100}%)`,
-              }}
-            />
-          </div>
           <CarouselButton label="다음 체험" disabled={scroll.atEnd} onClick={() => moveBy(1)}>
             <ChevronIcon direction="right" />
           </CarouselButton>

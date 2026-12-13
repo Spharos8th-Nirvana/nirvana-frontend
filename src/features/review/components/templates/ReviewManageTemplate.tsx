@@ -18,7 +18,7 @@ export default function ReviewManageTemplate({
 }: ReviewManageTemplateProps) {
   return (
     <section>
-      <h2 className="text-xl font-bold text-ink">후기 관리</h2>
+      <h2 className="font-section-title text-2xl font-normal text-primary">후기 관리</h2>
       <div className="mt-6 space-y-10">
         <WritableReviewList eligibilities={eligibilities} loadFailed={eligibilitiesLoadFailed} />
         <MyReviewList reviews={reviews} loadFailed={reviewsLoadFailed} />

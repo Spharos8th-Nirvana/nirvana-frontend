@@ -105,7 +105,7 @@ export default function NotificationBell() {
         role="dialog"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="fixed inset-x-0 bottom-0 z-[61] flex max-h-[75vh] flex-col rounded-t-2xl bg-white text-ink shadow-[0_-12px_35px_rgba(23,63,53,0.16)] outline-none sm:inset-x-auto sm:bottom-auto sm:right-[max(1.5rem,calc((100vw-1440px)/2+2.5rem))] sm:top-[4.5rem] sm:max-h-[min(70vh,520px)] sm:w-[380px] sm:rounded-2xl sm:border sm:border-border sm:shadow-[0_12px_35px_rgba(23,63,53,0.16)]"
+        className="fixed inset-x-0 bottom-0 z-[61] flex max-h-[75vh] flex-col overflow-hidden rounded-t-2xl bg-white text-ink shadow-[0_-12px_35px_rgba(23,63,53,0.16)] outline-none sm:inset-x-auto sm:bottom-auto sm:right-[max(1.5rem,calc((100vw-1440px)/2+2.5rem))] sm:top-[4.5rem] sm:max-h-[min(70vh,520px)] sm:w-[380px] sm:rounded-2xl sm:border sm:border-border sm:shadow-[0_12px_35px_rgba(23,63,53,0.16)]"
       >
         <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
           <h2 id={titleId} className="text-base font-bold text-ink">

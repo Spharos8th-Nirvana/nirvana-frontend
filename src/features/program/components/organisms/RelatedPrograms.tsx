@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Program } from "@/features/program/types/program";
 import { formatStay } from "@/features/program/utils/booking";
+import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
 import { formatWon } from "@/shared/utils/format";
 
 type RelatedProgramsProps = {
@@ -34,7 +35,7 @@ export default function RelatedPrograms({ programs }: RelatedProgramsProps) {
                   alt=""
                   fill
                   sizes="(min-width: 768px) 20vw, 38vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  className={`object-cover ${imageHoverZoomClassName}`}
                 />
               </div>
 

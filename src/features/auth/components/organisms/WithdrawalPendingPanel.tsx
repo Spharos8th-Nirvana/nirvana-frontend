@@ -32,9 +32,12 @@ export default function WithdrawalPendingPanel() {
   return (
     <section
       aria-labelledby="withdrawal-pending-title"
-      className="rounded-default border border-border bg-surface p-6 md:p-8"
+      className="rounded-2xl border border-border bg-surface p-6 md:p-8"
     >
-      <h2 id="withdrawal-pending-title" className="text-xl font-bold text-ink">
+      <h2
+        id="withdrawal-pending-title"
+        className="font-section-title text-2xl font-normal text-primary"
+      >
         탈퇴 신청 중인 계정이에요
       </h2>
       <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted">

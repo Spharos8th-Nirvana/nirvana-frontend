@@ -88,7 +88,7 @@ export default function CancelBookingForm({
   return (
     <form onSubmit={handleSubmit} aria-label="예약 취소 확인">
       {/* 오늘 취소하면 적용되는 환불 안내 */}
-      <div className="rounded-default bg-subtle px-4 py-3 text-sm">
+      <div className="rounded-2xl bg-subtle px-4 py-3 text-sm">
         {todayRate > 0 ? (
           <>
             <p className="font-semibold text-ink">오늘 취소하면 {todayRate}% 환불돼요.</p>
