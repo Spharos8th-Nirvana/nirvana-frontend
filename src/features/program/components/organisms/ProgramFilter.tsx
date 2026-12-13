@@ -9,6 +9,7 @@ import { PROGRAM_CATEGORY_LABELS } from "@/features/program/utils/program-mapper
 import type { RegionResponse } from "@/features/temple/types/temple";
 import { formatPriceRange, scheduleOptions, type ProgramListFilters } from "@/features/program/utils/filter-options";
 import { saveProgramListUrl } from "@/features/program/utils/list-url";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { formatWon } from "@/shared/utils/format";
 
@@ -136,7 +137,7 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
         <div className="mt-6 rounded-2xl border border-dashed border-sage-03 bg-white px-5 py-16 text-center">
           <p className="font-section-title text-lg text-primary">조건에 맞는 체험이 없습니다</p>
           <p className="mt-2 text-sm text-muted">필터를 조정하거나 초기화해 주세요.</p>
-          <button type="button" onClick={clearFilters} className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">필터 초기화</button>
+          <button type="button" onClick={clearFilters} className={buttonClassName({ variant: "secondary", className: "mt-5" })}>필터 초기화</button>
         </div>
       ) : null}
 
@@ -145,7 +146,7 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
       {error && (
         <div role="alert" className="mt-8 flex flex-col items-center gap-3 text-center text-sm text-muted">
           <p>{error}</p>
-          <button type="button" onClick={() => (nextCursor ? void loadMore() : router.refresh())} className="cursor-pointer rounded-full border border-border bg-white px-5 py-2 text-sm font-medium text-primary transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">다시 시도</button>
+          <button type="button" onClick={() => (nextCursor ? void loadMore() : router.refresh())} className={buttonClassName({ variant: "outline" })}>다시 시도</button>
         </div>
       )}
       {!nextCursor && !error && programs.length > 0 && <p className="mt-10 text-center text-sm text-muted">조건에 맞는 체험을 모두 보여 드렸어요.</p>}

@@ -86,7 +86,7 @@ export default function BookingSummary({
       <p className="mt-1 text-3xl font-bold text-ink">{formatWon(selection.totalPrice)}</p>
       <p className="mt-1 text-xs text-muted">{breakdown}</p>
 
-      <Button onClick={onSubmit} disabled={!canSubmit} className="mt-6 w-full">
+      <Button size="lg" onClick={onSubmit} disabled={!canSubmit} className="mt-6 w-full">
         결제 정보 확인
       </Button>
       <div className="mt-3 text-xs" aria-live="polite">

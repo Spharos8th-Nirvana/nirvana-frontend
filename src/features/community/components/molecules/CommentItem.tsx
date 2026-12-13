@@ -8,6 +8,7 @@ import LikeHeart from "@/features/community/components/atoms/LikeHeart";
 import { useCommentEdit } from "@/features/community/hooks/useCommentEdit";
 import { useCommentLike } from "@/features/community/hooks/useCommentLike";
 import { COMMENT_MAX_LENGTH } from "@/features/community/utils/validate-comment";
+import Button, { textButtonClassName } from "@/shared/components/ui/Button";
 
 type CommentItemProps = {
   comment: CommunityComment;
@@ -18,8 +19,8 @@ type CommentItemProps = {
 };
 
 /** 댓글 아래 작은 글자 버튼 (수정·삭제·취소) */
-const textButtonClassName =
-  "cursor-pointer rounded-full px-2.5 py-1 text-xs text-muted transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60";
+/** 댓글 수정·삭제: 댓글이 촘촘해서 공용 글자 버튼 모양을 작은 글씨로 씁니다. */
+const commentTextButtonClassName = textButtonClassName({ small: true });
 
 /** 실패 문구. 로그인이 필요하면 로그인 링크를 붙입니다. */
 function CommentError({
@@ -73,7 +74,7 @@ function CommentBody({
                 type="button"
                 onClick={edit.startEdit}
                 disabled={edit.isPending}
-                className={`${textButtonClassName} hover:text-ink`}
+                className={commentTextButtonClassName}
               >
                 수정
               </button>
@@ -81,7 +82,7 @@ function CommentBody({
                 type="button"
                 onClick={edit.handleDelete}
                 disabled={edit.isPending}
-                className={`${textButtonClassName} hover:text-error`}
+                className={commentTextButtonClassName}
               >
                 {edit.isPending ? "삭제 중…" : "삭제"}
               </button>
@@ -100,22 +101,22 @@ function CommentBody({
               className="w-full resize-none border border-border bg-white p-3 text-sm text-ink outline-none focus:border-primary"
             />
             <div className="mt-2 flex justify-end gap-2">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={edit.cancelEdit}
                 disabled={edit.isPending}
-                className="border border-border bg-white px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-primary disabled:opacity-60"
               >
                 취소
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={edit.handleSave}
                 disabled={!edit.draft.trim() || edit.isPending}
-                className="bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {edit.isPending ? "저장 중…" : "저장"}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (

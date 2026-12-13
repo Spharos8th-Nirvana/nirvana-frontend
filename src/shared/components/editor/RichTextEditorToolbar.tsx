@@ -3,6 +3,7 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
 import type { RichTextEditorImageUpload } from "@/shared/components/editor/RichTextEditor";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type ToolbarButtonProps = {
   label: string;
@@ -250,7 +251,11 @@ export function RichTextEditorLinkBar({ editor }: { editor: Editor }) {
       <button
         type="button"
         onClick={() => editor.chain().focus().extendMarkRange("link").unsetLink().run()}
-        className="ml-auto shrink-0 rounded-full border border-border bg-surface px-3 py-1 font-semibold text-ink-control transition hover:border-primary"
+        className={buttonClassName({
+          variant: "outline",
+          size: "sm",
+          className: "ml-auto shrink-0",
+        })}
       >
         링크 빼기
       </button>

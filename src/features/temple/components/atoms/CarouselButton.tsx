@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EASE_OUT, FOCUS_RING } from "@/features/temple/utils/temple-detail-style";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 /** 가로로 넘기는 줄 아래의 동그란 버튼 (이전·다음·멈춤) */
 export default function CarouselButton({
@@ -21,7 +21,11 @@ export default function CarouselButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`flex size-11 touch-manipulation items-center justify-center rounded-full border border-primary/25 text-primary transition-[border-color,opacity,transform] duration-150 ${EASE_OUT} hover:border-primary active:scale-[0.97] ${FOCUS_RING} disabled:cursor-default disabled:opacity-30 disabled:active:scale-100 motion-reduce:transition-none ${className}`}
+      className={buttonClassName({
+        variant: "outline",
+        size: "icon",
+        className: `touch-manipulation ${className}`,
+      })}
     >
       {children}
     </button>

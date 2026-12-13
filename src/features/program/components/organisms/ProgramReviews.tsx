@@ -8,6 +8,7 @@ import {
   VISIBLE_REVIEW_COUNT,
   type ReviewPreviewResult,
 } from "@/features/program/utils/program-reviews";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import { formatDate } from "@/shared/utils/format-date";
 
 /** 프로그램 상세 후기 카드 하나 (후기 목록 API 값을 페이지에서 바꿔 넘깁니다) */
@@ -149,7 +150,7 @@ export default function ProgramReviews({
                   onClick={() => goTo(Math.max(0, currentIndex - 1))}
                   disabled={currentIndex === 0}
                   aria-label="이전 후기"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-30"
+                  className={buttonClassName({ variant: "outline", size: "icon" })}
                 >
                   ←
                 </button>
@@ -158,7 +159,7 @@ export default function ProgramReviews({
                   onClick={() => goTo(Math.min(maxIndex, currentIndex + 1))}
                   disabled={currentIndex >= maxIndex}
                   aria-label="다음 후기"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-30"
+                  className={buttonClassName({ variant: "outline", size: "icon" })}
                 >
                   →
                 </button>

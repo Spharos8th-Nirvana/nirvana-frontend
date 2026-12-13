@@ -16,11 +16,8 @@ import type {
   TempleProgramTile,
   TempleSectionNavItem,
 } from "@/features/temple/types/temple-detail";
-import {
-  PRESSABLE,
-  SECTION_DESCRIPTION,
-  SECTION_TITLE,
-} from "@/features/temple/utils/temple-detail-style";
+import { SECTION_DESCRIPTION, SECTION_TITLE } from "@/features/temple/utils/temple-detail-style";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type TempleDetailTemplateProps = {
   hero: ComponentProps<typeof TempleDetailHero>;
@@ -95,7 +92,7 @@ export default function TempleDetailTemplate({
           <div className="mt-12 flex justify-center">
             <Link
               href={`/programs?keyword=${encodeURIComponent(hero.name)}`}
-              className={`inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-white hover:bg-primary/90 ${PRESSABLE}`}
+              className={buttonClassName({ variant: "secondary", size: "lg" })}
             >
               {hero.name} 프로그램 모두 보기
               <ArrowIcon direction="right" />

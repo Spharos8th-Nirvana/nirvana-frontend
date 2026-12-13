@@ -9,7 +9,7 @@ import {
   passwordRules,
   PHONE_MAX_LENGTH,
 } from "@/shared/utils/validate-user";
-import Button from "@/shared/components/ui/Button";
+import Button, { buttonClassName } from "@/shared/components/ui/Button";
 import FormField, { inputBaseClassName } from "@/shared/components/ui/FormField";
 import SelectField from "@/shared/components/ui/SelectField";
 import { countryOptions } from "@/shared/data/countries";
@@ -27,8 +27,7 @@ type SignupInfoFormProps = {
 const signupInputClass = `${inputBaseClassName} bg-white`;
 
 /** 이메일 칸 옆 "변경" 버튼 */
-const sideButtonClass =
-  "h-12 shrink-0 rounded-md border border-border bg-white px-4 text-sm font-bold text-ink transition-colors hover:border-primary hover:bg-subtle disabled:cursor-not-allowed disabled:text-muted disabled:hover:border-border disabled:hover:bg-white";
+const sideButtonClass = buttonClassName({ variant: "outline", size: "lg", className: "shrink-0" });
 
 /** 입력란 이름 → 화면의 input id */
 const fieldInputIds: Record<SignupFormField, string> = {
@@ -278,7 +277,7 @@ export default function SignupInfoForm({
               {form.submitError}
             </p>
           )}
-          <Button type="submit" disabled={form.isSubmitting} className="w-full">
+          <Button size="lg" type="submit" disabled={form.isSubmitting} className="w-full">
             {form.isSubmitting ? "가입 중…" : "가입 완료"}
           </Button>
         </div>

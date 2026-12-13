@@ -11,7 +11,7 @@ import type {
 import { getReviewBackLink } from "@/features/review/utils/review-navigation";
 import { countCharacters, REVIEW_TITLE_MAX_LENGTH } from "@/features/review/utils/validate-review";
 import RichTextEditor from "@/shared/components/editor/RichTextEditor";
-import { primaryButtonClassName } from "@/shared/components/ui/Button";
+import { buttonClassName, primaryButtonClassName } from "@/shared/components/ui/Button";
 import { inputClassName } from "@/shared/components/ui/FormField";
 
 /**
@@ -29,8 +29,7 @@ type ReviewWriteTemplateProps = (
 const MANAGE_LINK = { href: "/mypage/reviews", label: "후기 관리로" };
 
 /** 보조 버튼 (취소) */
-const secondaryLinkClassName =
-  "inline-flex items-center justify-center rounded-full border border-border bg-surface px-6 py-4 font-bold text-ink-control transition-colors hover:border-primary hover:bg-subtle";
+const secondaryLinkClassName = buttonClassName({ variant: "outline", size: "lg" });
 
 /** 후기 작성·수정 화면: (작성일 때) 체험 요약 + 제목 + HTML 에디터 + 등록 */
 export default function ReviewWriteTemplate(props: ReviewWriteTemplateProps) {

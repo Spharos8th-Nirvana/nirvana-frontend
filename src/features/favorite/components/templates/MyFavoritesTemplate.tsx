@@ -9,6 +9,7 @@ import type {
   FavoriteTargetType,
 } from "@/features/favorite/types/favorite";
 import { favoriteBrowseLinks, favoriteTabs } from "@/features/favorite/utils/favorite";
+import { chipClassName } from "@/shared/components/ui/Button";
 import { publishFavoriteNotice } from "@/shared/utils/favorite-notice";
 
 type MyFavoritesTemplateProps = {
@@ -65,11 +66,7 @@ export default function MyFavoritesTemplate({
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                isActive
-                  ? "border-primary bg-primary text-white"
-                  : "border-border bg-surface text-ink-nav hover:border-primary hover:text-primary"
-              }`}
+              className={chipClassName({ selected: isActive })}
             >
               {tab.label} {count}
             </button>

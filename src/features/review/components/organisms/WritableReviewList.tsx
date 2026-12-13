@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReviewEligibility } from "@/features/review/types/review";
-import { primaryButtonClassName } from "@/shared/components/ui/Button";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type WritableReviewListProps = {
   eligibilities: ReviewEligibility[];
@@ -38,7 +38,11 @@ export default function WritableReviewList({ eligibilities, loadFailed }: Writab
               </div>
               <Link
                 href={`/mypage/reviews/new?booking=${encodeURIComponent(item.bookingUuid)}&from=reviews`}
-                className={`${primaryButtonClassName} shrink-0 px-5 py-3 text-sm`}
+                className={buttonClassName({
+                  variant: "primary",
+                  size: "md",
+                  className: "shrink-0",
+                })}
               >
                 후기 작성
               </Link>

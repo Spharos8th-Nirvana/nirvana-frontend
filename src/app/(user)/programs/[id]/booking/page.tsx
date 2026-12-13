@@ -23,7 +23,7 @@ import {
 import { ApiError } from "@/lib/api/server-api-client";
 import { getAccessToken } from "@/lib/auth/auth-cookies";
 import PageHero from "@/shared/components/layout/PageHero";
-import { primaryButtonClassName } from "@/shared/components/ui/Button";
+import { buttonClassName, primaryButtonClassName } from "@/shared/components/ui/Button";
 import { countryOptions } from "@/shared/data/countries";
 import { buildLoginHref } from "@/shared/utils/login-href";
 
@@ -108,7 +108,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
           <div className="mt-8 flex flex-col-reverse justify-center gap-2 sm:flex-row">
             <Link
               href={programPath}
-              className="inline-flex items-center justify-center rounded-full border border-border bg-white px-6 py-4 font-bold text-ink transition-colors hover:border-primary hover:bg-subtle"
+              className={buttonClassName({ variant: "outline", size: "lg" })}
             >
               프로그램으로 돌아가기
             </Link>

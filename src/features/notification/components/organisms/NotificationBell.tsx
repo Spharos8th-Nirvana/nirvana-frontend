@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { buttonClassName, textButtonClassName } from "@/shared/components/ui/Button";
 import {
   getRecentNotificationsAction,
   getUnreadNotificationCountAction,
@@ -116,7 +117,7 @@ export default function NotificationBell() {
                 type="button"
                 onClick={readAll}
                 disabled={isPending}
-                className="cursor-pointer text-sm text-muted underline-offset-4 hover:text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                className={textButtonClassName()}
               >
                 모두 읽음
               </button>
@@ -125,7 +126,11 @@ export default function NotificationBell() {
               type="button"
               onClick={() => close(true)}
               aria-label="알림 닫기"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-lg text-muted hover:bg-subtle hover:text-ink sm:hidden"
+              className={buttonClassName({
+                variant: "ghost",
+                size: "iconSm",
+                className: "text-lg sm:hidden",
+              })}
             >
               ×
             </button>

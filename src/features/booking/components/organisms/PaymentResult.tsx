@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { primaryButtonClassName } from "@/shared/components/ui/Button";
+import { buttonClassName, primaryButtonClassName } from "@/shared/components/ui/Button";
 
 type PaymentResultProps = {
   status: "succeeded" | "pending" | "failed";
@@ -9,8 +9,7 @@ type PaymentResultProps = {
 };
 
 /** 보조 링크 버튼 (홈으로) */
-const secondaryLinkClass =
-  "inline-flex items-center justify-center rounded-full border border-border bg-white px-6 py-4 font-bold text-ink transition-colors hover:border-primary hover:bg-subtle";
+const secondaryLinkClass = buttonClassName({ variant: "outline", size: "lg" });
 
 const statusIcons = {
   succeeded: { symbol: "✓", className: "bg-action text-primary" },

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import SearchDateCalendar from "@/features/program/components/molecules/SearchDateCalendar";
+import { buttonClassName, chipClassName, textButtonClassName } from "@/shared/components/ui/Button";
 import { SearchIcon } from "@/shared/components/ui/Icons";
 import {
   MAX_PEOPLE,
@@ -50,8 +51,7 @@ const panelPositionClassNames: Record<Segment, string> = {
   when: "origin-top md:translate-x-[calc((100cqw_-_3.5rem)_/_3_+_0.375rem)]",
   who: "origin-top-right md:translate-x-[calc(100cqw_+_0.75rem_-_24rem)]",
 };
-const stepperButtonClassName =
-  "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-white text-ink transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:text-muted/40 disabled:hover:border-border";
+const stepperButtonClassName = buttonClassName({ variant: "outline", size: "iconSm" });
 
 function formatDate(date: string): string | null {
   if (!date) return null;
@@ -281,7 +281,7 @@ export default function ProgramSearchBar({
                       <button
                         type="button"
                         onClick={() => setRegions([])}
-                        className="cursor-pointer text-xs text-muted underline underline-offset-2 hover:text-ink"
+                        className={textButtonClassName({ small: true })}
                       >
                         선택 지우기
                       </button>
@@ -296,11 +296,7 @@ export default function ProgramSearchBar({
                           type="button"
                           aria-pressed={selected}
                           onClick={() => toggleRegion(region)}
-                          className={`cursor-pointer rounded-full border px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                            selected
-                              ? "border-primary bg-primary font-semibold text-white"
-                              : "border-border text-ink hover:border-primary"
-                          }`}
+                          className={chipClassName({ selected })}
                         >
                           {region}
                         </button>

@@ -92,7 +92,7 @@ export default function LoginForm({ redirectTo = "/", socialErrorMessage }: Logi
               {form.submitError}
             </p>
           )}
-          <Button type="submit" disabled={form.isSubmitting} className="w-full">
+          <Button size="lg" type="submit" disabled={form.isSubmitting} className="w-full">
             {form.isSubmitting ? "로그인 중…" : "로그인"}
           </Button>
         </div>

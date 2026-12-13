@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import type {
   CommunityCategory,
   CommunityPostSummary,
@@ -79,7 +80,7 @@ export default function CommunityListTemplate({
           <div className="mt-6 flex justify-end">
             <Link
               href="/community/write"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold !text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className={buttonClassName({ variant: "primary", size: "md" })}
             >
               <svg
                 aria-hidden="true"

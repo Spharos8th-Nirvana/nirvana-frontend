@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type CommunityArticleNavProps = {
   listHref: string;
@@ -8,7 +9,7 @@ type CommunityArticleNavProps = {
   olderHref: string | null;
 };
 
-const arrowClassName = "peer flex size-10 items-center justify-center rounded-full bg-subtle";
+const arrowClassName = "peer flex size-10 items-center justify-center rounded-full";
 
 /** ▲윗글 / ▼아랫글 버튼과 말풍선. 갈 글이 없으면 흐리게 */
 function PostArrow({
@@ -43,7 +44,7 @@ function PostArrow({
         <Link
           href={href}
           aria-label={label}
-          className={`${arrowClassName} text-ink transition-colors hover:bg-sage-05 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+          className={`${arrowClassName} text-ink transition-[background-color,scale] duration-160 hover:bg-subtle active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
         >
           {icon}
         </Link>
@@ -73,10 +74,7 @@ export default function CommunityArticleNav({
 }: CommunityArticleNavProps) {
   return (
     <nav aria-label="글 이동" className="flex items-center gap-2">
-      <Link
-        href={listHref}
-        className="rounded-full bg-subtle px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-sage-05 hover:text-primary"
-      >
+      <Link href={listHref} className={buttonClassName({ variant: "outline" })}>
         목록
       </Link>
       <PostArrow href={newerHref} direction="up" label="윗글" />

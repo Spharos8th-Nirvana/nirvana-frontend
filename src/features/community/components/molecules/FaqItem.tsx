@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CommunityFaq } from "@/features/community/data/community-faqs";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type FaqItemProps = {
   faq: CommunityFaq;
@@ -38,7 +39,7 @@ export default function FaqItem({ faq }: FaqItemProps) {
           {faq.link && (
             <Link
               href={faq.link.href}
-              className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
+              className={buttonClassName({ variant: "outline", className: "mt-5" })}
             >
               {faq.link.label}
               <span aria-hidden="true">→</span>
