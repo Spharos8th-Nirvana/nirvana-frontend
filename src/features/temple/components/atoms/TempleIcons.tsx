@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /*
- * 사찰 상세에서만 쓰는 선 아이콘. 크기는 className(size-4 등)으로 정합니다.
+ * 사찰 화면(상세·사찰 카드)에서 쓰는 선 아이콘. 크기는 className(size-4 등)으로 정합니다.
  * 여러 기능에서 쓰게 되면 src/shared/components/ui/Icons.tsx로 옮깁니다.
  */
 
@@ -52,9 +52,9 @@ export function ChevronIcon({
   );
 }
 
-export function PinIcon() {
+export function PinIcon({ className = "size-4" }: { className?: string }) {
   return (
-    <IconBase>
+    <IconBase className={className}>
       <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
       <circle cx="12" cy="9.5" r="2.5" />
     </IconBase>

@@ -1,0 +1,36 @@
+/*
+ * 그레인 띠: 고운 입자(노이즈) + 큰 얼룩을 겹쳐 한지·종이 같은 자연스러운 질감을 냅니다.
+ * 이미지 파일 없이 SVG 필터로 그립니다.
+ */
+.grain {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #ece6d6; /* 한지 톤 */
+}
+
+/* 큰 얼룩: 종이의 고르지 않은 농담. 반복하면 이음새가 보여서 띠 전체에 한 장으로 늘려 씁니다. */
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 500' preserveAspectRatio='none'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.006' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 -0.25'/%3E%3C/filter%3E%3Crect width='1600' height='500' filter='url(%23m)'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+}
+
+/* 고운 입자 */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}

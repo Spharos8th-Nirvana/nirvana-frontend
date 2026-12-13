@@ -2,16 +2,20 @@ import { HeroSection } from "@/features/home/components/organisms/HeroSection";
 import { PopularPrograms } from "@/features/home/components/organisms/PopularPrograms";
 import { RecommendedTemples } from "@/features/home/components/organisms/RecommendedTemples";
 import { CommunityStories } from "@/features/home/components/organisms/CommunityStories";
+import { GrainInterlude } from "@/features/home/components/organisms/SectionInterlude";
 import { NoticeEvents } from "@/features/home/components/organisms/NoticeEvents";
 import { getMyAccount } from "@/features/auth/api/login-api";
 import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getMyPassport } from "@/features/passport/api/passport-api";
 import HomePassportPeek from "@/features/passport/components/organisms/HomePassportPeek";
 import { getPassportPeek } from "@/features/passport/utils/passport";
-import { getPrograms } from "@/features/program/api/program-api";
+import { getPrograms, getProgramStatsByTemple } from "@/features/program/api/program-api";
 import ProgramSearchBar from "@/features/program/components/organisms/ProgramSearchBar";
 import { toProgram } from "@/features/program/utils/program-mapper";
-import { getTemples } from "@/features/temple/api/temple-api";
+import { getRegions, getTemples } from "@/features/temple/api/temple-api";
+import { isImageUrl } from "@/features/temple/utils/temple-images";
+import { getTempleProgramSummary } from "@/features/temple/utils/temple-program-summary";
+import { getKoreaRegionGroup } from "@/shared/data/korea-map";
 
 // 빌드할 때 백엔드를 부르지 않고, 요청이 올 때마다 새로 불러옵니다.
 export const dynamic = "force-dynamic";
@@ -23,14 +27,35 @@ const HOME_TEMPLE_COUNT = 3;
 /** 홈은 사찰·프로그램을 못 불러와도 나머지 화면은 보여 주도록 빈 목록으로 바꿉니다. */
 async function getHomeData() {
   try {
-    const [programResponses, temples] = await Promise.all([getPrograms(), getTemples()]);
+    // 사찰별 체험 수·종류, 지역 이름은 못 불러와도 홈은 보여 줍니다. (카드의 그 줄만 숨김)
+    const [programResponses, temples, programStats, regions] = await Promise.all([
+      getPrograms(),
+      getTemples(),
+      getProgramStatsByTemple().catch(() => null),
+      getRegions().catch(() => []),
+    ]);
     const templeByUuid = new Map(temples.map((temple) => [temple.templeUuid, temple]));
+    const regionNames = new Map(regions.map((region) => [region.code, region.name]));
 
     return {
       programs: programResponses
         .slice(0, HOME_PROGRAM_COUNT)
         .map((program) => toProgram(program, templeByUuid.get(program.templeUuid))),
-      temples: temples.slice(0, HOME_TEMPLE_COUNT),
+      // 추천 사찰은 사찰 찾기와 같은 카드로 보여 주므로, 같은 모양(ExplorerTemple)으로 맞춥니다.
+      temples: temples.slice(0, HOME_TEMPLE_COUNT).map((temple) => {
+        const programSummary = getTempleProgramSummary(programStats, temple.templeUuid);
+        return {
+          templeUuid: temple.templeUuid,
+          name: temple.name,
+          regionGroup: getKoreaRegionGroup(temple.region),
+          regionName: regionNames.get(temple.region) ?? "",
+          address: temple.address,
+          status: temple.status,
+          programCount: programSummary.count,
+          programCategories: programSummary.categories,
+          thumbnailUrl: isImageUrl(temple.thumbnailUrl) ? temple.thumbnailUrl : null,
+        };
+      }),
     };
   } catch {
     return { programs: [], temples: [] };
@@ -53,11 +78,17 @@ async function getHomePassportPeek() {
 
 export default async function HomePage() {
   const { programs, temples } = await getHomeData();
-  // 로그인했으면 인기 체험의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
-  const favoriteProgramUuids = await getFavoritedUuids(
-    "PROGRAM",
-    programs.map((program) => program.id),
-  );
+  // 로그인했으면 인기 체험·추천 사찰의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
+  const [favoriteProgramUuids, favoriteTempleUuids] = await Promise.all([
+    getFavoritedUuids(
+      "PROGRAM",
+      programs.map((program) => program.id),
+    ),
+    getFavoritedUuids(
+      "TEMPLE",
+      temples.map((temple) => temple.templeUuid),
+    ),
+  ]);
   const passportPeek = await getHomePassportPeek();
 
   return (
@@ -68,8 +99,14 @@ export default async function HomePage() {
           <ProgramSearchBar />
         </div>
       </section>
+      <RecommendedTemples
+        temples={temples.map((temple) => ({
+          ...temple,
+          favorited: favoriteTempleUuids.includes(temple.templeUuid),
+        }))}
+      />
       <PopularPrograms programs={programs} favoriteProgramUuids={favoriteProgramUuids} />
-      <RecommendedTemples temples={temples} />
+      <GrainInterlude compactCopy />
       <CommunityStories />
       <NoticeEvents />
       {passportPeek && <HomePassportPeek peek={passportPeek} />}
