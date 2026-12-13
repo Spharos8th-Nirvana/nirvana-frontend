@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createBookingAction } from "@/actions/booking";
 import { preparePaymentAction } from "@/actions/payment";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import BookerInfoForm from "@/features/booking/components/organisms/BookerInfoForm";
 import BookingSummary from "@/features/booking/components/organisms/BookingSummary";
 // 예약 진행 단계 표시(2단계와 3단계 전환에 사용)
@@ -106,8 +107,7 @@ const participantFieldLabels: Record<string, string> = {
 };
 
 /** 이전 단계로 돌아가는 보조 버튼 (2·3단계 같은 모양) */
-const backActionClass =
-  "inline-flex items-center gap-2 rounded-full border border-border bg-white px-5 py-3 text-sm font-bold text-ink transition-colors hover:border-primary hover:bg-subtle";
+const backActionClass = buttonClassName({ variant: "outline" });
 
 // 예약 입력부터 결제 확인까지 전체 예약 흐름을 관리하는 Template
 export default function BookingFlowTemplate({

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import { formatDateTime } from "@/shared/utils/format-date";
 import { ApiError } from "@/lib/api/server-api-client";
 import {
@@ -26,8 +27,8 @@ type CommunityPostDetailPageProps = {
 };
 
 /** 작성자 메뉴 버튼 모양 */
-const ownerActionClassName =
-  "rounded-full px-3 py-1 text-sm font-medium transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const ownerEditClassName = buttonClassName({ variant: "ghost", size: "sm" });
+const ownerDeleteClassName = buttonClassName({ variant: "ghost-danger", size: "sm" });
 
 /** 글을 보여 줄 수 없을 때 (없는 글, 삭제·숨김 글, 서버 오류) */
 function PostMessage({ message }: { message: string }) {
@@ -117,16 +118,10 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
           // 화면 표시용 조건입니다. 수정 화면과 삭제 요청에서 서버가 로그인·작성자를 다시 확인합니다.
           post.mine ? (
             <>
-              <Link
-                href={`/community/${post.postUuid}/edit`}
-                className={`${ownerActionClassName} text-ink-control`}
-              >
+              <Link href={`/community/${post.postUuid}/edit`} className={ownerEditClassName}>
                 수정
               </Link>
-              <DeletePostButton
-                postUuid={post.postUuid}
-                className={`${ownerActionClassName} text-error`}
-              />
+              <DeletePostButton postUuid={post.postUuid} className={ownerDeleteClassName} />
             </>
           ) : undefined
         }

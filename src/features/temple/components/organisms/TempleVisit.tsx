@@ -7,7 +7,8 @@ import {
   PhoneIcon,
   PinIcon,
 } from "@/features/temple/components/atoms/TempleIcons";
-import { PRESSABLE, SECTION_TITLE } from "@/features/temple/utils/temple-detail-style";
+import { SECTION_TITLE } from "@/features/temple/utils/temple-detail-style";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type TempleVisitProps = {
   templeName: string;
@@ -55,7 +56,7 @@ export default function TempleVisit({
             href={`https://map.naver.com/p/search/${encodeURIComponent(templeName)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className={`mt-8 inline-flex h-11 items-center gap-2 rounded-full border border-primary/30 px-5 text-sm font-medium text-primary hover:border-primary ${PRESSABLE}`}
+            className={buttonClassName({ variant: "outline", className: "mt-8" })}
           >
             네이버 지도에서 보기
             <ExternalIcon />
@@ -97,10 +98,7 @@ export default function TempleVisit({
         <p className="font-section-title text-xl text-primary md:text-2xl">
           다른 사찰도 천천히 둘러보세요
         </p>
-        <Link
-          href="/temples"
-          className={`inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-action hover:bg-primary/90 ${PRESSABLE}`}
-        >
+        <Link href="/temples" className={buttonClassName({ variant: "secondary", size: "lg" })}>
           사찰 찾기로 돌아가기
           <ArrowIcon direction="right" />
         </Link>

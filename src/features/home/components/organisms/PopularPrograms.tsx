@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Program } from "@/features/program/types/program";
+import { buttonClassName, chipClassName } from "@/shared/components/ui/Button";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { formatWon } from "@/shared/utils/format";
 
@@ -61,11 +62,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
                 key={category}
                 type="button"
                 onClick={() => setSelectedCategory(category)}
-                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 sm:px-5 sm:text-base ${
-                  selectedCategory === category
-                    ? "border-primary bg-primary text-white"
-                    : "border-border bg-transparent text-primary hover:border-primary"
-                }`}
+                className={chipClassName({ selected: selectedCategory === category })}
               >
                 {category}
               </button>
@@ -131,7 +128,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
                     <Link
                       href={`/programs/${program.id}`}
                       aria-label={`${program.name} 상세 페이지로 이동`}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-primary transition-all duration-200 hover:border-primary hover:bg-primary hover:text-white"
+                      className={buttonClassName({ variant: "outline", size: "iconSm" })}
                     >
                       →
                     </Link>

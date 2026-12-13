@@ -7,7 +7,7 @@ import TempleRegionChips from "@/features/temple/components/molecules/TempleRegi
 import TempleSearchBox from "@/features/temple/components/molecules/TempleSearchBox";
 import TempleRegionMap from "@/features/temple/components/organisms/TempleRegionMap";
 import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
-import { PRESSABLE } from "@/features/temple/utils/temple-detail-style";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import {
   countTemplesByRegion,
   filterTemples,
@@ -109,7 +109,7 @@ export default function TempleExplorer({
             <button
               type="button"
               onClick={resetAll}
-              className={`rounded-full border border-border bg-white px-3.5 py-2 text-sm text-ink hover:border-primary ${PRESSABLE}`}
+              className={buttonClassName({ variant: "outline", size: "sm" })}
             >
               조건 지우기 <span aria-hidden="true">×</span>
             </button>
@@ -140,7 +140,7 @@ export default function TempleExplorer({
             <button
               type="button"
               onClick={resetAll}
-              className={`mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white ${PRESSABLE}`}
+              className={buttonClassName({ variant: "secondary", className: "mt-5" })}
             >
               전체 사찰 {temples.length}곳 보기
             </button>

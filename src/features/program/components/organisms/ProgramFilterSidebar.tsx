@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import PriceRangeSlider from "@/features/program/components/molecules/PriceRangeSlider";
+import { buttonClassName, textButtonClassName } from "@/shared/components/ui/Button";
 import {
   PRICE_MAX,
   categoryOptions,
@@ -56,7 +57,7 @@ export default function ProgramFilterSidebar({ filters: initial }: ProgramFilter
     <aside aria-label="상세 필터" className="self-start md:sticky md:top-24">
       <div className="mb-4 hidden items-baseline justify-between md:flex">
         <h2 className="text-lg font-bold text-primary">상세 필터</h2>
-        {selectedCount > 0 && <button type="button" onClick={reset} className="text-sm text-muted underline-offset-4 hover:text-primary hover:underline">초기화</button>}
+        {selectedCount > 0 && <button type="button" onClick={reset} className={textButtonClassName()}>초기화</button>}
       </div>
 
       <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-expanded={mobileOpen} aria-controls={panelId} className="flex w-full items-center justify-between rounded-2xl bg-subtle px-5 py-4 text-left font-bold text-primary md:hidden">
@@ -97,8 +98,8 @@ export default function ProgramFilterSidebar({ filters: initial }: ProgramFilter
         </fieldset>
 
         <div className="flex items-center justify-between md:hidden">
-          <button type="button" onClick={reset} disabled={selectedCount === 0} className="text-sm text-muted underline-offset-4 hover:text-primary hover:underline disabled:opacity-40">초기화</button>
-          <button type="button" onClick={() => setMobileOpen(false)} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white">결과 보기</button>
+          <button type="button" onClick={reset} disabled={selectedCount === 0} className={textButtonClassName()}>초기화</button>
+          <button type="button" onClick={() => setMobileOpen(false)} className={buttonClassName({ variant: "secondary" })}>결과 보기</button>
         </div>
       </div>
     </aside>

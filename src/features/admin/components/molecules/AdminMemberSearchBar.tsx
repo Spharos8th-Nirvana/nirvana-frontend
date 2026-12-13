@@ -136,8 +136,10 @@ export function AdminMemberSearchBar() {
 
       {/* ── 검색 버튼 ── */}
       {/* 팀 Button 은 기본 type="button" 이라 눌러도 아무 일도 일어나지 않습니다 (모양만) */}
-      {/* h-12 py-0: 다른 칸과 높이(48px)를 맞춤 */}
-      <Button className="h-12 py-0">검색</Button>
+      {/* secondary lg: 다른 칸과 높이(48px)를 맞춤 */}
+      <Button variant="secondary" size="lg">
+        검색
+      </Button>
     </div>
   );
 }

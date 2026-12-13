@@ -78,6 +78,7 @@ export default function PaymentSummary({
 
       {/* 카드 결제를 선택해야 결제하기 버튼이 활성화됩니다. */}
       <Button
+        size="lg"
         onClick={onSubmit}
         disabled={paymentMethod !== "CARD" || pending}
         aria-busy={pending}

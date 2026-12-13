@@ -64,7 +64,7 @@ export default function SignupTermsStep({
         })}
       </ul>
 
-      <Button onClick={onNext} disabled={!allAgreed} className="mt-8 w-full">
+      <Button size="lg" onClick={onNext} disabled={!allAgreed} className="mt-8 w-full">
         다음 <span aria-hidden="true">→</span>
       </Button>
     </section>

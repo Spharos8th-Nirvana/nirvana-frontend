@@ -109,7 +109,7 @@ export default function PasswordChangeForm() {
             {status === "saved" && <span className="text-primary">비밀번호를 바꿨어요.</span>}
             {submitError && <span className="text-error">{submitError}</span>}
           </p>
-          <Button type="submit" disabled={status === "saving"} className="sm:px-9">
+          <Button size="lg" type="submit" disabled={status === "saving"} className="sm:px-9">
             {status === "saving" ? "바꾸는 중…" : "비밀번호 변경"}
           </Button>
         </div>

@@ -14,7 +14,7 @@ import {
   isScheduleAvailable,
 } from "@/features/program/utils/booking";
 import { formatWon } from "@/shared/utils/format";
-import Button from "@/shared/components/ui/Button";
+import Button, { buttonClassName } from "@/shared/components/ui/Button";
 
 type ReservationPanelProps = {
   programId: string;
@@ -58,7 +58,7 @@ function CountStepper({
           onClick={() => onChange(count - 1)}
           disabled={count <= min}
           aria-label={`${label} 인원 줄이기`}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-primary transition hover:bg-subtle disabled:opacity-30"
+          className={buttonClassName({ variant: "outline", size: "iconSm" })}
         >
           −
         </button>
@@ -70,7 +70,7 @@ function CountStepper({
           onClick={() => onChange(count + 1)}
           disabled={!canIncrease}
           aria-label={`${label} 인원 늘리기`}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-primary transition hover:bg-subtle disabled:opacity-30"
+          className={buttonClassName({ variant: "outline", size: "iconSm" })}
         >
           +
         </button>
@@ -261,7 +261,7 @@ export default function ReservationPanel({
       </div>
 
       {/* 다음 단계 */}
-      <Button onClick={handleProceed} disabled={!canProceed} className="mt-6 w-full">
+      <Button size="lg" onClick={handleProceed} disabled={!canProceed} className="mt-6 w-full">
         예약 정보 입력
         <span aria-hidden="true">→</span>
       </Button>

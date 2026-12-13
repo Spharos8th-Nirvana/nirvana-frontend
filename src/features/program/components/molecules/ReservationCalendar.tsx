@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ProgramSchedule } from "@/features/program/types/program";
 import { isScheduleAvailable } from "@/features/program/utils/booking";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type ReservationCalendarProps = {
   /** 입실일 → 그날 시작하는 회차들 */
@@ -75,7 +76,7 @@ export default function ReservationCalendar({
           <button
             type="button"
             onClick={() => moveMonth(-1)}
-            className="flex h-8 w-8 items-center justify-center text-lg text-ink transition hover:bg-subtle"
+            className={buttonClassName({ variant: "ghost", size: "iconSm", className: "text-lg" })}
             aria-label="이전 달"
           >
             ‹
@@ -83,7 +84,7 @@ export default function ReservationCalendar({
           <button
             type="button"
             onClick={() => moveMonth(1)}
-            className="flex h-8 w-8 items-center justify-center text-lg text-ink transition hover:bg-subtle"
+            className={buttonClassName({ variant: "ghost", size: "iconSm", className: "text-lg" })}
             aria-label="다음 달"
           >
             ›

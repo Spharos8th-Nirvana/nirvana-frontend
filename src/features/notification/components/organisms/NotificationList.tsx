@@ -4,6 +4,7 @@ import Link from "next/link";
 import NotificationRow from "@/features/notification/components/molecules/NotificationRow";
 import { useNotificationActions } from "@/features/notification/hooks/useNotificationActions";
 import type { NotificationItem } from "@/features/notification/types/notification";
+import { textButtonClassName } from "@/shared/components/ui/Button";
 
 type NotificationListProps = {
   notifications: NotificationItem[];
@@ -35,7 +36,7 @@ export default function NotificationList({
             type="button"
             onClick={readAll}
             disabled={isPending}
-            className="cursor-pointer text-sm text-muted underline-offset-4 hover:text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            className={textButtonClassName()}
           >
             모두 읽음
           </button>

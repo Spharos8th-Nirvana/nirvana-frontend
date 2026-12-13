@@ -7,6 +7,7 @@ import {
   CANCEL_REASON_MAX_LENGTH,
   estimateRefundAmount,
 } from "@/features/booking/utils/booking-status";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import { formatWon } from "@/shared/utils/format";
 
 type CancelBookingFormProps = {
@@ -17,8 +18,7 @@ type CancelBookingFormProps = {
   onCanceled: (result: { refundRate: number; refundAmount: number }) => void;
 };
 
-const outlineButtonClassName =
-  "inline-flex items-center justify-center rounded-full border border-border bg-white px-6 py-4 font-bold text-ink transition hover:border-ink disabled:cursor-not-allowed disabled:opacity-40";
+const outlineButtonClassName = buttonClassName({ variant: "outline", size: "lg" });
 
 /**
  * 예약 확정 예약의 "예약 취소".
@@ -151,7 +151,7 @@ export default function CancelBookingForm({
           type="submit"
           disabled={!trimmedReason || isSubmitting}
           aria-busy={isSubmitting}
-          className="inline-flex items-center justify-center rounded-full bg-error px-6 py-4 font-bold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40"
+          className={buttonClassName({ variant: "danger", size: "lg" })}
         >
           {isSubmitting ? "취소하는 중…" : "예약 취소하기"}
         </button>

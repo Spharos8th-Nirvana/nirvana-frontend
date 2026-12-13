@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/shared/components/layout/PageHero";
+import { buttonClassName } from "@/shared/components/ui/Button";
 import { formatDate } from "@/shared/utils/format-date";
 import { ApiError } from "@/lib/api/server-api-client";
 import {
@@ -160,10 +161,7 @@ export default async function NoticeDetailPage({ params, searchParams }: NoticeD
         </nav>
 
         <div className="mt-6 flex justify-end">
-          <Link
-            href={origin.listHref}
-            className="rounded-full bg-subtle px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-sage-05 hover:text-primary"
-          >
+          <Link href={origin.listHref} className={buttonClassName({ variant: "outline" })}>
             목록으로
           </Link>
         </div>

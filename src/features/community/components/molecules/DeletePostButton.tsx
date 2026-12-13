@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteCommunityPostAction } from "@/actions/community-post";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 type DeletePostButtonProps = {
   postUuid: string;
@@ -81,7 +82,7 @@ export default function DeletePostButton({
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="h-11 rounded-full border border-border px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
+            className={buttonClassName({ variant: "outline" })}
           >
             취소
           </button>
@@ -89,7 +90,7 @@ export default function DeletePostButton({
             type="button"
             onClick={() => void handleConfirm()}
             disabled={isDeleting}
-            className="h-11 rounded-full bg-error px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className={buttonClassName({ variant: "danger" })}
           >
             {isDeleting ? "삭제 중…" : "삭제"}
           </button>

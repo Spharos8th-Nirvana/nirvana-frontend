@@ -155,7 +155,12 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
             )}
             {submitError && <span className="text-error">{submitError}</span>}
           </p>
-          <Button type="submit" disabled={!isChanged || status === "saving"} className="sm:px-9">
+          <Button
+            size="lg"
+            type="submit"
+            disabled={!isChanged || status === "saving"}
+            className="sm:px-9"
+          >
             {status === "saving" ? "저장 중…" : "저장"}
           </Button>
         </div>

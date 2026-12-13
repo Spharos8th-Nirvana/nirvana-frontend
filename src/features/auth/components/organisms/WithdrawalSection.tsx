@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { requestWithdrawalAction } from "@/actions/withdrawal";
 import { WITHDRAWAL_PENDING_PATH } from "@/features/auth/utils/redirect-path";
+import { buttonClassName } from "@/shared/components/ui/Button";
 
 /**
  * 회원 탈퇴: 안내 → 확인 창(동의 체크) → 탈퇴 신청
@@ -57,7 +58,7 @@ export default function WithdrawalSection() {
         <button
           type="button"
           onClick={openDialog}
-          className="h-11 shrink-0 rounded-full border border-border px-6 text-sm font-bold text-error transition-colors hover:border-error hover:bg-error/5"
+          className={buttonClassName({ variant: "outline-danger", className: "shrink-0" })}
         >
           탈퇴 신청
         </button>
@@ -105,7 +106,7 @@ export default function WithdrawalSection() {
           <button
             type="button"
             onClick={closeDialog}
-            className="h-11 rounded-full border border-border px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
+            className={buttonClassName({ variant: "outline" })}
           >
             취소
           </button>
@@ -113,7 +114,7 @@ export default function WithdrawalSection() {
             type="button"
             onClick={handleConfirm}
             disabled={!acknowledged || isSubmitting}
-            className="h-11 rounded-full bg-error px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className={buttonClassName({ variant: "danger" })}
           >
             {isSubmitting ? "신청 중…" : "탈퇴 신청"}
           </button>

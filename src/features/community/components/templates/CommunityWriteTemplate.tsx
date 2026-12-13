@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEditorImageUpload } from "@/features/media/hooks/useEditorImageUpload";
 import RichTextEditor from "@/shared/components/editor/RichTextEditor";
-import { primaryButtonClassName } from "@/shared/components/ui/Button";
+import { buttonClassName, primaryButtonClassName } from "@/shared/components/ui/Button";
 import { inputClassName } from "@/shared/components/ui/FormField";
 import SelectField from "@/shared/components/ui/SelectField";
 import { countCharacters } from "@/shared/utils/validate-user";
@@ -23,8 +23,7 @@ type CommunityWriteTemplateProps = {
 };
 
 /** 보조 버튼 (취소, 임시저장) */
-const secondaryButtonClassName =
-  "inline-flex items-center justify-center rounded-full border border-border bg-surface px-6 py-4 font-bold text-ink-control transition-colors hover:border-primary hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButtonClassName = buttonClassName({ variant: "outline", size: "lg" });
 
 /** 커뮤니티 글쓰기·수정: 카테고리 + 제목 + HTML 에디터 + 임시저장·등록 (수정은 수정 완료) */
 export default function CommunityWriteTemplate({
