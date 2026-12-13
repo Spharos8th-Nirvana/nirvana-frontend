@@ -115,15 +115,15 @@ export default function PassportNote({ passport, pageIndex, onPageChange }: Pass
         {/* 쌓인 쪽 (묶이지 않은 왼쪽·아래 가장자리) */}
         <div
           aria-hidden="true"
-          className="absolute -bottom-1.5 -left-1.5 top-1 right-0 bg-[#e7e3da] shadow-[0_1px_2px_rgba(70,55,40,0.12),0_6px_16px_rgba(70,55,40,0.08)]"
+          className="absolute -bottom-1.5 -left-1.5 top-1 right-0 bg-passport-sheet-1 shadow-passport-paper ring-1 ring-passport-edge"
         />
         <div
           aria-hidden="true"
-          className="absolute -bottom-1 -left-1 top-0.5 right-0 bg-[#eeebe4]"
+          className="absolute -bottom-1 -left-1 top-0.5 right-0 bg-passport-sheet-2"
         />
         <div
           aria-hidden="true"
-          className="absolute -bottom-0.5 -left-0.5 top-px right-0 bg-[#f5f3ee]"
+          className="absolute -bottom-0.5 -left-0.5 top-px right-0 bg-passport-sheet-3"
         />
 
         <div className="relative flex min-h-0 flex-1">
@@ -137,7 +137,7 @@ export default function PassportNote({ passport, pageIndex, onPageChange }: Pass
               >
                 <div ref={leafRef} className="absolute inset-0 origin-right">
                   {renderPage(leafIndex)}
-                  <span className="absolute inset-0 bg-linear-to-l from-[rgba(60,45,30,0.04)] to-[rgba(60,45,30,0.12)]" />
+                  <span className="absolute inset-0 bg-linear-to-l from-passport-fold-light to-passport-fold-dark" />
                 </div>
               </div>
             )}
@@ -146,13 +146,13 @@ export default function PassportNote({ passport, pageIndex, onPageChange }: Pass
           {/* 책등: 실 구멍 5개와 실 */}
           <div
             aria-hidden="true"
-            className="relative w-9 shrink-0 bg-[#f3f0e9] shadow-[inset_1px_0_0_rgba(110,90,60,0.18),inset_3px_0_6px_rgba(110,90,60,0.08)]"
+            className="relative w-9 shrink-0 bg-passport-spine shadow-passport-spine"
           >
-            <span className="absolute top-0 bottom-0 left-3 w-[2px] bg-[#c98a80]" />
+            <span className="absolute top-0 bottom-0 left-3 w-[2px] bg-passport-thread" />
             {STITCH_POSITIONS.map((top) => (
               <span key={top} className="absolute right-0 left-3" style={{ top }}>
-                <span className="absolute top-0 right-0 left-0 h-[2px] -translate-y-1/2 bg-[#c98a80]" />
-                <span className="absolute top-0 left-px size-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#9a8c74]" />
+                <span className="absolute top-0 right-0 left-0 h-[2px] -translate-y-1/2 bg-passport-thread" />
+                <span className="absolute top-0 left-px size-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-passport-stitch" />
               </span>
             ))}
           </div>
@@ -166,13 +166,13 @@ export default function PassportNote({ passport, pageIndex, onPageChange }: Pass
       {/* 쪽 넘기기: 노트 아래 바탕 위에 (디자인 v8) */}
       <nav
         aria-label="노트 쪽 넘기기"
-        className="flex items-center justify-between border-t border-[rgba(90,75,60,0.18)] pt-3.5"
+        className="flex items-center justify-between border-t border-passport-line pt-3.5"
       >
         <button
           type="button"
           onClick={() => onPageChange(pageIndex - 1)}
           disabled={pageIndex === 0}
-          className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-ink hover:bg-[rgba(60,50,40,0.06)] disabled:cursor-default disabled:text-[#b8b0a4] disabled:hover:bg-transparent"
+          className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-ink hover:bg-passport-hover disabled:cursor-default disabled:text-passport-disabled disabled:hover:bg-transparent"
         >
           <span aria-hidden="true">←</span> 이전
         </button>
@@ -197,7 +197,7 @@ export default function PassportNote({ passport, pageIndex, onPageChange }: Pass
           type="button"
           onClick={() => onPageChange(pageIndex + 1)}
           disabled={pageIndex === passportPages.length - 1}
-          className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-ink hover:bg-[rgba(60,50,40,0.06)] disabled:cursor-default disabled:text-[#b8b0a4] disabled:hover:bg-transparent"
+          className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-ink hover:bg-passport-hover disabled:cursor-default disabled:text-passport-disabled disabled:hover:bg-transparent"
         >
           다음 <span aria-hidden="true">→</span>
         </button>

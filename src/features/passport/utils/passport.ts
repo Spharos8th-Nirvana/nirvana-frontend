@@ -106,9 +106,14 @@ export function countStampsByRegion(passport: MyPassport): Record<PassportRegion
 
 /**
  * 지역 색 4단계 (옅음 → 짙음). 가장 많이 모은 지역이 가장 짙고, 나머지는 그 지역과 비교해 정합니다.
- * 디자인 초안(2026-11-30) 값입니다.
+ * 디자인 초안(2026-11-30) 값이며, 색값은 globals.css의 passport-region-1~4에 있습니다.
  */
-export const regionShadeColors = ["#d3a599", "#c5887b", "#b66b5c", "#a84e3e"] as const;
+export const regionShadeColors = [
+  "var(--color-passport-region-1)",
+  "var(--color-passport-region-2)",
+  "var(--color-passport-region-3)",
+  "var(--color-passport-region-4)",
+] as const;
 
 /** 모은 수에 맞는 색. 한 곳도 안 갔으면 null */
 export function getRegionShade(count: number, maxCount: number): string | null {
