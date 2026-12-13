@@ -21,17 +21,17 @@ export default function MyPostsTemplate({ posts, loadFailed }: MyPostsTemplatePr
 
   return (
     <section>
-      <h2 className="text-xl font-bold text-ink">
+      <h2 className="font-section-title text-2xl font-normal text-primary">
         게시글{" "}
         {!loadFailed && <span className="text-base font-medium text-muted">{posts.length}</span>}
       </h2>
 
       {loadFailed ? (
-        <p className="mt-6 rounded-default border border-border bg-surface px-6 py-10 text-center text-sm text-muted">
+        <p className="mt-6 rounded-2xl border border-border bg-surface px-6 py-10 text-center text-sm text-muted">
           내가 쓴 글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
         </p>
       ) : posts.length === 0 ? (
-        <div className="mt-6 rounded-default border border-border bg-surface px-6 py-10 text-center">
+        <div className="mt-6 rounded-2xl border border-border bg-surface px-6 py-10 text-center">
           <p className="text-sm text-muted">아직 쓴 글이 없어요.</p>
           <Link
             href="/community"

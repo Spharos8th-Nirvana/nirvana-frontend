@@ -15,7 +15,7 @@ type FavoriteCardProps = {
  */
 export default function FavoriteCard({ card, isRemoving, onRemove }: FavoriteCardProps) {
   return (
-    <article className="group relative overflow-hidden rounded-default border border-border bg-surface transition-shadow hover:shadow-md">
+    <article className="group relative overflow-hidden rounded-2xl border border-border bg-surface transition-shadow hover:shadow-md">
       <div className="relative aspect-[4/3] bg-subtle">
         {card.imageUrl ? (
           <Image

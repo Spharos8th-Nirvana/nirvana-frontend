@@ -85,11 +85,13 @@ export default function ReviewWriteTemplate(props: ReviewWriteTemplateProps) {
       <Link href={backLink.href} className="text-label-13 text-muted hover:text-primary">
         ← {backLink.label}
       </Link>
-      <h2 className="mt-2 text-xl font-bold text-ink">{isEdit ? "후기 수정" : "후기 작성"}</h2>
+      <h2 className="mt-2 font-section-title text-2xl font-normal text-primary">
+        {isEdit ? "후기 수정" : "후기 작성"}
+      </h2>
 
       {/* 후기를 쓸 체험 (수정 화면은 게시글 상세에 체험 이름이 없어 보이지 않음) */}
       {props.mode === "create" && (
-        <div className="mt-6 flex items-center justify-between gap-4 rounded-default border border-border bg-surface p-5">
+        <div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5">
           <div>
             <p className="text-label-13 text-muted">{props.eligibility.templeName}</p>
             <p className="mt-1 font-bold text-ink">{props.eligibility.programTitle}</p>
@@ -103,7 +105,7 @@ export default function ReviewWriteTemplate(props: ReviewWriteTemplateProps) {
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="mt-6 space-y-6 rounded-default border border-border bg-surface p-5 md:p-7"
+        className="mt-6 space-y-6 rounded-2xl border border-border bg-surface p-5 md:p-7"
       >
         <div>
           <label htmlFor="review-title" className="mb-2 block text-label-14 font-bold text-ink">
@@ -177,7 +179,7 @@ export default function ReviewWriteTemplate(props: ReviewWriteTemplateProps) {
           )}
         </div>
 
-        <p className="rounded-default bg-subtle px-4 py-3 text-label-13 text-sage-07">
+        <p className="rounded-2xl bg-subtle px-4 py-3 text-label-13 text-sage-07">
           후기는 예약 한 건에 하나만 쓸 수 있어요. 삭제하면 다시 쓸 수 없어요.
         </p>
 

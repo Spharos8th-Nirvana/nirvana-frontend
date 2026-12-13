@@ -44,11 +44,14 @@ export default function WithdrawalSection() {
   return (
     <section
       aria-labelledby="withdrawal-title"
-      className="rounded-default border border-border bg-surface p-5 md:p-7"
+      className="rounded-2xl border border-border bg-surface p-5 md:p-7"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 id="withdrawal-title" className="text-base font-bold text-ink">
+          <h3
+            id="withdrawal-title"
+            className="font-section-description text-base font-semibold text-ink"
+          >
             회원 탈퇴
           </h3>
           <p className="mt-1 text-sm text-muted">
@@ -69,7 +72,7 @@ export default function WithdrawalSection() {
         ref={dialogRef}
         aria-labelledby="withdrawal-dialog-title"
         aria-describedby="withdrawal-dialog-desc"
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-default bg-surface p-6 text-ink shadow-xl backdrop:bg-black/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-6 text-ink shadow-xl backdrop:bg-black/40"
       >
         <h4 id="withdrawal-dialog-title" className="text-lg font-bold">
           정말 탈퇴할까요?

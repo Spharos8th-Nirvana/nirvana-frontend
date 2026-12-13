@@ -55,7 +55,7 @@ export default function MyBookingsTemplate({
 
   return (
     <section>
-      <h2 className="text-xl font-bold text-ink">예약 내역</h2>
+      <h2 className="font-section-title text-2xl font-normal text-primary">예약 내역</h2>
 
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
         {bookingStatusTabs.map((tab) => {

@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useEditorImageUpload } from "@/features/media/hooks/useEditorImageUpload";
 import RichTextEditor from "@/shared/components/editor/RichTextEditor";
-import { buttonClassName, primaryButtonClassName } from "@/shared/components/ui/Button";
+import {
+  buttonClassName,
+  primaryButtonClassName,
+  textButtonClassName,
+} from "@/shared/components/ui/Button";
 import { inputClassName } from "@/shared/components/ui/FormField";
 import SelectField from "@/shared/components/ui/SelectField";
 import { countCharacters } from "@/shared/utils/validate-user";
@@ -51,6 +55,8 @@ export default function CommunityWriteTemplate({
     : editTarget.status === "PUBLISHED"
       ? `/community/${editTarget.postUuid}`
       : "/mypage/posts";
+  // 목록으로: 임시저장 글은 마이페이지에서 열었으니 내가 쓴 글 목록, 그 밖에는 커뮤니티 목록
+  const listHref = editTarget && editTarget.status !== "PUBLISHED" ? "/mypage/posts" : "/community";
 
   const { imageError, handleImageUpload } = useEditorImageUpload();
 
@@ -83,10 +89,21 @@ export default function CommunityWriteTemplate({
 
   return (
     <section>
-      <Link href="/community" className="text-label-13 text-muted hover:text-primary">
-        ← 커뮤니티 목록
-      </Link>
-      <h1 className="mt-2 text-2xl font-bold text-ink">{isEdit ? "글 수정" : "글쓰기"}</h1>
+      {/* 머리글: 작은 영문 머리글 → 브랜드 제목 → 설명, 오른쪽에 목록으로 */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary">COMMUNITY</p>
+          <h1 className="mt-3 font-section-title text-3xl font-normal text-primary md:text-4xl">
+            {isEdit ? "글 수정" : "글쓰기"}
+          </h1>
+          <p className="mt-3 font-section-description text-sm text-muted">
+            일상의 경험과 마음을 편하게 나눠 주세요.
+          </p>
+        </div>
+        <Link href={listHref} className={textButtonClassName()}>
+          목록으로
+        </Link>
+      </div>
 
       <form
         noValidate
@@ -94,7 +111,7 @@ export default function CommunityWriteTemplate({
           event.preventDefault();
           void save("PUBLISHED");
         }}
-        className="mt-6 space-y-6 rounded-default border border-border bg-surface p-5 md:p-7"
+        className="mt-10 space-y-8 rounded-3xl border border-border bg-surface p-6 shadow-[0_12px_40px_rgba(23,63,53,0.06)] md:p-12"
       >
         {useCategory && (
           <div>
@@ -111,7 +128,6 @@ export default function CommunityWriteTemplate({
               ref={categoryRef}
               id="community-category"
               surface="subtle"
-              wrapperClassName="sm:max-w-xs"
               value={values.categoryUuid}
               onChange={(event) => setField("categoryUuid", event.target.value)}
               aria-required="true"

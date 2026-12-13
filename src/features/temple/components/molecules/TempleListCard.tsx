@@ -1,7 +1,7 @@
 import Link from "next/link";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
-import { EASE_OUT } from "@/features/temple/utils/temple-detail-style";
+import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
 
 type TempleListCardProps = {
   temple: ExplorerTemple;
@@ -21,7 +21,7 @@ export default function TempleListCard({ temple }: TempleListCardProps) {
           {temple.thumbnailUrl ? (
             <div
               aria-hidden="true"
-              className={`absolute inset-0 bg-cover bg-center transition-transform duration-300 ${EASE_OUT} group-hover:scale-[1.03] motion-reduce:transition-none`}
+              className={`absolute inset-0 bg-cover bg-center ${imageHoverZoomClassName}`}
               style={{ backgroundImage: `url("${temple.thumbnailUrl}")` }}
             />
           ) : (

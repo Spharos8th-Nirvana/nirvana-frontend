@@ -30,7 +30,7 @@ export default function NotificationList({
   return (
     <section>
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-ink">알림</h2>
+        <h2 className="font-section-title text-2xl font-normal text-primary">알림</h2>
         {hasUnread && (
           <button
             type="button"
@@ -50,11 +50,11 @@ export default function NotificationList({
       )}
 
       {notifications.length === 0 ? (
-        <div className="mt-6 rounded-default border border-border bg-surface px-6 py-16 text-center">
+        <div className="mt-6 rounded-2xl border border-border bg-surface px-6 py-16 text-center">
           <p className="text-sm text-muted">아직 받은 알림이 없어요.</p>
         </div>
       ) : (
-        <ul className="mt-6 divide-y divide-border rounded-default border border-border bg-surface">
+        <ul className="mt-6 divide-y divide-border rounded-2xl border border-border bg-surface">
           {notifications.map((notification) => (
             <li key={notification.notificationUuid}>
               <NotificationRow

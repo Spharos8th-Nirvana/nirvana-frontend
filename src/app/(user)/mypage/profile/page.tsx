@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 function ProfileNotice({ message, showLogin }: { message: string; showLogin: boolean }) {
   return (
     <section>
-      <h2 className="text-xl font-bold text-ink">회원정보 수정</h2>
-      <div className="mt-6 rounded-default border border-border bg-surface px-6 py-16 text-center">
+      <h2 className="font-section-title text-2xl font-normal text-primary">회원정보 수정</h2>
+      <div className="mt-6 rounded-2xl border border-border bg-surface px-6 py-16 text-center">
         <p className="text-sm text-muted">{message}</p>
         {showLogin && (
           <Link href="/login" className={`${primaryButtonClassName} mt-6`}>
@@ -38,9 +38,12 @@ function SocialPasswordNotice() {
   return (
     <section
       aria-labelledby="password-change-title"
-      className="rounded-default border border-border bg-surface p-5 md:p-7"
+      className="rounded-2xl border border-border bg-surface p-5 md:p-7"
     >
-      <h3 id="password-change-title" className="text-base font-bold text-ink">
+      <h3
+        id="password-change-title"
+        className="font-section-description text-base font-semibold text-ink"
+      >
         비밀번호 변경
       </h3>
       <p className="mt-3 text-sm text-muted">
@@ -96,7 +99,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold text-ink">회원정보 수정</h2>
+      <h2 className="font-section-title text-2xl font-normal text-primary">회원정보 수정</h2>
       <ProfileForm profile={profile} />
       {profile.signupType === "SOCIAL" ? <SocialPasswordNotice /> : <PasswordChangeForm />}
       <MarketingConsentForm consent={consent} />
