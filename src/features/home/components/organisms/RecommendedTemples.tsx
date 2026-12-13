@@ -1,9 +1,10 @@
 import Link from "next/link";
-import type { TempleSummaryResponse } from "@/features/temple/types/temple";
-import { isImageUrl } from "@/features/temple/utils/temple-images";
+import TempleListCard from "@/features/temple/components/molecules/TempleListCard";
+import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
 
 type RecommendedTemplesProps = {
-  temples: TempleSummaryResponse[];
+  /** 사찰 찾기 카드와 같은 모양의 사찰 목록 (지역 이름 · 체험 수와 종류 · 찜 상태 포함) */
+  temples: ExplorerTemple[];
 };
 
 export function RecommendedTemples({ temples }: RecommendedTemplesProps) {
@@ -23,7 +24,7 @@ export function RecommendedTemples({ temples }: RecommendedTemplesProps) {
           </div>
 
           <div className="mt-3 flex items-end justify-between gap-4 sm:mt-4">
-            <p className="font-section-description text-xs leading-6 text-muted sm:text-sm">
+            <p className="font-section-description text-xs leading-6 break-keep text-muted sm:text-sm">
               한국의 아름다운 사찰을 만나보세요.
               <br />각 사찰이 이야기를 가진 특별한 체험을 확인하세요.
             </p>
@@ -37,47 +38,14 @@ export function RecommendedTemples({ temples }: RecommendedTemplesProps) {
           </div>
         </div>
 
-        {/* 사찰 카드 */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-6">
+        {/* 사찰 카드: 사찰 찾기와 같은 카드를 써서 두 화면이 한 가족처럼 보이게 합니다. */}
+        <ul className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-6">
           {temples.map((temple) => (
-            <article
-              key={temple.templeUuid}
-              className="group relative overflow-hidden border border-border bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg"
-            >
-              <Link
-                href={`/temples/${temple.templeUuid}`}
-                aria-label={`${temple.name} 상세 페이지로 이동`}
-                className="absolute inset-0 z-10"
-              />
-              {/* 이미지 자리: 대표 사진이 없으면 사찰 이름 표시 */}
-              {isImageUrl(temple.thumbnailUrl) ? (
-                <div
-                  role="img"
-                  aria-label={`${temple.name} 대표 사진`}
-                  className="h-44 bg-subtle bg-cover bg-center sm:h-48 lg:h-52"
-                  style={{ backgroundImage: `url("${temple.thumbnailUrl}")` }}
-                />
-              ) : (
-                <div className="flex h-44 items-center justify-center bg-subtle sm:h-48 lg:h-52">
-                  <span className="font-serif text-base text-muted sm:text-lg">
-                    {temple.name} 이미지
-                  </span>
-                </div>
-              )}
-
-              {/* 사찰 정보 */}
-              <div className="p-4 sm:p-5">
-                <h3 className="font-serif text-lg font-semibold text-primary sm:text-xl">
-                  {temple.name}
-                </h3>
-
-                <p className="mt-2 min-h-12 text-xs leading-6 text-muted sm:text-sm">
-                  {temple.address}
-                </p>
-              </div>
-            </article>
+            <li key={temple.templeUuid}>
+              <TempleListCard temple={temple} />
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
