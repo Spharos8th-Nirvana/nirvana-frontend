@@ -69,7 +69,7 @@ export function CommunityStories() {
               />
 
               {/* 이미지 영역 */}
-              <div className="flex aspect-[16/9] shrink-0 items-center justify-center bg-subtle">
+              <div className="flex aspect-[3/2] shrink-0 items-center justify-center bg-subtle">
                 <span className="font-serif text-xs text-muted sm:text-sm">
                   COMMUNITY IMAGE
                 </span>

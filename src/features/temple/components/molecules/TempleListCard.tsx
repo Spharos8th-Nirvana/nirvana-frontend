@@ -9,7 +9,7 @@ type TempleListCardProps = {
 };
 
 /**
- * 사찰 찾기 카드: 위에 넓은 사진(16:9), 아래에 지역 · 이름 · 주소 · 체험 수와 종류. 하트는 사진 오른쪽 위.
+ * 사찰 찾기 카드: 위에 사진(3:2), 아래에 지역 · 이름 · 주소 · 체험 수와 종류. 하트는 사진 오른쪽 위.
  * 모든 화면에서 같은 모양이고, 몇 열로 놓을지는 목록(TempleExplorer)이 정합니다.
  * 카드 전체가 사찰 상세 링크이고(제목 링크를 카드 크기로 넓힘), 하트만 그 위에서 따로 눌립니다.
  * 체험은 사찰 상세에서 이어서 보도록, 카드 안에 다른 곳으로 가는 링크를 두지 않습니다.
@@ -18,7 +18,7 @@ export default function TempleListCard({ temple }: TempleListCardProps) {
   return (
     <div className="group relative h-full">
       <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-transparent bg-white transition-[box-shadow,border-color] duration-200 ease-out group-hover:border-border group-hover:shadow-[0_14px_36px_rgba(23,45,34,0.10)] group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:outline-offset-2 group-has-[a:focus-visible]:outline-primary motion-reduce:transition-none">
-        <div className="relative aspect-[16/9] overflow-hidden bg-subtle">
+        <div className="relative aspect-[3/2] overflow-hidden bg-subtle">
           {temple.thumbnailUrl ? (
             <div
               aria-hidden="true"

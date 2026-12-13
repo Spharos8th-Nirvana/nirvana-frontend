@@ -85,7 +85,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
                   className="absolute inset-0 z-10"
                 />
                 {/* 프로그램 이미지 */}
-                <div className="relative aspect-[16/9] overflow-hidden bg-subtle">
+                <div className="relative aspect-[3/2] overflow-hidden bg-subtle">
                   <Image
                     src={program.image}
                     alt={program.name}
