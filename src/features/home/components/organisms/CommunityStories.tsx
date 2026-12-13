@@ -59,7 +59,7 @@ export function CommunityStories() {
           {stories.map((story) => (
             <article
               key={story.id}
-              className="group relative flex h-full flex-col overflow-hidden border border-border bg-white transition-shadow duration-300 hover:shadow-lg"
+              className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-transparent bg-white transition-[box-shadow,border-color] duration-200 ease-out hover:border-border hover:shadow-[0_14px_36px_rgba(23,45,34,0.10)] motion-reduce:transition-none group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:outline-offset-2 group-has-[a:focus-visible]:outline-primary"
             >
               {/* 카드 전체 클릭 링크 */}
               <Link
@@ -69,17 +69,17 @@ export function CommunityStories() {
               />
 
               {/* 이미지 영역 */}
-              <div className="flex h-44 shrink-0 items-center justify-center bg-subtle sm:h-48 lg:h-52">
+              <div className="flex aspect-[16/9] shrink-0 items-center justify-center bg-subtle">
                 <span className="font-serif text-xs text-muted sm:text-sm">
                   COMMUNITY IMAGE
                 </span>
               </div>
 
               {/* 게시글 정보 */}
-              <div className="relative z-20 flex flex-1 flex-col p-4 sm:p-5 pointer-events-none">
+              <div className="relative z-20 flex flex-1 flex-col p-5 pointer-events-none">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted sm:text-xs">
-                    <span className="bg-sage-05 px-2 py-1 text-primary">{story.category}</span>
+                    <span className="rounded-full bg-sage-05 px-2.5 py-1 text-primary">{story.category}</span>
                     <span>{story.date}</span>
                   </div>
 

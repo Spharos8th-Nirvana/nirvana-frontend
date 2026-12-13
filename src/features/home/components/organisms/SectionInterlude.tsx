@@ -12,15 +12,21 @@ export function GrainInterlude({ compactCopy = false }: { compactCopy?: boolean 
       className={`${styles.grain} px-4 py-10 sm:px-6 sm:py-12 md:px-10 lg:py-20`}
     >
       <figure className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <p className={`text-[10px] font-semibold text-sage-07 ${compactCopy ? "tracking-[0.22em]" : "tracking-[0.3em] sm:text-xs"}`}>
+        <p
+          className={`text-[10px] font-semibold text-sage-07 ${compactCopy ? "tracking-[0.22em]" : "tracking-[0.3em] sm:text-xs"}`}
+        >
           A PAUSE
         </p>
-        <blockquote className={`${compactCopy ? "mt-3" : "mt-6"} font-section-title text-[1.75rem] leading-relaxed break-keep text-primary sm:text-3xl md:text-4xl`}>
+        <blockquote
+          className={`${compactCopy ? "mt-3" : "mt-6"} font-section-title text-[1.75rem] leading-relaxed break-keep text-primary sm:text-3xl md:text-4xl`}
+        >
           {/* 모바일에선 쉼표 뒤에서 두 줄로 끊어 '것들'만 홀로 떨어지지 않게 합니다 */}
           <span className="block sm:inline">잠시 멈추면,</span>{" "}
           <span className="block sm:inline">비로소 보이는 것들</span>
         </blockquote>
-        <figcaption className={`${compactCopy ? "mt-2" : "mt-4"} font-section-description text-xs leading-6 text-balance break-keep text-ink-nav sm:text-sm`}>
+        <figcaption
+          className={`${compactCopy ? "mt-2" : "mt-4"} font-section-description text-xs leading-6 text-balance break-keep text-ink-nav sm:text-sm`}
+        >
           산사의 하루가 당신의 속도를 기다립니다
         </figcaption>
       </figure>

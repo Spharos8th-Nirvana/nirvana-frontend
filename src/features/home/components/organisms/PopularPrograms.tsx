@@ -77,7 +77,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
             filteredPrograms.map((program) => (
               <article
                 key={program.id}
-                className="group relative overflow-hidden rounded-xl bg-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-3xl border border-transparent bg-white transition-[box-shadow,border-color] duration-200 ease-out hover:border-border hover:shadow-[0_14px_36px_rgba(23,45,34,0.10)] motion-reduce:transition-none group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:outline-offset-2 group-has-[a:focus-visible]:outline-primary"
               >
                 <Link
                   href={`/programs/${program.id}`}
@@ -85,7 +85,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
                   className="absolute inset-0 z-10"
                 />
                 {/* 프로그램 이미지 */}
-                <div className="relative h-48 overflow-hidden sm:h-52 lg:h-56">
+                <div className="relative aspect-[16/9] overflow-hidden bg-subtle">
                   <Image
                     src={program.image}
                     alt={program.name}
@@ -107,13 +107,13 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
                     }
                   />
 
-                  <span className="absolute left-3 top-3 rounded bg-background px-3 py-1 text-xs text-primary">
+                  <span className="absolute left-3 top-3 rounded-full bg-background px-3 py-1 text-xs text-primary">
                     {program.category}
                   </span>
                 </div>
 
                 {/* 프로그램 정보 */}
-                <div className="p-4 sm:p-5">
+                <div className="p-5">
                   <p className="text-xs text-muted">{program.temple}</p>
 
                   <h3 className="mt-2 h-14 overflow-hidden line-clamp-2 font-serif text-base font-semibold leading-7 text-primary sm:text-lg">

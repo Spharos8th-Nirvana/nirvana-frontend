@@ -99,13 +99,13 @@ export default async function HomePage() {
           <ProgramSearchBar />
         </div>
       </section>
-      <PopularPrograms programs={programs} favoriteProgramUuids={favoriteProgramUuids} />
       <RecommendedTemples
         temples={temples.map((temple) => ({
           ...temple,
           favorited: favoriteTempleUuids.includes(temple.templeUuid),
         }))}
       />
+      <PopularPrograms programs={programs} favoriteProgramUuids={favoriteProgramUuids} />
       <GrainInterlude compactCopy />
       <CommunityStories />
       <NoticeEvents />
