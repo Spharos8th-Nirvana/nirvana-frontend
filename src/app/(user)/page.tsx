@@ -4,10 +4,14 @@ import { RecommendedTemples } from "@/features/home/components/organisms/Recomme
 import { CommunityStories } from "@/features/home/components/organisms/CommunityStories";
 import { NoticeEvents } from "@/features/home/components/organisms/NoticeEvents";
 import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
+import { getMyPassport } from "@/features/passport/api/passport-api";
+import HomePassportPeek from "@/features/passport/components/organisms/HomePassportPeek";
+import { getPassportPeek } from "@/features/passport/utils/passport";
 import { getPrograms } from "@/features/program/api/program-api";
 import ProgramSearchBar from "@/features/program/components/organisms/ProgramSearchBar";
 import { toProgram } from "@/features/program/utils/program-mapper";
 import { getTemples } from "@/features/temple/api/temple-api";
+import { getAccessToken } from "@/lib/auth/auth-cookies";
 
 // 빌드할 때 백엔드를 부르지 않고, 요청이 올 때마다 새로 불러옵니다.
 export const dynamic = "force-dynamic";
@@ -33,6 +37,17 @@ async function getHomeData() {
   }
 }
 
+/** 홈 패스포트 간단 보기. 로그인하지 않았거나 불러오지 못하면 null (버튼을 보여 주지 않음) */
+async function getHomePassportPeek() {
+  if (!(await getAccessToken())) return null;
+
+  try {
+    return getPassportPeek(await getMyPassport());
+  } catch {
+    return null;
+  }
+}
+
 export default async function HomePage() {
   const { programs, temples } = await getHomeData();
   // 로그인했으면 인기 체험의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
@@ -40,6 +55,7 @@ export default async function HomePage() {
     "PROGRAM",
     programs.map((program) => program.id),
   );
+  const passportPeek = await getHomePassportPeek();
 
   return (
     <main>
@@ -53,6 +69,7 @@ export default async function HomePage() {
       <RecommendedTemples temples={temples} />
       <CommunityStories />
       <NoticeEvents />
+      {passportPeek && <HomePassportPeek peek={passportPeek} />}
     </main>
   );
 }

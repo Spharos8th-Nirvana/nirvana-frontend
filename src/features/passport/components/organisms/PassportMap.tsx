@@ -67,9 +67,9 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
     const isDimmed = region !== null && !isSelected;
 
     return {
-      fill: shade ?? (isSelected ? "#e2ddd2" : `url(#${fogPatternId})`),
+      fill: shade ?? (isSelected ? "var(--color-passport-land-selected)" : `url(#${fogPatternId})`),
       fillOpacity: shade && isDimmed ? 0.35 : 1,
-      thinStroke: shade ?? "#e3ded3",
+      thinStroke: shade ?? "var(--color-passport-land-line)",
     };
   };
 
@@ -81,7 +81,7 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
   return (
     <section
       aria-labelledby="passport-map-title"
-      className="relative -rotate-[0.7deg] bg-[#fbf9f4] px-6 pt-7 pb-8 shadow-[0_1px_2px_rgba(70,55,40,0.12),0_6px_16px_rgba(70,55,40,0.08)] sm:px-8"
+      className="relative -rotate-[0.7deg] bg-passport-paper px-6 pt-7 pb-8 shadow-passport-paper ring-1 ring-passport-edge sm:px-8"
     >
       {/* 한지 섬유 결 */}
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
@@ -101,7 +101,7 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
             className="flex items-baseline gap-2.5 font-(family-name:--font-passport-title) text-2xl font-normal tracking-[0.06em] text-ink"
           >
             {title}
-            <span className="font-passport-number text-2xl tracking-normal text-[#a33a2c]">
+            <span className="font-passport-number text-2xl tracking-normal text-passport-stamp">
               <span className="sr-only">모은 스탬프 </span>
               {titleCount}
             </span>
@@ -135,8 +135,8 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
                   isActive
                     ? "border-ink bg-ink text-white"
                     : count > 0
-                      ? "border-[rgba(90,75,60,0.25)] bg-[rgba(255,253,248,0.8)] text-ink-control"
-                      : "border-dashed border-[#b3a995] bg-[rgba(236,232,223,0.7)] text-muted"
+                      ? "border-passport-chip-line bg-passport-chip text-ink-control"
+                      : "border-dashed border-passport-chip-empty-line bg-passport-fog/70 text-muted"
                 }`}
               >
                 {item.label}
@@ -169,8 +169,8 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
           >
             <defs>
               <pattern id={fogPatternId} width="5" height="5" patternUnits="userSpaceOnUse">
-                <rect width="5" height="5" fill="#ece8df" />
-                <circle cx="2.5" cy="2.5" r="0.7" fill="#cfc7b8" />
+                <rect width="5" height="5" className="fill-passport-fog" />
+                <circle cx="2.5" cy="2.5" r="0.7" className="fill-passport-fog-dot" />
               </pattern>
             </defs>
             {/* 본토와 제주도: 크게 보이도록 키우고 옮겨서 그립니다 */}
@@ -182,9 +182,8 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
                   <path
                     key={index}
                     d={path.d}
-                    fill={style.fill}
+                    style={{ fill: style.fill, stroke: path.thinStroke ? style.thinStroke : "var(--color-passport-paper)" }}
                     fillOpacity={style.fillOpacity}
-                    stroke={path.thinStroke ? style.thinStroke : "#fbf9f4"}
                     strokeWidth={path.thinStroke ? 0.6 : 2}
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"
@@ -206,9 +205,8 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
                   key={island.name}
                   d={island.d}
                   transform={`translate(${toX - MAINLAND.scale * fromX} ${toY - MAINLAND.scale * fromY}) scale(${MAINLAND.scale})`}
-                  fill={style.fill}
+                  style={{ fill: style.fill, stroke: style.thinStroke }}
                   fillOpacity={style.fillOpacity}
-                  stroke={style.thinStroke}
                   strokeWidth={0.6}
                   vectorEffect="non-scaling-stroke"
                   onClick={() => toggleRegion(island.region)}
@@ -234,7 +232,7 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
             <span
               key={item.id}
               aria-hidden="true"
-              className="pointer-events-none absolute flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[rgba(122,63,48,0.25)] bg-[#fbf9f4] font-passport-number text-[13px] font-semibold text-[#7a3f30] shadow-[0_1px_3px_rgba(90,60,40,0.22)] transition-[left,top,opacity] duration-700 ease-[cubic-bezier(0.3,0.1,0.2,1)] motion-reduce:transition-none"
+              className="pointer-events-none absolute flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-passport-stamp-dark/25 bg-passport-paper font-passport-number text-[13px] font-semibold text-passport-stamp-dark shadow-passport-marker transition-[left,top,opacity] duration-700 ease-[cubic-bezier(0.3,0.1,0.2,1)] motion-reduce:transition-none"
               style={{ ...toMapPercent(x, y, zoom), opacity: isFaded ? 0.25 : 1 }}
             >
               {count}
@@ -260,10 +258,10 @@ export default function PassportMap({ passport, region, onRegionChange }: Passpo
               <span
                 aria-hidden="true"
                 className={`size-2.5 shrink-0 rounded-full border ${
-                  isDarkRegion ? "border-[#7a3f30] bg-[#fbf6ea]" : "border-[#fbf6ea] bg-[#a33a2c]"
+                  isDarkRegion ? "border-passport-stamp-dark bg-passport-paper-warm" : "border-passport-paper-warm bg-passport-stamp"
                 }`}
               />
-              <span className="rounded-sm bg-[rgba(251,249,244,0.85)] px-1">{marker.name}</span>
+              <span className="rounded-sm bg-passport-paper/85 px-1">{marker.name}</span>
             </span>
           );
         })}

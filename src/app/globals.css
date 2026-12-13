@@ -44,6 +44,47 @@
   --color-sage-06: #c5d1bf; /* palette/support-06 */
   --color-sage-07: #41513e; /* palette/support-07 */
 
+  /* ── Passport (종이·도장) ─────────────── */
+  /* 종이 */
+  --color-passport-paper: #fbf9f4; /* 지도·노트 종이 */
+  --color-passport-paper-warm: #fbf6ea; /* 지도 표시 점 */
+  --color-passport-sheet-1: #e7e3da; /* 쌓인 쪽 (맨 아래) */
+  --color-passport-sheet-2: #eeebe4; /* 쌓인 쪽 (가운데) */
+  --color-passport-sheet-3: #f5f3ee; /* 쌓인 쪽 (맨 위) */
+  --color-passport-spine: #f3f0e9; /* 노트 책등 */
+  --color-passport-rule: #e6dfd1; /* 노트 제목 밑줄 */
+  --color-passport-edge: rgba(110, 90, 60, 0.14); /* 종이 둘레 얇은 선 */
+  --color-passport-line: rgba(90, 75, 60, 0.18); /* 노트 아래 구분선 */
+  --color-passport-hover: rgba(60, 50, 40, 0.06); /* 쪽 넘기기 버튼 hover */
+  --color-passport-disabled: #b8b0a4; /* 쪽 넘기기 비활성 */
+  --color-passport-scrollbar: rgba(110, 90, 60, 0.35);
+  --color-passport-fold-light: rgba(60, 45, 30, 0.04); /* 넘기는 쪽 그늘 (밝은 쪽) */
+  --color-passport-fold-dark: rgba(60, 45, 30, 0.12); /* 넘기는 쪽 그늘 (어두운 쪽) */
+  /* 도장·실 */
+  --color-passport-stamp: #a33a2c; /* 도장 빨강 (숫자·강조) */
+  --color-passport-stamp-dark: #7a3f30; /* 숫자 동그라미 글자 */
+  --color-passport-thread: #c98a80; /* 책등 실 */
+  --color-passport-stitch: #9a8c74; /* 책등 실 구멍 */
+  /* 지도 */
+  --color-passport-land-selected: #e2ddd2; /* 고른 지역 (안 간 곳) */
+  --color-passport-land-line: #e3ded3; /* 지역 얇은 경계 */
+  --color-passport-fog: #ece8df; /* 안 간 지역 점무늬 바탕 */
+  --color-passport-fog-dot: #cfc7b8; /* 안 간 지역 점 */
+  --color-passport-chip: rgba(255, 253, 248, 0.8); /* 지역 버튼 (다녀온 곳) */
+  --color-passport-chip-line: rgba(90, 75, 60, 0.25);
+  --color-passport-chip-empty-line: #b3a995; /* 지역 버튼 (안 간 곳) 점선 */
+  /* 지역 색 4단계 (옅음 → 짙음) */
+  --color-passport-region-1: #d3a599;
+  --color-passport-region-2: #c5887b;
+  --color-passport-region-3: #b66b5c;
+  --color-passport-region-4: #a84e3e;
+
+  /* ── Passport 그림자 ─────────────────── */
+  --shadow-passport-paper: 0 1px 2px rgba(70, 55, 40, 0.12), 0 6px 16px rgba(70, 55, 40, 0.08);
+  --shadow-passport-spine: inset 1px 0 0 rgba(110, 90, 60, 0.18), inset 3px 0 6px rgba(110, 90, 60, 0.08);
+  --shadow-passport-marker: 0 1px 3px rgba(90, 60, 40, 0.22);
+  --shadow-passport-float: 0 2px 6px rgba(60, 45, 30, 0.12), 0 18px 40px -8px rgba(40, 30, 20, 0.3); /* 앞으로 열린 카드 */
+
   /* ── Typography (size / line-height) ─── */
   /* Heading (font-display) */
   --text-display-38: 38px;
