@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { ApiError, serverApiRequest } from "@/lib/api/server-api-client";
 import { getAccessToken } from "@/lib/auth/auth-cookies";
 import type {
@@ -63,9 +64,10 @@ export async function logout(refreshToken: string): Promise<void> {
 
 /**
  * GET /api/v1/auth/me → 내 계정. 로그인 전이거나 확인할 수 없으면 null.
- * 헤더의 로그인 전·후 모양을 정하는 데 씁니다.
+ * 헤더의 로그인 전·후 모양과 홈 패스포트 버튼을 보일지 정하는 데 씁니다.
+ * 한 요청 안에서 레이아웃과 페이지가 함께 불러도 백엔드에는 한 번만 묻습니다.
  */
-export async function getMyAccount(): Promise<MyAccount | null> {
+export const getMyAccount = cache(async (): Promise<MyAccount | null> => {
   // 토큰 쿠키가 없으면 로그인 전이므로 백엔드에 묻지 않습니다.
   if (!(await getAccessToken())) {
     return null;
@@ -77,4 +79,4 @@ export async function getMyAccount(): Promise<MyAccount | null> {
   } catch {
     return null;
   }
-}
+});
