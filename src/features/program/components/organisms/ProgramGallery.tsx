@@ -115,9 +115,12 @@ export default function ProgramGallery({ images, name, caption }: ProgramGallery
               sizes="(min-width: 1024px) 66vw, 100vw"
               className={thumbImageClass}
             />
-            <span className="absolute bottom-4 left-4 right-4 w-fit max-w-xl rounded-xl bg-white/90 px-4 py-2 text-left text-xs leading-5 text-ink backdrop-blur-sm sm:bottom-5 sm:left-5 sm:text-sm">
-              {caption}
-            </span>
+            {/* 한 줄 소개는 사찰이 입력한 경우에만 사진 위에 보여 줍니다. */}
+            {caption && (
+              <span className="absolute bottom-4 left-4 right-4 w-fit max-w-xl rounded-xl bg-white/90 px-4 py-2 text-left text-xs leading-5 text-ink backdrop-blur-sm sm:bottom-5 sm:left-5 sm:text-sm">
+                {caption}
+              </span>
+            )}
           </button>
         </div>
 
