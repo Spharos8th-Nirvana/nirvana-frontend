@@ -36,24 +36,20 @@ export default function TempleSceneGallery({ scenes }: { scenes: Scene[] }) {
     );
   }
 
-  // 2장: 큰 사진 + 조금 내려앉은 작은 사진
+  // 2장: 같은 크기로 나란히
   if (scenes.length === 2) {
     return (
-      <div className="mx-auto mt-16 grid max-w-6xl gap-4 md:mt-20 md:grid-cols-[1.4fr_1fr] md:gap-6">
-        {scenes.map((scene, index) => (
+      <div className="mx-auto mt-16 grid max-w-6xl gap-4 md:mt-20 md:grid-cols-2 md:gap-6">
+        {scenes.map((scene) => (
           <div
             key={scene.src}
-            className={`relative overflow-hidden rounded-2xl bg-subtle ${
-              index === 0 ? "aspect-[4/3]" : "aspect-[4/3] md:mt-16 md:aspect-[4/5]"
-            }`}
+            className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-subtle"
           >
             <Image
               src={scene.src}
               alt={scene.alt}
               fill
-              sizes={
-                index === 0 ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 42vw, 100vw"
-              }
+              sizes="(min-width: 768px) 50vw, 100vw"
               className="object-cover"
             />
           </div>
