@@ -33,7 +33,20 @@ export type ProgramDetailResponse = ProgramSummaryResponse & {
   summary?: string | null;
   languageSupport: boolean | null;
   rules: string | null;
+  /** 준비물 (사찰 입력). 없으면 null */
+  preparation?: string | null;
+  /** 일정표. 일차 → 시작 시각 순으로 옵니다 */
+  timetables?: ProgramTimetableResponse[] | null;
   images?: ProgramImageResponse[] | null;
+};
+
+/** 프로그램 상세의 일정표 한 줄. 시각은 한국 시각 "HH:mm" */
+export type ProgramTimetableResponse = {
+  dayNo: number;
+  startTime: string | null;
+  endTime: string | null;
+  title: string;
+  description?: string | null;
 };
 
 /** GET /api/v1/programs/{programUuid}/schedules 한 줄. 날짜·시각은 한국 현지 값 */
