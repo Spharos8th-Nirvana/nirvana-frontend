@@ -27,7 +27,7 @@ const titleClassName =
   "order-first flex w-full min-w-0 items-start gap-2 text-left text-sm leading-5 lg:order-none lg:w-auto lg:px-4";
 
 /** 좋아요가 이만큼 넘으면 BEST 표시 */
-const BEST_LIKE_COUNT = 10;
+const BEST_LIKE_COUNT = 150;
 
 function defaultPostHref(postUuid: string): string {
   return `/community/${postUuid}`;
