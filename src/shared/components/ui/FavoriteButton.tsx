@@ -1,6 +1,7 @@
 "use client";
 
 import { IconButton, IconButtonParticles } from "@animate-ui/react/primitives/buttons/icon";
+import { useTranslations } from "next-intl";
 import { useState, type ComponentProps, type MouseEvent } from "react";
 import { setFavoriteAction } from "@/actions/favorite";
 import type { FavoriteTarget } from "@/features/favorite/types/favorite";
@@ -46,6 +47,7 @@ export default function FavoriteButton({
   className = "",
   ...buttonProps
 }: FavoriteButtonProps) {
+  const t = useTranslations("Common.favorite");
   const [isFavorite, setIsFavorite] = useState(initialFavorited);
   const [isPending, setIsPending] = useState(false);
   const labeled = variant === "labeled";
@@ -82,15 +84,26 @@ export default function FavoriteButton({
       aria-pressed={isFavorite}
       aria-busy={isPending}
       // 글자 버튼은 눌림 상태(aria-pressed)로 찜 여부를 알리고 이름은 그대로 둡니다.
-      aria-label={labeled ? `${target.name} 찜하기` : `${target.name} ${isFavorite ? "찜 해제" : "찜하기"}`}
+      aria-label={t(labeled || !isFavorite ? "add" : "remove", { name: target.name })}
       className={`${labeled ? LABELED_CLASS : ICON_CLASS} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transform-none motion-reduce:transition-none aria-busy:cursor-wait ${className} ${labeled ? "" : isFavorite ? "text-[#D76855]" : "text-white"}`}
     >
       <span className={`inline-flex ${labeled && isFavorite ? "text-[#D76855]" : ""}`}>
-        <svg viewBox="0 0 24 24" className="size-5 transition-[fill,color] duration-200 ease-out" fill={isFavorite ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          className="size-5 transition-[fill,color] duration-200 ease-out"
+          fill={isFavorite ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5a5.5 5.5 0 0 0 1-8.9Z" />
         </svg>
       </span>
-      {labeled ? <span className="max-sm:hidden">{isFavorite ? "찜했어요" : "찜하기"}</span> : null}
+      {labeled ? (
+        <span className="max-sm:hidden">{isFavorite ? t("saved") : t("save")}</span>
+      ) : null}
       <IconButtonParticles className="text-neutral-500" />
     </IconButton>
   );

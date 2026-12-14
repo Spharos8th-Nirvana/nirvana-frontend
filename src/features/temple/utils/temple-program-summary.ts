@@ -8,8 +8,8 @@ type ProgramStats = Awaited<ReturnType<typeof getProgramStatsByTemple>>;
 export type TempleProgramSummary = {
   /** 체험 수. 체험 목록을 못 불러왔으면 null (카드에서 그 줄을 숨김) */
   count: number | null;
-  /** 체험 종류 이름 (예: "템플스테이"). 사찰마다 같은 순서 */
-  categories: string[];
+  /** 체험 종류 코드 (예: "TEMPLE_STAY"). 사찰마다 같은 순서 */
+  categories: ProgramCategoryCode[];
 };
 
 // 템플스테이 → 사찰음식 → 마음챙김 → 선무도 → 그 밖의 수행 순서
@@ -27,8 +27,6 @@ export function getTempleProgramSummary(
   const temple = stats[templeUuid];
   return {
     count: temple?.count ?? 0,
-    categories: CATEGORY_ORDER.filter((code) => temple?.categories.includes(code)).map(
-      (code) => PROGRAM_CATEGORY_LABELS[code],
-    ),
+    categories: CATEGORY_ORDER.filter((code) => temple?.categories.includes(code)),
   };
 }

@@ -19,7 +19,9 @@ import { getPrograms, getProgramStatsByTemple } from "@/features/program/api/pro
 import ProgramSearchBar from "@/features/program/components/organisms/ProgramSearchBar";
 import { toProgram } from "@/features/program/utils/program-mapper";
 import { getRegions, getTemples } from "@/features/temple/api/temple-api";
+import type { TempleSummaryResponse } from "@/features/temple/types/temple";
 import { isImageUrl } from "@/features/temple/utils/temple-images";
+import { getProvinceNameTranslator } from "@/i18n/province-names";
 import { getTempleProgramSummary } from "@/features/temple/utils/temple-program-summary";
 import { getKoreaRegionGroup } from "@/shared/data/korea-map";
 
@@ -36,14 +38,17 @@ const HOME_NOTICE_COUNT = 4;
 async function getHomeData() {
   try {
     // 사찰별 체험 수·종류, 지역 이름은 못 불러와도 홈은 보여 줍니다. (카드의 그 줄만 숨김)
-    const [programResponses, temples, programStats, regions] = await Promise.all([
+    const [programResponses, temples, programStats, regions, provinceName] = await Promise.all([
       getPrograms(),
       getTemples(),
       getProgramStatsByTemple().catch(() => null),
       getRegions().catch(() => []),
+      getProvinceNameTranslator(),
     ]);
     const templeByUuid = new Map(temples.map((temple) => [temple.templeUuid, temple]));
-    const regionNames = new Map(regions.map((region) => [region.code, region.name]));
+    const regionNames = new Map(
+      regions.map((region) => [region.code, provinceName(region.code, region.name)]),
+    );
 
     return {
       programs: programResponses
@@ -64,16 +69,14 @@ async function getHomeData() {
           thumbnailUrl: isImageUrl(temple.thumbnailUrl) ? temple.thumbnailUrl : null,
         };
       }),
+      // 패스포트 간단 보기의 전체 사찰 수·지역에 씁니다.
+      allTemples: temples,
     };
   } catch {
-    return { programs: [], temples: [] };
+    return { programs: [], temples: [], allTemples: [] };
   }
 }
 
-/**
- * 홈 패스포트 간단 보기. 로그인하지 않았거나 불러오지 못하면 null (버튼을 보여 주지 않음)
- * 헤더와 같은 기준(내 계정 확인)으로 로그인을 판단해, 토큰 쿠키만 남은 경우에는 보이지 않습니다.
- */
 /**
  * 홈 커뮤니티(좋아요순)와 공지(최신순) 글. 못 불러오면 그 섹션만 null로 넘겨 안내 문구를 보여 줍니다.
  */
@@ -89,18 +92,22 @@ async function getHomeBoardPosts() {
   return { stories, notices };
 }
 
-async function getHomePassportPeek() {
-  if (!(await getMyAccount())) return null;
+/**
+ * 홈 패스포트 간단 보기. 로그인하지 않았거나 불러오지 못하면 null (버튼을 보여 주지 않음)
+ * 헤더와 같은 기준(내 계정 확인)으로 로그인을 판단해, 토큰 쿠키만 남은 경우에는 보이지 않습니다.
+ */
+async function getHomePassportPeek(temples: TempleSummaryResponse[]) {
+  if (temples.length === 0 || !(await getMyAccount())) return null;
 
   try {
-    return getPassportPeek(await getMyPassport());
+    return getPassportPeek(await getMyPassport(temples));
   } catch {
     return null;
   }
 }
 
 export default async function HomePage() {
-  const { programs, temples } = await getHomeData();
+  const { programs, temples, allTemples } = await getHomeData();
   // 로그인했으면 인기 체험·추천 사찰의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
   const [favoriteProgramUuids, favoriteTempleUuids] = await Promise.all([
     getFavoritedUuids(
@@ -113,7 +120,7 @@ export default async function HomePage() {
     ),
   ]);
   const [passportPeek, { stories, notices }] = await Promise.all([
-    getHomePassportPeek(),
+    getHomePassportPeek(allTemples),
     getHomeBoardPosts(),
   ]);
 

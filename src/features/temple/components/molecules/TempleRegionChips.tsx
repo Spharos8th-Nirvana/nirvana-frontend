@@ -1,5 +1,6 @@
 import { koreaRegions, type KoreaRegionGroup } from "@/shared/data/korea-map";
 import { chipClassName } from "@/shared/components/ui/Button";
+import { useTranslations } from "next-intl";
 
 type TempleRegionChipsProps = {
   selected: KoreaRegionGroup | null;
@@ -25,10 +26,13 @@ export default function TempleRegionChips({
   onSelect,
   onHover,
 }: TempleRegionChipsProps) {
+  const t = useTranslations("Temples");
+  const tRegion = useTranslations("Common.regionGroups");
+
   return (
     <div
       role="group"
-      aria-label="지역 고르기"
+      aria-label={t("regionPicker")}
       className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0"
     >
       <button
@@ -37,7 +41,7 @@ export default function TempleRegionChips({
         onClick={() => onSelect(null)}
         className={chipClassName({ selected: !selected })}
       >
-        전국 <span className="ml-0.5 tabular-nums opacity-70">{total}</span>
+        {t("all")} <span className="ml-0.5 tabular-nums opacity-70">{total}</span>
       </button>
       {koreaRegions.map((region) => {
         const active = selected === region.id;
@@ -56,7 +60,7 @@ export default function TempleRegionChips({
               className: !active && count === 0 ? EMPTY_CHIP_EXTRA : "",
             })}
           >
-            {region.label}
+            {tRegion(region.id)}
             {count > 0 && <span className="ml-1 tabular-nums opacity-70">{count}</span>}
           </button>
         );

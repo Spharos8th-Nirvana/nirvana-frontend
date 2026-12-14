@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { getFavoritedUuids } from "@/features/favorite/api/favorite-api";
 import { getProgramBatch, getProgramSchedulesForSearch } from "@/features/program/api/program-api";
@@ -175,7 +176,7 @@ export async function searchProgramsAction(
   const parsedFilters = filtersSchema.safeParse(filters);
   const parsedCursor = cursorSchema.safeParse(cursor);
   if (!parsedFilters.success || !parsedCursor.success) {
-    return { ok: false, message: "검색 조건을 확인해 주세요." };
+    return { ok: false, message: (await getTranslations("Programs.list"))("invalidFilters") };
   }
 
   try {
@@ -188,6 +189,6 @@ export async function searchProgramsAction(
         ? { status: error.status, code: error.code }
         : { name: (error as Error)?.name },
     );
-    return { ok: false, message: "체험 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요." };
+    return { ok: false, message: (await getTranslations("Programs.list"))("loadError") };
   }
 }

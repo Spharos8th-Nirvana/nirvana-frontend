@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { buttonClassName } from "@/shared/components/ui/Button";
 
 type SearchDateCalendarProps = {
@@ -9,7 +10,8 @@ type SearchDateCalendarProps = {
   onChange: (date: string) => void;
 };
 
-const weekDays = ["일", "월", "화", "수", "목", "금", "토"];
+/** 2023-01-01은 일요일이라, 이 주의 요일 이름을 언어에 맞게 만듭니다. */
+const weekDayDates = Array.from({ length: 7 }, (_, index) => Date.UTC(2023, 0, 1 + index));
 
 function toDateKey(year: number, monthIndex: number, day: number) {
   return `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -22,6 +24,19 @@ function todayKey() {
 
 /** 검색 바의 날짜 선택 달력. 오늘 이전 날짜는 고를 수 없습니다. (모양은 예약 달력과 맞춤) */
 export default function SearchDateCalendar({ value, onChange }: SearchDateCalendarProps) {
+  const t = useTranslations("Programs.search");
+  const language = useLocale();
+  const weekDays = weekDayDates.map((date) =>
+    new Intl.DateTimeFormat(language, { weekday: "short", timeZone: "UTC" }).format(date),
+  );
+  const monthTitle = (year: number, monthIndex: number) =>
+    new Intl.DateTimeFormat(language, { year: "numeric", month: "long", timeZone: "UTC" }).format(
+      Date.UTC(year, monthIndex, 1),
+    );
+  const dayLabel = (monthIndex: number, day: number) =>
+    new Intl.DateTimeFormat(language, { month: "long", day: "numeric", timeZone: "UTC" }).format(
+      Date.UTC(2024, monthIndex, day),
+    );
   const [today] = useState(todayKey);
   const [currentMonth, setCurrentMonth] = useState(() => {
     const [year, month] = (value || today).split("-").map(Number);
@@ -41,15 +56,13 @@ export default function SearchDateCalendar({ value, onChange }: SearchDateCalend
   return (
     <section>
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-ink">
-          {year}년 {monthIndex + 1}월
-        </p>
+        <p className="text-sm font-semibold text-ink">{monthTitle(year, monthIndex)}</p>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => moveMonth(-1)}
             disabled={isCurrentMonth}
-            aria-label="이전 달"
+            aria-label={t("prevMonth")}
             className={buttonClassName({ variant: "ghost", size: "iconSm", className: "text-lg" })}
           >
             ‹
@@ -57,7 +70,7 @@ export default function SearchDateCalendar({ value, onChange }: SearchDateCalend
           <button
             type="button"
             onClick={() => moveMonth(1)}
-            aria-label="다음 달"
+            aria-label={t("nextMonth")}
             className={buttonClassName({ variant: "ghost", size: "iconSm", className: "text-lg" })}
           >
             ›
@@ -89,7 +102,7 @@ export default function SearchDateCalendar({ value, onChange }: SearchDateCalend
                 disabled={isPast}
                 onClick={() => onChange(dateKey)}
                 aria-pressed={isSelected}
-                aria-label={`${monthIndex + 1}월 ${day}일`}
+                aria-label={dayLabel(monthIndex, day)}
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   isSelected
                     ? "cursor-pointer bg-primary font-bold text-white"

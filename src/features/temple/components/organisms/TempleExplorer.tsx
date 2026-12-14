@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { KoreaRegionGroup } from "@/shared/data/korea-map";
 import TempleListCard from "@/features/temple/components/molecules/TempleListCard";
 import TempleRegionChips from "@/features/temple/components/molecules/TempleRegionChips";
@@ -8,11 +9,7 @@ import TempleSearchBox from "@/features/temple/components/molecules/TempleSearch
 import TempleRegionMap from "@/features/temple/components/organisms/TempleRegionMap";
 import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
 import { buttonClassName } from "@/shared/components/ui/Button";
-import {
-  countTemplesByRegion,
-  filterTemples,
-  getRegionLabel,
-} from "@/features/temple/utils/temple-explorer";
+import { countTemplesByRegion, filterTemples } from "@/features/temple/utils/temple-explorer";
 
 type TempleExplorerProps = {
   temples: ExplorerTemple[];
@@ -42,6 +39,8 @@ export default function TempleExplorer({
   initialRegion,
   initialKeyword,
 }: TempleExplorerProps) {
+  const t = useTranslations("Temples");
+  const tRegion = useTranslations("Common.regionGroups");
   const [selected, setSelected] = useState<KoreaRegionGroup | null>(initialRegion);
   const [hovered, setHovered] = useState<KoreaRegionGroup | null>(null);
   const [keyword, setKeyword] = useState(initialKeyword);
@@ -49,7 +48,7 @@ export default function TempleExplorer({
   const counts = countTemplesByRegion(temples);
   const visible = filterTemples(temples, selected, keyword);
   const query = keyword.trim();
-  const selectedLabel = getRegionLabel(selected);
+  const selectedLabel = selected ? tRegion(selected) : undefined;
 
   const selectRegion = (region: KoreaRegionGroup | null) => {
     setSelected(region);
@@ -96,13 +95,16 @@ export default function TempleExplorer({
               aria-live="polite"
               className="font-section-title text-2xl font-normal text-primary"
             >
-              {selectedLabel ?? "전국"} 사찰 <span className="tabular-nums">{visible.length}</span>
-              곳
+              {t.rich(selectedLabel ? "listTitleRegion" : "listTitleAll", {
+                region: selectedLabel ?? "",
+                count: visible.length,
+                num: (chunks) => <span className="tabular-nums">{chunks}</span>,
+              })}
             </h2>
             <p className="mt-1 text-sm text-muted">
               {selected || query
-                ? `전체 ${temples.length}곳 중${query ? ` · “${query}” 검색` : ""}`
-                : "지역을 고르거나 이름으로 찾아보세요."}
+                ? `${t("ofTotal", { total: temples.length })}${query ? ` · ${t("searchedFor", { query })}` : ""}`
+                : t("listHint")}
             </p>
           </div>
           {(selected || query) && (
@@ -111,7 +113,7 @@ export default function TempleExplorer({
               onClick={resetAll}
               className={buttonClassName({ variant: "outline", size: "sm" })}
             >
-              조건 지우기 <span aria-hidden="true">×</span>
+              {t("clear")} <span aria-hidden="true">×</span>
             </button>
           )}
         </div>
@@ -133,16 +135,16 @@ export default function TempleExplorer({
           <div className="mt-5 rounded-3xl bg-subtle px-6 py-14 text-center">
             <p className="font-semibold text-ink">
               {selectedLabel && !query
-                ? `${selectedLabel} 지역 사찰은 준비 중이에요.`
-                : "조건에 맞는 사찰이 없어요."}
+                ? t("emptyRegion", { region: selectedLabel })
+                : t("emptyFilter")}
             </p>
-            <p className="mt-1 text-sm text-muted">다른 지역을 고르거나 검색어를 바꿔 보세요.</p>
+            <p className="mt-1 text-sm text-muted">{t("emptyHint")}</p>
             <button
               type="button"
               onClick={resetAll}
               className={buttonClassName({ variant: "secondary", className: "mt-5" })}
             >
-              전체 사찰 {temples.length}곳 보기
+              {t("showAll", { total: temples.length })}
             </button>
           </div>
         )}

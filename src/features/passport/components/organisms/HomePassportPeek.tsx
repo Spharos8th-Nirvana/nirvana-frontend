@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { passportTitleFont } from "@/features/passport/assets/passport-title-font";
 import PassportPaperTexture from "@/features/passport/components/molecules/PassportPaperTexture";
@@ -52,6 +53,7 @@ function PassportBooklet({ stampCount }: { stampCount: number }) {
  * 닫기·패널 밖·Esc로 닫히고, 닫히면 다시 버튼으로 포커스가 돌아옵니다.
  */
 export default function HomePassportPeek({ peek }: HomePassportPeekProps) {
+  const t = useTranslations("Home.passport");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -125,7 +127,7 @@ export default function HomePassportPeek({ peek }: HomePassportPeekProps) {
           type="button"
           aria-haspopup="dialog"
           aria-expanded={isOpen}
-          aria-label={`나의 패스포트 열기, 받은 스탬프 ${peek.stampCount}개`}
+          aria-label={t("open", { count: peek.stampCount })}
           onClick={() => setIsOpen(true)}
           className="block -rotate-6 cursor-pointer rounded-lg transition-[rotate,translate,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary active:scale-95 motion-reduce:rotate-0 motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1 [@media(hover:hover)_and_(pointer:fine)]:hover:rotate-0"
         >
@@ -138,7 +140,7 @@ export default function HomePassportPeek({ peek }: HomePassportPeekProps) {
           {/* 카드 밖을 누르면 닫힙니다. 화면은 어둡게 하지 않고 카드만 띄웁니다. */}
           <button
             type="button"
-            aria-label="패스포트 닫기"
+            aria-label={t("close")}
             tabIndex={-1}
             onClick={requestClose}
             className="absolute inset-0 cursor-default"
@@ -173,7 +175,7 @@ export default function HomePassportPeek({ peek }: HomePassportPeekProps) {
               <button
                 ref={closeButtonRef}
                 type="button"
-                aria-label="패스포트 닫기"
+                aria-label={t("close")}
                 onClick={requestClose}
                 className={buttonClassName({
                   variant: "ghost",
@@ -205,6 +207,8 @@ export default function HomePassportPeek({ peek }: HomePassportPeekProps) {
 
 /** 여권 카드 내용: 제목 → 수치 2칸 → 최근 스탬프 3개 → 전체 보기 (마이페이지 패스포트와 같은 종이·글꼴·도장 칸) */
 function PassportCard({ peek }: { peek: PassportPeek }) {
+  const t = useTranslations("Home.passport");
+
   return (
     <>
       <PassportPaperTexture grain />
@@ -215,37 +219,37 @@ function PassportCard({ peek }: { peek: PassportPeek }) {
           id="home-passport-title"
           className="mt-2 font-(family-name:--font-passport-title) text-[30px] leading-none font-normal tracking-[0.06em] text-ink"
         >
-          사찰 패스포트
+          {t("title")}
         </h2>
         <p className="mt-3 border-b border-passport-rule pb-3 text-[13px] text-ink-control">
-          나만의 사찰 여행 기록
+          {t("subtitle")}
         </p>
       </header>
 
       <dl className="relative mt-4 grid grid-cols-2 divide-x divide-passport-rule">
         <div className="px-2 text-center">
-          <dt className="text-[12px] text-muted">모은 스탬프</dt>
+          <dt className="text-[12px] text-muted">{t("stamps")}</dt>
           <dd className="mt-1 flex items-baseline justify-center gap-1">
             <strong className="font-passport-number text-[28px] leading-none font-semibold text-passport-stamp">
               {peek.stampCount}
             </strong>
-            <span className="text-sm text-muted">/ {peek.templeCount}곳</span>
+            <span className="text-sm text-muted">{t("ofPlaces", { total: peek.templeCount })}</span>
           </dd>
         </div>
         <div className="px-2 text-center">
-          <dt className="text-[12px] text-muted">다녀온 지역</dt>
+          <dt className="text-[12px] text-muted">{t("regions")}</dt>
           <dd className="mt-1 flex items-baseline justify-center gap-1">
             <strong className="font-passport-number text-[28px] leading-none font-semibold text-passport-stamp">
               {peek.visitedRegionCount}
             </strong>
-            <span className="text-sm text-muted">/ {peek.regionCount}곳</span>
+            <span className="text-sm text-muted">{t("ofPlaces", { total: peek.regionCount })}</span>
           </dd>
         </div>
       </dl>
 
       {peek.recentStamps.length > 0 ? (
         <ul
-          aria-label="최근 받은 스탬프"
+          aria-label={t("recent")}
           className="relative mt-6 grid grid-cols-3 gap-x-2 border-t border-passport-rule pt-6"
         >
           {peek.recentStamps.map((item) => (
@@ -256,9 +260,9 @@ function PassportCard({ peek }: { peek: PassportPeek }) {
         </ul>
       ) : (
         <p className="relative mt-6 border-t border-passport-rule pt-6 text-center text-[13px] leading-6 text-muted">
-          아직 받은 스탬프가 없어요.
+          {t("emptyLine1")}
           <br />
-          템플스테이를 다녀오면 사찰마다 스탬프를 받아요.
+          {t("emptyLine2")}
         </p>
       )}
 
@@ -270,7 +274,7 @@ function PassportCard({ peek }: { peek: PassportPeek }) {
           className: "relative mt-7 w-full",
         })}
       >
-        패스포트 전체 보기
+        {t("viewAll")}
       </Link>
     </>
   );

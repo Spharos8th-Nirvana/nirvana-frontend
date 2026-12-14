@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { PRICE_MAX, PRICE_STEP, formatPrice } from "@/features/program/utils/filter-options";
 
 type PriceRangeSliderProps = {
@@ -19,6 +20,8 @@ const inputClassName = `pointer-events-none absolute inset-x-0 top-1/2 h-5 w-ful
 
 /** 성인 1인 가격 범위를 양쪽 손잡이로 고르는 바 (5천 원 단위, 끝은 "이상") */
 export default function PriceRangeSlider({ minPrice, maxPrice, onCommit }: PriceRangeSliderProps) {
+  const t = useTranslations("Programs.filters");
+  const language = useLocale();
   const [range, setRange] = useState({ min: minPrice, max: maxPrice });
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -41,7 +44,7 @@ export default function PriceRangeSlider({ minPrice, maxPrice, onCommit }: Price
   return (
     <div>
       <p aria-live="polite" className="text-sm font-medium text-ink">
-        {formatPrice(range.min)} ~ {formatPrice(range.max)}
+        {formatPrice(range.min, language)} ~ {formatPrice(range.max, language)}
       </p>
       <div className="relative mt-4 h-5">
         <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-border" />
@@ -51,8 +54,8 @@ export default function PriceRangeSlider({ minPrice, maxPrice, onCommit }: Price
         />
         <input
           type="range"
-          aria-label="최소 가격"
-          aria-valuetext={formatPrice(range.min)}
+          aria-label={t("minPrice")}
+          aria-valuetext={formatPrice(range.min, language)}
           min={0}
           max={PRICE_MAX}
           step={PRICE_STEP}
@@ -65,8 +68,8 @@ export default function PriceRangeSlider({ minPrice, maxPrice, onCommit }: Price
         />
         <input
           type="range"
-          aria-label="최대 가격"
-          aria-valuetext={formatPrice(range.max)}
+          aria-label={t("maxPrice")}
+          aria-valuetext={formatPrice(range.max, language)}
           min={0}
           max={PRICE_MAX}
           step={PRICE_STEP}
@@ -78,8 +81,8 @@ export default function PriceRangeSlider({ minPrice, maxPrice, onCommit }: Price
         />
       </div>
       <div className="mt-2 flex justify-between text-xs text-muted">
-        <span>0원</span>
-        <span>{formatPrice(PRICE_MAX)}</span>
+        <span>{formatPrice(0, language)}</span>
+        <span>{formatPrice(PRICE_MAX, language)}</span>
       </div>
     </div>
   );

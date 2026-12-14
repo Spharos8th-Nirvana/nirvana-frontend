@@ -2,31 +2,33 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import styles from "./TempleGallery.module.css";
 
 const scenes = [
   {
     src: "/images/about/about3.jpg",
-    alt: "단풍 든 산자락 아래 석탑이 서 있는 사찰 마당",
+    altKey: "autumnCourtyard",
   },
   {
     src: "/images/about/about1.jpg",
-    alt: "단청을 입힌 기와지붕 일주문과 그 너머로 이어진 길",
+    altKey: "gate",
   },
   {
     src: "/images/about/about4.webp",
-    alt: "템플스테이 참가자들이 스님과 마루에 둘러앉아 차를 나누는 모습",
+    altKey: "teaTime",
   },
   {
     src: "/images/about/about2.webp",
-    alt: "밀짚모자를 쓴 템플스테이 참가자들이 사찰 마당에서 설명을 듣는 모습",
+    altKey: "guidedTour",
   },
-];
+] as const;
 
 const interval = 5200;
 
 /** 테두리가 일렁이는 블롭 하나 안에서 사찰 사진이 디졸브로 바뀌어요. */
 export function TempleGallery({ className }: { className: string }) {
+  const t = useTranslations("About.gallery");
   const [active, setActive] = useState(0);
   const blobRef = useRef<HTMLDivElement>(null);
 
@@ -52,10 +54,15 @@ export function TempleGallery({ className }: { className: string }) {
 
   return (
     <div className={className}>
-      <div className={styles.blob} ref={blobRef} role="group" aria-label="사찰 풍경">
+      <div className={styles.blob} ref={blobRef} role="group" aria-label={t("label")}>
         {scenes.map((scene, index) => (
           <div className={styles.photo} data-active={index === active} key={scene.src}>
-            <Image src={scene.src} alt={scene.alt} fill sizes="(max-width: 760px) 90vw, 40vw" />
+            <Image
+              src={scene.src}
+              alt={t(scene.altKey)}
+              fill
+              sizes="(max-width: 760px) 90vw, 40vw"
+            />
           </div>
         ))}
       </div>

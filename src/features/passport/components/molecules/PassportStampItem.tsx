@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import type { PassportNoteItem } from "@/features/passport/types/passport";
 
 type PassportStampItemProps = {
@@ -9,9 +10,10 @@ type PassportStampItemProps = {
 
 /**
  * 스탬프 한 칸: 도장 그림(모양 그대로) + 사찰 이름 + 받은 날짜.
- * 받지 않은 곳은 회색 윤곽과 단서 한 줄입니다. 노트와 홈 패스포트 카드가 함께 씁니다.
+ * 받지 않은 곳은 회색 윤곽(사찰별 도안이 없으면 공통 점선 원)과 단서 한 줄입니다. 노트와 홈 패스포트 카드가 함께 씁니다.
  */
 export default function PassportStampItem({ item, imageSize }: PassportStampItemProps) {
+  const t = useTranslations("Passport.stamp");
   const isCollected = item.collectedDate !== null;
 
   return (
@@ -25,12 +27,21 @@ export default function PassportStampItem({ item, imageSize }: PassportStampItem
             src={item.imageUrl}
             alt={
               isCollected
-                ? `${item.templeName} 스탬프`
-                : `아직 찾지 못한 스탬프${item.clue ? `, 단서: ${item.clue}` : ""}`
+                ? t("alt", { temple: item.templeName })
+                : item.clue
+                  ? t("hiddenAltClue", { clue: item.clue })
+                  : t("hiddenAlt")
             }
             width={imageSize}
             height={imageSize}
             className={`h-full w-full object-contain ${isCollected ? "" : "opacity-[0.16] brightness-0"}`}
+          />
+        )}
+        {/* 사찰별 도안이 없는 받지 않은 곳: 공통 회색 윤곽 */}
+        {!item.imageUrl && !isCollected && (
+          <span
+            aria-hidden="true"
+            className="h-[78%] w-[78%] rounded-full border-2 border-dashed border-ink/15"
           />
         )}
       </span>
@@ -40,11 +51,11 @@ export default function PassportStampItem({ item, imageSize }: PassportStampItem
         </strong>
       )}
       <span className="text-[10px] leading-snug break-keep text-muted">
-        {isCollected
-          ? `${item.collectedDate} 받음`
+        {item.collectedDate !== null
+          ? t("collected", { date: item.collectedDate })
           : item.clue
-            ? `단서 · ${item.clue}`
-            : "아직 받지 않음"}
+            ? t("clue", { clue: item.clue })
+            : t("notYet")}
       </span>
     </>
   );

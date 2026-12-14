@@ -7,6 +7,7 @@ import type { ProgramCategoryCode } from "@/features/program/types/program";
 import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
 import { parseRegionParam } from "@/features/temple/utils/temple-explorer";
 import { isImageUrl } from "@/features/temple/utils/temple-images";
+import { getProvinceNameTranslator } from "@/i18n/province-names";
 import { ApiError } from "@/lib/api/server-api-client";
 import { getKoreaRegionGroup } from "@/shared/data/korea-map";
 
@@ -27,7 +28,7 @@ export default async function TemplesPage({ searchParams }: TemplesPageProps) {
 
   // 사찰 전체를 한 번 받아 화면에서 지역 묶음·검색어로 거릅니다.
   // 체험 수·종류는 못 불러와도 사찰 목록은 보여 줍니다. (체험 수·종류 줄만 숨김)
-  const [temples, regions, programStats] = await Promise.all([
+  const [temples, regions, programStats, provinceName] = await Promise.all([
     getTemples(),
     getRegions(),
     getProgramStatsByTemple().catch((error: unknown) => {
@@ -38,6 +39,7 @@ export default async function TemplesPage({ searchParams }: TemplesPageProps) {
       );
       return null;
     }),
+    getProvinceNameTranslator(),
   ]);
   // 로그인했으면 사찰의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
   const favoriteUuids = new Set(
@@ -46,7 +48,9 @@ export default async function TemplesPage({ searchParams }: TemplesPageProps) {
       temples.map((temple) => temple.templeUuid),
     ),
   );
-  const regionNames = new Map(regions.map((region) => [region.code, region.name]));
+  const regionNames = new Map(
+    regions.map((region) => [region.code, provinceName(region.code, region.name)]),
+  );
   // 체험 종류는 사찰마다 같은 순서로 보여 줍니다. (템플스테이 → 사찰음식 → 마음챙김 → 선무도 → 그 밖의 수행)
   const categoryOrder = Object.keys(PROGRAM_CATEGORY_LABELS) as ProgramCategoryCode[];
 
@@ -58,9 +62,9 @@ export default async function TemplesPage({ searchParams }: TemplesPageProps) {
     address: temple.address,
     status: temple.status,
     programCount: programStats ? (programStats[temple.templeUuid]?.count ?? 0) : null,
-    programCategories: categoryOrder
-      .filter((code) => programStats?.[temple.templeUuid]?.categories.includes(code))
-      .map((code) => PROGRAM_CATEGORY_LABELS[code]),
+    programCategories: categoryOrder.filter((code) =>
+      programStats?.[temple.templeUuid]?.categories.includes(code),
+    ),
     thumbnailUrl: isImageUrl(temple.thumbnailUrl) ? temple.thumbnailUrl : null,
     favorited: favoriteUuids.has(temple.templeUuid),
   }));

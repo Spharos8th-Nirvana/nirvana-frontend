@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { PinIcon } from "@/features/temple/components/atoms/TempleIcons";
 import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
@@ -15,6 +16,9 @@ type TempleListCardProps = {
  * 체험은 사찰 상세에서 이어서 보도록, 카드 안에 다른 곳으로 가는 링크를 두지 않습니다.
  */
 export default function TempleListCard({ temple }: TempleListCardProps) {
+  const t = useTranslations("Temples.card");
+  const tCategory = useTranslations("Common.programCategories");
+
   return (
     <div className="group relative h-full">
       <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-transparent bg-white transition-[box-shadow,border-color] duration-200 ease-out group-hover:border-border group-hover:shadow-[0_14px_36px_rgba(23,45,34,0.10)] group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:outline-offset-2 group-has-[a:focus-visible]:outline-primary motion-reduce:transition-none">
@@ -40,7 +44,7 @@ export default function TempleListCard({ temple }: TempleListCardProps) {
             {temple.regionName}
             {temple.status === "INACTIVE" && (
               <span className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-ink-nav">
-                잠시 쉬어요
+                {t("inactive")}
               </span>
             )}
           </p>
@@ -61,16 +65,16 @@ export default function TempleListCard({ temple }: TempleListCardProps) {
           {temple.programCount !== null && temple.programCount > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4">
               <span className="mr-1 text-xs font-semibold text-primary">
-                체험 {temple.programCount}개
+                {t("programCount", { count: temple.programCount })}
               </span>
               {temple.programCategories.length > 0 && (
-                <ul aria-label="진행 중인 체험 종류" className="flex flex-wrap gap-1.5">
+                <ul aria-label={t("categoriesLabel")} className="flex flex-wrap gap-1.5">
                   {temple.programCategories.map((category) => (
                     <li
                       key={category}
                       className="rounded-full bg-sage-05 px-2.5 py-1 text-xs text-primary"
                     >
-                      {category}
+                      {tCategory(category)}
                     </li>
                   ))}
                 </ul>
