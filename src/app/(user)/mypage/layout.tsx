@@ -13,7 +13,7 @@ export default function MyPageLayout({ children }: MyPageLayoutProps) {
       <PageHero
         title="마이페이지"
         description="예약한 체험과 나의 기록을 한곳에서 확인하세요."
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image="/images/hero/mypage.jpg"
       />
 
       <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 py-12 md:flex-row md:gap-12 md:py-16">

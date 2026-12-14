@@ -16,7 +16,7 @@ export default function PasswordResetPage() {
       <PageHero
         title="비밀번호 찾기"
         description="가입한 이메일로 인증하고 새 비밀번호를 정해 주세요."
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image="/images/hero/auth.jpg"
       />
 
       <div className="mx-auto max-w-[440px] px-6 py-16 md:py-24">
