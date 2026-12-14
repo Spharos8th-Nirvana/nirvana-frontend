@@ -5,7 +5,7 @@ import Link from "next/link";
 import { logoutAction } from "@/actions/auth";
 import { setSiteLanguageAction } from "@/actions/site-language";
 import { usePathname, useRouter } from "next/navigation";
-import { SITE_LAYOUT_MESSAGES } from "@/shared/components/layout/site-layout-messages";
+import { useLocale, useTranslations } from "next-intl";
 import { buildLoginHref } from "@/shared/utils/login-href";
 import type { SiteLanguage } from "@/shared/utils/site-language";
 
@@ -69,12 +69,11 @@ type SiteHeaderProps = {
   isLoggedIn: boolean;
   /** 로그인했을 때 마이페이지 왼쪽에 넣을 알림 버튼. 레이아웃(app)이 넘깁니다. */
   notificationSlot?: ReactNode;
-  /** 화면 틀 언어. 레이아웃(app)이 쿠키에서 읽어 넘깁니다. */
-  language: SiteLanguage;
 };
 
-export function SiteHeader({ isLoggedIn, notificationSlot, language }: SiteHeaderProps) {
-  const text = SITE_LAYOUT_MESSAGES[language];
+export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
+  const language = useLocale();
+  const t = useTranslations("SiteLayout");
   const pathname = usePathname();
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -141,7 +140,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot, language }: SiteHeade
         ? "location"
         : undefined;
 
-    return { ...item, label: text.nav[item.key], current } as const;
+    return { ...item, label: t(`nav.${item.key}`), current } as const;
   });
 
   /**
@@ -191,7 +190,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot, language }: SiteHeade
           {/* 언어 선택 */}
           <LanguageSwitch
             language={language}
-            groupLabel={text.language}
+            groupLabel={t("language")}
             className={`hidden items-center gap-2 text-xs sm:flex ${textColor}`}
             separatorClassName={separatorColor}
             inactiveClassName={subTextColor}
@@ -210,14 +209,14 @@ export function SiteHeader({ isLoggedIn, notificationSlot, language }: SiteHeade
                 href="/mypage"
                 className={`hidden text-xs font-semibold sm:inline ${textColor}`}
               >
-                {text.myPage}
+                {t("myPage")}
               </Link>
               <form action={logoutAction}>
                 <button
                   type="submit"
                   className={`cursor-pointer rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
                 >
-                  {text.logout}
+                  {t("logout")}
                 </button>
               </form>
             </>
@@ -227,7 +226,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot, language }: SiteHeade
               onClick={handleLoginClick}
               className={`rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
             >
-              {text.login}
+              {t("login")}
             </Link>
           )}
 
@@ -235,7 +234,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot, language }: SiteHeade
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label={isMenuOpen ? text.closeMenu : text.openMenu}
+            aria-label={isMenuOpen ? t("closeMenu") : t("openMenu")}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
             className={`flex h-9 w-9 items-center justify-center text-2xl md:hidden ${textColor}`}
@@ -265,7 +264,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot, language }: SiteHeade
           {/* 모바일 언어 선택 (넓은 화면에서는 헤더 오른쪽에 있음) */}
           <LanguageSwitch
             language={language}
-            groupLabel={text.language}
+            groupLabel={t("language")}
             className={`mt-4 flex items-center gap-2 border-t border-border pt-4 text-xs sm:hidden ${textColor}`}
             separatorClassName={separatorColor}
             inactiveClassName={subTextColor}

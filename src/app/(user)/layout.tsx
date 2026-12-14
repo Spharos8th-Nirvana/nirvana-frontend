@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { getMyAccount } from "@/features/auth/api/login-api";
-import { getSiteLanguage } from "@/lib/site-language/site-language-cookie";
 import NotificationBell from "@/features/notification/components/organisms/NotificationBell";
 import { SiteHeader } from "@/shared/components/layout/SiteHeader";
 import { SiteFooter } from "@/shared/components/layout/SiteFooter";
@@ -10,19 +9,15 @@ type UserLayoutProps = Readonly<{
   children: ReactNode;
 }>;
 
-/** 사용자 화면 공통 레이아웃: 헤더와 푸터를 붙입니다. 헤더에는 로그인 상태를, 헤더·푸터에는 쿠키에 저장된 언어를 넘깁니다. */
+/** 사용자 화면 공통 레이아웃: 헤더와 푸터를 붙입니다. 헤더에는 로그인 상태를 넘깁니다. 언어는 헤더·푸터가 next-intl로 직접 읽습니다. */
 export default async function UserLayout({ children }: UserLayoutProps) {
-  const [myAccount, language] = await Promise.all([getMyAccount(), getSiteLanguage()]);
+  const myAccount = await getMyAccount();
 
   return (
     <>
-      <SiteHeader
-        isLoggedIn={myAccount !== null}
-        notificationSlot={<NotificationBell />}
-        language={language}
-      />
+      <SiteHeader isLoggedIn={myAccount !== null} notificationSlot={<NotificationBell />} />
       {children}
-      <SiteFooter language={language} />
+      <SiteFooter />
       <FavoriteToast />
     </>
   );

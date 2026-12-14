@@ -1,0 +1,31 @@
+{
+  "SiteLayout": {
+    "nav": {
+      "temples": "사찰",
+      "programs": "프로그램 예약",
+      "community": "커뮤니티",
+      "about": "ABOUT"
+    },
+    "myPage": "마이페이지",
+    "login": "로그인",
+    "logout": "로그아웃",
+    "openMenu": "메뉴 열기",
+    "closeMenu": "메뉴 닫기",
+    "language": "언어 선택",
+    "footer": {
+      "taglineLine1": "일상과 산사 사이,",
+      "taglineLine2": "나를 위한 작은 여행.",
+      "explore": "탐색",
+      "support": "지원",
+      "company": "회사",
+      "temples": "사찰",
+      "programs": "프로그램",
+      "community": "커뮤니티",
+      "notices": "공지사항",
+      "faq": "자주 묻는 질문",
+      "terms": "이용약관",
+      "privacy": "개인정보처리방침",
+      "about": "너바나 소개"
+    }
+  }
+}

@@ -1,35 +1,29 @@
 import Link from "next/link";
-import { SITE_LAYOUT_MESSAGES } from "@/shared/components/layout/site-layout-messages";
-import type { SiteLanguage } from "@/shared/utils/site-language";
+import { getLocale, getTranslations } from "next-intl/server";
 
-type SiteFooterProps = {
-  /** 화면 틀 언어. 레이아웃(app)이 쿠키에서 읽어 넘깁니다. */
-  language: SiteLanguage;
-};
-
-export function SiteFooter({ language }: SiteFooterProps) {
-  const text = SITE_LAYOUT_MESSAGES[language].footer;
+export async function SiteFooter() {
+  const [language, t] = await Promise.all([getLocale(), getTranslations("SiteLayout.footer")]);
   const footerMenus = [
     {
-      title: text.explore,
+      title: t("explore"),
       links: [
-        { label: text.temples, href: "/temples" },
-        { label: text.programs, href: "/programs" },
-        { label: text.community, href: "/community" },
-        { label: text.notices, href: "/community/notices" },
+        { label: t("temples"), href: "/temples" },
+        { label: t("programs"), href: "/programs" },
+        { label: t("community"), href: "/community" },
+        { label: t("notices"), href: "/community/notices" },
       ],
     },
     {
-      title: text.support,
+      title: t("support"),
       links: [
-        { label: text.faq, href: "/community/faq" },
-        { label: text.terms, href: "/terms" },
-        { label: text.privacy, href: "/privacy" },
+        { label: t("faq"), href: "/community/faq" },
+        { label: t("terms"), href: "/terms" },
+        { label: t("privacy"), href: "/privacy" },
       ],
     },
     {
-      title: text.company,
-      links: [{ label: text.about, href: "/about" }],
+      title: t("company"),
+      links: [{ label: t("about"), href: "/about" }],
     },
   ];
 
@@ -48,9 +42,9 @@ export function SiteFooter({ language }: SiteFooterProps) {
             </Link>
 
             <p className="mt-3 text-xs leading-6 text-muted sm:mt-4">
-              {text.tagline[0]}
+              {t("taglineLine1")}
               <br />
-              {text.tagline[1]}
+              {t("taglineLine2")}
             </p>
           </div>
 
