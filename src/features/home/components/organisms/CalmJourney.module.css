@@ -1,0 +1,999 @@
+.scrollTrack {
+  position: relative;
+  height: 560svh;
+  /*
+   * 한지 그레인: 고운 입자를 바탕색 위에 곱하기로 겹칩니다. (홈 그레인 한지 띠와 같은 입자)
+   * 무늬를 이어 붙여도 이음새가 보이지 않게(stitchTiles) 만들었습니다.
+   */
+  background-color: #f4efe4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.3'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  background-blend-mode: multiply;
+}
+
+.stickyStage {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  box-sizing: border-box;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(3rem, 6svh, 5rem) clamp(1rem, 4vw, 4rem);
+}
+
+.stageInner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  gap: clamp(1rem, 2.5svh, 2rem);
+}
+
+.heading {
+  position: relative;
+  z-index: 5;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.layoutToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 1rem auto 0;
+  color: #536448;
+  font-size: 0.8rem;
+}
+
+.layoutToolbar button {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.8rem;
+  color: #43553d;
+  background: #fffdf7;
+  border: 1px solid #c8d0bb;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.layoutToolbar button:focus-visible {
+  outline: 2px solid #496344;
+  outline-offset: 3px;
+}
+
+.layoutToolbar output {
+  flex-basis: 100%;
+  min-height: 1.2em;
+}
+
+.captionEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 0.55rem 0.8rem;
+  flex-basis: min(100%, 58rem);
+  margin-top: 0.35rem;
+  padding: 0.75rem;
+  text-align: left;
+  background: rgb(255 253 247 / 78%);
+  border: 1px solid #d7d6c9;
+  border-radius: 0.75rem;
+}
+
+.itemEditor,
+.captionControls {
+  display: grid;
+  align-items: end;
+  gap: 0.55rem 0.8rem;
+}
+
+.itemEditor {
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(10rem, 1fr);
+}
+.captionControls {
+  grid-template-columns: minmax(7rem, 0.65fr) minmax(15rem, 1.4fr) repeat(3, minmax(7rem, 0.8fr));
+}
+
+.captionEditor label {
+  display: grid;
+  gap: 0.3rem;
+  color: #536448;
+  font-size: 0.72rem;
+}
+
+.captionEditor label output {
+  display: inline;
+  min-height: 0;
+  margin-left: 0.25rem;
+  color: #34452f;
+  font-variant-numeric: tabular-nums;
+}
+
+.captionEditor select,
+.captionEditor input:not([type="range"]) {
+  width: 100%;
+  min-height: 2.15rem;
+  padding: 0.35rem 0.55rem;
+  color: #34452f;
+  background: #fffdf7;
+  border: 1px solid #c8d0bb;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.captionEditor input[type="range"] {
+  width: 100%;
+  accent-color: #536448;
+}
+
+.captionEditor > span {
+  grid-column: 1 / -1;
+  color: #66705e;
+  font-size: 0.7rem;
+}
+
+.intro {
+  margin-top: 0.65rem;
+  color: #66705e;
+  font-size: 0.875rem;
+  letter-spacing: 0.025em;
+  word-break: keep-all;
+}
+
+.scene {
+  position: relative;
+  width: min(100%, 1280px);
+  height: min(66svh, 760px);
+  min-height: 500px;
+  margin: 0 auto;
+}
+
+.item {
+  position: absolute;
+  opacity: 1;
+  visibility: visible;
+}
+
+.layoutEditing.scrollTrack {
+  height: auto;
+  min-height: 100svh;
+}
+
+.layoutEditing .stickyStage {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+.layoutEditing .scene {
+  flex: 0 0 auto;
+}
+
+.layoutEditing .item {
+  z-index: 8;
+  visibility: visible !important;
+  opacity: 1 !important;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.layoutEditing .caption {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.layoutEditing .item.dragging {
+  z-index: 20 !important;
+  cursor: grabbing;
+}
+
+.layoutEditing .captionEditing {
+  z-index: 16;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.layoutEditing .captionEditing.captionSelected {
+  outline: 1px dashed rgb(83 100 72 / 45%);
+  outline-offset: 2px;
+}
+
+.layoutEditing .captionEditing svg {
+  pointer-events: none;
+}
+
+.resizeHandle {
+  position: absolute;
+  z-index: 30;
+  right: -0.65rem;
+  bottom: -0.65rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  background: #fffdf5;
+  border: 2px solid #536448;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgb(45 65 44 / 24%);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.resizeHandle:focus-visible {
+  outline: 2px solid #34452f;
+  outline-offset: 3px;
+}
+
+.layoutEditing .paintButton {
+  display: none;
+}
+
+.artwork {
+  object-fit: contain;
+}
+
+.tea {
+  z-index: 2;
+  top: 4.01%;
+  left: 37.78%;
+  width: 22%;
+  height: 16%;
+}
+.food {
+  top: 50.76%;
+  left: 13.04%;
+  width: 21%;
+  height: 16%;
+}
+.moktak {
+  top: 24.26%;
+  left: 18.34%;
+  width: 21%;
+  height: 17%;
+}
+.nature {
+  top: 21.99%;
+  right: auto;
+  left: 61.48%;
+  width: 22%;
+  height: 17%;
+}
+.pets {
+  z-index: 3;
+  top: 75.52%;
+  right: auto;
+  left: 53.73%;
+  width: 29%;
+  height: 16%;
+}
+.bowl {
+  top: 52.65%;
+  right: auto;
+  left: 67.97%;
+  width: 21%;
+  height: 16%;
+}
+.beads {
+  top: 78.1%;
+  left: 27.47%;
+  width: 19%;
+  height: 15%;
+}
+.meditation {
+  z-index: 2;
+  top: 31.42%;
+  left: 32.55%;
+  width: 36.98%;
+  height: 35.01%;
+}
+
+.caption {
+  position: absolute;
+  z-index: 5;
+  width: clamp(300px, 32vw, 390px);
+  aspect-ratio: 25 / 7;
+  overflow: visible;
+  pointer-events: none;
+  left: 0;
+  translate: none;
+}
+
+.caption:not(.contourCaption) {
+  left: 50%;
+  translate: -50% 0;
+}
+
+.caption > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.caption text {
+  fill: #536448;
+  font-family: var(--font-passport-title), var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.finalCaptionText {
+  fill: #34452f;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.teaCaption {
+  top: -5%;
+}
+.bowlCaption {
+  top: -5%;
+}
+.natureCaption {
+  top: -33%;
+}
+.moktakCaption {
+  top: -56%;
+}
+.foodCaption {
+  top: -43%;
+}
+.beadsCaption {
+  top: -34%;
+}
+.meditationCaption {
+  top: auto;
+  right: auto;
+  bottom: -10%;
+}
+
+.caption.contourCaption {
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  translate: none;
+  transform: none;
+}
+
+.meditationCaption.contourCaption {
+  height: 130%;
+}
+
+.caption.teaCaption {
+  left: 54.9524%;
+  top: -9.59617%;
+  translate: 0 0;
+}
+.caption.bowlCaption {
+  left: 54.4279%;
+  top: -10.415%;
+  translate: 0 0;
+}
+.caption.natureCaption.contourCaption {
+  left: 7.54934%;
+  top: -9.42636%;
+}
+.caption.moktakCaption {
+  left: 50.8962%;
+  top: 31.1778%;
+  translate: 0 0;
+}
+.caption.foodCaption.contourCaption {
+  left: -1.47161%;
+  top: -6.61765%;
+}
+.caption.beadsCaption {
+  left: 43.1646%;
+  top: -19.2892%;
+  translate: 0 0;
+}
+.caption.meditationCaption.contourCaption {
+  left: 1.10096%;
+  top: -11.964%;
+}
+.caption.petCaption {
+  left: 9.66941%;
+  top: -7.45916%;
+}
+
+.captionEditor .captionTextControl {
+  min-width: 0;
+}
+.captionEditor .captionTextControl input {
+  min-width: 0;
+}
+.captionEditor > span {
+  grid-column: 1 / -1;
+}
+
+.pets .dog,
+.pets .cat {
+  position: absolute;
+}
+
+.pets .dog {
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 84%;
+  height: 100%;
+}
+.pets .cat {
+  z-index: 2;
+  top: 53%;
+  left: 30%;
+  width: 70%;
+  height: 58%;
+}
+.pets .petCaption {
+  top: -35%;
+  left: 0;
+  width: 100%;
+  height: 88%;
+  aspect-ratio: auto;
+  translate: none;
+}
+
+.paintButton {
+  position: absolute;
+  z-index: 6;
+  top: 100%;
+  bottom: auto;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  translate: -50% 0;
+  margin-top: 0.8rem;
+  color: #fffdf5;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: linear-gradient(130deg, #7c9a6b, #527653 80%);
+  border-radius: 999px;
+  box-shadow: 0 3px 8px rgb(45 65 44 / 14%);
+  isolation: isolate;
+  transition:
+    scale 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease;
+}
+
+.paintButton::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #527653;
+  border-radius: inherit;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.paintLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.2rem;
+  color: inherit;
+  outline-offset: 5px;
+}
+
+.paintLink:focus-visible {
+  outline: 2px solid #334a35;
+}
+
+.arrow {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .paintButton:hover,
+  .paintButton:focus-within {
+    scale: 1.015;
+    box-shadow: 0 6px 16px rgb(45 65 44 / 20%);
+  }
+
+  .paintButton:hover::before,
+  .paintButton:focus-within::before {
+    opacity: 1;
+  }
+
+  .paintButton:hover .arrow,
+  .paintButton:focus-within .arrow {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paintButton,
+  .paintButton::before,
+  .arrow {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .stickyStage {
+    padding: clamp(2.5rem, 5svh, 4rem) 1.25rem;
+  }
+  .intro {
+    font-size: 0.75rem;
+  }
+  .captionControls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .captionControls .captionTextControl {
+    grid-column: 1 / -1;
+  }
+  .scene {
+    height: min(62svh, 660px);
+    min-height: 460px;
+  }
+  .tea {
+    top: 2%;
+    left: 37%;
+    width: 26%;
+    height: 15%;
+  }
+  .food {
+    top: 47%;
+    left: 5%;
+    width: 25%;
+    height: 15%;
+  }
+  .moktak {
+    top: 26%;
+    left: 4%;
+    width: 24%;
+    height: 16%;
+  }
+  .nature {
+    top: 22%;
+    right: 4%;
+    width: 26%;
+    height: 16%;
+  }
+  .pets {
+    top: 66%;
+    right: 8%;
+    left: auto;
+    width: 34%;
+    height: 15%;
+  }
+  .bowl {
+    top: 50%;
+    right: 4%;
+    width: 25%;
+    height: 15%;
+  }
+  .beads {
+    top: 69%;
+    bottom: auto;
+    left: 8%;
+    width: 22%;
+    height: 14%;
+  }
+  .meditation {
+    top: 84%;
+    left: 35%;
+    width: 30%;
+    height: 14%;
+  }
+}
+
+@media (max-width: 600px) {
+  .stickyStage {
+    padding: 2.5rem 0.75rem;
+  }
+  .stageInner {
+    gap: 0.75rem;
+  }
+  .heading {
+    margin-bottom: 0;
+  }
+  .layoutToolbar {
+    gap: 0.4rem;
+    font-size: 0.72rem;
+  }
+  .layoutToolbar span {
+    flex-basis: 100%;
+  }
+  .captionEditor {
+    grid-template-columns: 1fr;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .itemEditor,
+  .captionControls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .captionEditor .captionTextControl {
+    grid-column: 1 / -1;
+  }
+  .heading h2 {
+    font-size: 1.55rem;
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+  .intro {
+    max-width: 18rem;
+    margin: 0.4rem auto 0;
+    font-size: 0.68rem;
+  }
+  .scene {
+    height: min(58svh, 520px);
+    min-height: 420px;
+  }
+  .tea {
+    top: 2%;
+    left: 34%;
+    width: 32%;
+    height: 12%;
+  }
+  .food {
+    top: 47%;
+    left: 1%;
+    width: 28%;
+    height: 13%;
+  }
+  .moktak {
+    top: 27%;
+    left: 1%;
+    width: 27%;
+    height: 14%;
+  }
+  .nature {
+    top: 22%;
+    right: 1%;
+    width: 28%;
+    height: 14%;
+  }
+  .pets {
+    top: 65%;
+    right: 1%;
+    left: auto;
+    width: 42%;
+    height: 14%;
+  }
+  .bowl {
+    top: 50%;
+    right: 1%;
+    width: 28%;
+    height: 13%;
+  }
+  .beads {
+    top: 69%;
+    bottom: auto;
+    left: 1%;
+    width: 25%;
+    height: 12%;
+  }
+  .meditation {
+    top: 84%;
+    left: 31%;
+    width: 38%;
+    height: 13%;
+  }
+  .caption {
+    width: min(88vw, 340px);
+  }
+  .teaCaption {
+    top: -5%;
+  }
+  .bowlCaption {
+    top: -5%;
+  }
+  .natureCaption {
+    top: -36%;
+    left: 58%;
+  }
+  .moktakCaption {
+    top: -56%;
+  }
+  .foodCaption {
+    top: -49%;
+  }
+  .beadsCaption {
+    top: -32%;
+  }
+  .meditationCaption {
+    bottom: -4%;
+  }
+  .caption.teaCaption {
+    left: 50%;
+    top: -5%;
+    translate: -50% 0;
+  }
+  .caption.bowlCaption {
+    left: 50%;
+    top: -5%;
+    translate: -50% 0;
+  }
+  .caption.natureCaption.contourCaption {
+    left: 58%;
+    top: -36%;
+  }
+  .caption.moktakCaption {
+    left: 50%;
+    top: -56%;
+    translate: -50% 0;
+  }
+  .caption.foodCaption.contourCaption {
+    left: 0;
+    top: -49%;
+  }
+  .caption.beadsCaption {
+    left: 50%;
+    top: -32%;
+    translate: -50% 0;
+  }
+  .caption.meditationCaption.contourCaption {
+    left: 0;
+    top: auto;
+    bottom: -4%;
+  }
+  .caption.petCaption {
+    left: 0;
+    top: -10%;
+  }
+  .pets .cat {
+    top: 53%;
+    left: 30%;
+    width: 70%;
+    height: 58%;
+  }
+  .pets .petCaption {
+    top: -35%;
+    left: 0;
+    width: 100%;
+    height: 88%;
+    translate: none;
+  }
+  .paintButton {
+    bottom: 0.65rem;
+    font-size: 0.66rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollTrack {
+    height: auto;
+  }
+  .stickyStage {
+    min-height: 100svh;
+  }
+  .scene {
+    min-height: 620px;
+  }
+  .item {
+    opacity: 1;
+    visibility: visible;
+  }
+  .arrow {
+    transition: none;
+  }
+}
+
+.experience {
+  height: auto;
+  padding: clamp(4rem, 9vw, 8rem) 1.25rem;
+}
+
+/* 홈의 한지 띠와 같은 리듬: 위아래 똑같이 모바일 40px ~ 데스크톱 80px */
+.experience.compactIntro {
+  padding-block: clamp(2.5rem, 5.5vw, 5rem);
+}
+
+.experienceMoments {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  max-width: 52rem;
+  margin: clamp(2rem, 5vw, 4rem) auto 0;
+}
+
+.experienceMoment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1rem, 5vw, 4rem);
+  margin: 0;
+}
+
+.experienceMoment:nth-child(even) .experienceArtwork {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.experienceMoment:nth-child(even) .experienceCaption {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: right;
+}
+
+.experienceArtwork {
+  position: relative;
+  height: clamp(9rem, 25vw, 17rem);
+}
+
+.teaArtwork {
+  position: absolute;
+  inset: 0;
+}
+
+.soundArtwork {
+  position: absolute;
+  inset: 0 36% 12% 0;
+}
+
+.soundArtwork + .soundArtwork {
+  inset: 26% 11% 6% 33%;
+}
+
+.dogArtwork {
+  position: absolute;
+  inset: 0 17% 0 13%;
+}
+
+.catArtwork {
+  position: absolute;
+  z-index: 1;
+  inset: 46% 20% -3% 33%;
+}
+
+.dogArtwork img,
+.catArtwork img {
+  object-position: center bottom;
+}
+
+.experienceCaption {
+  color: #43553d;
+  font-family: var(--font-passport-title), var(--font-sans);
+  font-size: clamp(1.25rem, 2.65vw, 2.25rem);
+  line-height: 1.5;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.petsCaption {
+  translate: 0 clamp(1.5rem, 4vw, 3rem);
+}
+
+@media (max-width: 600px) {
+  .experienceTitleEnd {
+    display: block;
+    word-break: keep-all;
+  }
+
+  .experienceMoments {
+    container-type: inline-size;
+    margin-block-start: 1rem;
+  }
+
+  .teaArtwork {
+    inset: -8%;
+  }
+
+  .experienceMoment:has(.soundArtwork) {
+    margin-block-start: -2rem;
+  }
+
+  .experienceMoment:has(.foodExperienceCaption) {
+    margin-block-start: -1.5rem;
+  }
+
+  .experienceMoment:has(.petsCaption) {
+    margin-block-start: -2.5rem;
+  }
+
+  .dogArtwork {
+    inset-inline: 5.6% 10.4%;
+  }
+
+  .catArtwork {
+    inset-inline: 29.6% 14%;
+    bottom: -3.6%;
+  }
+
+  .foodExperienceCaption {
+    font-size: clamp(1rem, 4.2vw, 1.25rem);
+  }
+
+  .petsCaption {
+    /* 강아지 이미지는 오른쪽 열 너비의 84%이며 아래쪽에 붙습니다. */
+    --dog-image-width: calc((100cqw - clamp(1rem, 5vw, 4rem)) * 0.42);
+    --dog-image-height: calc(var(--dog-image-width) * 1033 / 1522);
+    translate: 0 calc(max(4.5rem, 12.5vw) - var(--dog-image-height) * 0.486);
+  }
+}
+
+.experienceAction {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+
+.experienceAction .paintButton {
+  position: relative;
+  inset: auto;
+  translate: none;
+  margin: 0;
+  background: #496747;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 600px) {
+  .experience {
+    padding-block-end: 2rem;
+  }
+
+  .experienceAction {
+    margin-top: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes experience-arrival {
+    from {
+      opacity: var(--experience-entry-opacity, 0.55);
+      transform: translateY(var(--experience-entry-offset, 1.25rem));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .experienceMoments:not([data-scrolling-up])
+    .experienceMoment[data-experience-pending]
+    :is(.experienceArtwork, .experienceCaption) {
+    opacity: 0;
+  }
+
+  .experienceMoment[data-experience-animate] {
+    --experience-entry-duration: 620ms;
+  }
+
+  .experienceMoment[data-experience-animate]:has(.teaArtwork) {
+    --experience-entry-duration: 980ms;
+  }
+
+  .experienceMoment[data-experience-animate]
+    :is(.experienceArtwork:not(:has(.soundArtwork)), .experienceCaption, .soundArtwork) {
+    animation: experience-arrival var(--experience-entry-duration) cubic-bezier(0.22, 1, 0.36, 1)
+      both;
+  }
+
+  .experienceMoment[data-experience-animate] .experienceArtwork {
+    --experience-entry-opacity: 0;
+    --experience-entry-offset: 2.75rem;
+  }
+
+  .experienceMoment[data-experience-animate] .experienceCaption {
+    --experience-entry-opacity: 0;
+    --experience-entry-offset: 0px;
+  }
+
+  .experienceMoment[data-experience-animate] .soundArtwork {
+    --experience-entry-opacity: 0;
+    --experience-entry-offset: 2rem;
+    animation-duration: 520ms;
+  }
+
+  .experienceMoment[data-experience-animate] .soundArtwork + .soundArtwork {
+    --experience-entry-offset: 0.875rem;
+    animation-delay: 320ms;
+  }
+}

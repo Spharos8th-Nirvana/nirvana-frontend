@@ -1,0 +1,447 @@
+/*
+ * 홈 커뮤니티 '엽서 벽'
+ * 사진엽서처럼: 한지 섬유 결 · 빛과 그늘 · 들뜬 모서리 그림자 · 반투명 마스킹테이프
+ * · 분류 우표와 번진 소인
+ */
+
+/*
+ * 모바일: 엽서를 가로로 넘깁니다. 다음 엽서가 오른쪽에 살짝 보여 넘길 수 있다는 걸 알려 줍니다.
+ * 화면 끝까지 닿도록 섹션 좌우 여백(1rem)만큼 바깥으로 넓히고, 테이프·그림자가 잘리지 않게 위아래 여유를 둡니다.
+ */
+.wall {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(82%, 22rem);
+  gap: 1.25rem;
+  margin-inline: -1rem;
+  padding: 1.25rem 1rem 2rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+
+.wall::-webkit-scrollbar {
+  display: none;
+}
+
+.wall > li {
+  scroll-snap-align: start;
+}
+
+/* 넘기는 줄에서 엽서 높이를 맞춥니다. */
+@media (max-width: 639px) {
+  .wall .postcard {
+    height: 100%;
+  }
+}
+
+@media (min-width: 640px) {
+  .wall {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 2rem;
+    margin-inline: 0;
+    padding: 1rem 0 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem 2.5rem;
+  }
+}
+
+.item {
+  position: relative;
+}
+
+/* 엽서 한 장 */
+.postcard {
+  --tilt: 0deg;
+  --ink: #2a3348; /* 볼펜 잉크 (청흑색) */
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 1.1rem;
+  aspect-ratio: 3 / 2;
+  min-height: 15.5rem;
+  padding: 0.7rem 1rem 0.9rem 0.7rem; /* 사진 둘레의 종이 여백 */
+  background-color: #fbfaf6; /* 밝은 한지 바탕 */
+  /* 빛이 왼쪽 위에서 비친 듯한 농담 */
+  background-image:
+    radial-gradient(120% 90% at 18% 10%, rgba(255, 255, 255, 0.8), transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, rgba(110, 104, 90, 0.07), transparent 60%);
+  box-shadow:
+    /* 가장자리가 살짝 바랜 종이 */
+    inset 0 0 0 1px rgba(130, 124, 110, 0.12),
+    inset 0 0 28px rgba(120, 112, 95, 0.07),
+    /* 벽에 닿은 얇은 그림자 + 넓게 퍼지는 그림자 */ 0 1px 1px rgba(30, 24, 12, 0.14),
+    0 3px 6px rgba(30, 24, 12, 0.08),
+    0 14px 24px -10px rgba(30, 24, 12, 0.18);
+  rotate: var(--tilt);
+  transition:
+    rotate 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 한지 섬유: 길게 늘어진 결 + 고운 입자 */
+.postcard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.11' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.43  0 0 0 0 0.38  0 0 0 1.1 -0.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:
+    420px 420px,
+    160px 160px;
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* 아래 두 모서리가 살짝 들떠 생기는 그림자 (엽서 뒤에 깔림) */
+.lift {
+  position: absolute;
+  inset: auto 6% 0.35rem;
+  height: 40%;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.lift::before,
+.lift::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 45%;
+  height: 60%;
+  background: rgba(30, 24, 12, 0.32);
+  filter: blur(9px);
+}
+
+.lift::before {
+  left: 0;
+  transform: skewY(-5deg) rotate(-3deg);
+}
+
+.lift::after {
+  right: 0;
+  transform: skewY(5deg) rotate(3deg);
+}
+
+/* 엽서마다 조금씩 다르게 기울입니다. */
+.item[data-tilt="left"] .postcard {
+  --tilt: -2deg;
+}
+
+.item[data-tilt="right"] .postcard {
+  --tilt: 1.4deg;
+}
+
+.item[data-tilt="slight"] .postcard {
+  --tilt: -0.7deg;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .postcard {
+    rotate: 0deg;
+    translate: 0 -5px;
+    box-shadow:
+      inset 0 0 0 1px rgba(130, 124, 110, 0.12),
+      inset 0 0 28px rgba(120, 112, 95, 0.07),
+      0 2px 3px rgba(30, 24, 12, 0.1),
+      0 10px 18px rgba(30, 24, 12, 0.1),
+      0 28px 40px -14px rgba(30, 24, 12, 0.24);
+  }
+}
+
+.item:has(a:focus-visible) .postcard {
+  rotate: 0deg;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+/* 마스킹테이프: 반투명 베이지 종이테이프. 양 끝은 손으로 찢은 결 */
+.tape {
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  z-index: 3;
+  width: 6.5rem;
+  height: 1.65rem;
+  translate: -50% 0;
+  rotate: -4deg;
+  background-color: rgba(238, 234, 222, 0.6);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.35),
+      rgba(255, 255, 255, 0) 45%,
+      rgba(120, 100, 60, 0.08)
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.25' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)' opacity='0.35'/%3E%3C/svg%3E");
+  background-blend-mode: normal, multiply;
+  backdrop-filter: blur(0.4px) brightness(1.03);
+  clip-path: polygon(
+    2% 6%,
+    6% 0,
+    10% 5%,
+    94% 3%,
+    97% 0,
+    100% 9%,
+    97% 22%,
+    100% 36%,
+    96% 50%,
+    99% 64%,
+    96% 78%,
+    100% 92%,
+    95% 100%,
+    90% 96%,
+    8% 98%,
+    4% 100%,
+    0 90%,
+    3% 76%,
+    0 62%,
+    4% 48%,
+    1% 34%,
+    4% 20%
+  );
+  filter: drop-shadow(0 1px 0.5px rgba(30, 24, 12, 0.12));
+}
+
+.item[data-tilt="right"] .tape {
+  rotate: 5deg;
+  left: 38%;
+}
+
+.item[data-tilt="slight"] .tape {
+  rotate: -1.5deg;
+  left: 62%;
+}
+
+/* 왼쪽: 종이에 인쇄된 사진 (사진엽서) */
+.photo {
+  position: relative;
+  overflow: hidden;
+  /* 인쇄물 느낌: 채도·대비를 살짝 낮춤 */
+  filter: saturate(0.88) contrast(0.95) sepia(0.03);
+  box-shadow: inset 0 0 0 1px rgba(60, 50, 30, 0.08);
+}
+
+/* 사진 위에도 종이 결이 비치게 */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* 오른쪽: 우표 · 소인 · 글 */
+.content {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-top: 0.35rem;
+}
+
+/* 인쇄된 'POST CARD' 머리글 */
+.printed {
+  font-family: var(--font-pretendard, sans-serif);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: rgba(80, 70, 50, 0.55);
+}
+
+/* 우표: 흰 종이 + 톱니 구멍 + 인쇄된 분류 */
+/*
+ * 우표 껍데기: 그림자 담당.
+ * 톱니 구멍(mask)은 그림자까지 잘라 내므로, 그림자는 바깥 껍데기에 따로 줍니다.
+ */
+.stampWrap {
+  position: absolute;
+  top: 0.2rem;
+  right: 0;
+  z-index: 1;
+  rotate: 2deg;
+  /* 풀로 납작하게 붙인 우표: 얇은 종이 두께 + 바로 아래 아주 옅은 그림자만 */
+  filter: drop-shadow(0 0.5px 0 rgba(30, 24, 12, 0.16))
+    drop-shadow(0 0.6px 0.8px rgba(30, 24, 12, 0.1));
+}
+
+/* 우표: 흰 종이 + 톱니 구멍 */
+.stamp {
+  position: relative;
+  display: block;
+  width: 3.4rem;
+  height: 4rem;
+  padding: 0.28rem;
+  /* 빛이 왼쪽 위에서 비쳐 아래로 갈수록 살짝 어두움 */
+  background: linear-gradient(150deg, #ffffff 0%, #f9f7f1 60%, #f1eee5 100%);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle, transparent 2.1px, #000 2.3px) -3.25px -3.25px / 6.5px 6.5px;
+  mask-composite: add;
+}
+
+/* 우표 면의 은은한 광택 */
+.stamp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(30, 24, 12, 0.03) 100%
+  );
+  pointer-events: none;
+}
+
+.stampPrint {
+  /* 분류별 색 (기본: 연두) */
+  --stamp-paper: #dfe9d3;
+  --stamp-ink: 72, 94, 58;
+  --stamp-text: #2f4224;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.15rem 0.2rem;
+  background-color: var(--stamp-paper);
+  /* 인쇄된 안쪽 테두리 */
+  box-shadow:
+    inset 0 0 0 2px var(--stamp-paper),
+    inset 0 0 0 2.75px rgba(var(--stamp-ink), 0.45);
+  font-family: var(--font-pretendard, sans-serif);
+  color: var(--stamp-text);
+  text-align: center;
+  line-height: 1.15;
+  word-break: keep-all;
+}
+
+/* 하늘: 여행 후기 */
+.stampPrint[data-tone="sky"] {
+  --stamp-paper: #d9e6ee;
+  --stamp-ink: 58, 88, 112;
+  --stamp-text: #253f52;
+}
+
+/* 황토: 체험 후기 */
+.stampPrint[data-tone="ochre"] {
+  --stamp-paper: #efe2c8;
+  --stamp-ink: 140, 98, 46;
+  --stamp-text: #5a3d17;
+}
+
+.stampPrint small {
+  font-size: 0.4375rem;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.stampIcon {
+  width: 1.45rem;
+  height: 1.45rem;
+  color: rgb(var(--stamp-ink));
+}
+
+.stampPrint strong {
+  font-size: 0.5625rem;
+  font-weight: 700;
+}
+
+/* 소인: 원 안의 날짜 + 물결 줄. 잉크가 고르지 않게 묻은 느낌 */
+.postmark {
+  position: absolute;
+  top: 0.9rem;
+  right: 2.35rem;
+  z-index: 2;
+  width: 5.5rem;
+  height: 3.2rem;
+  color: rgba(38, 44, 60, 0.6);
+  mix-blend-mode: multiply;
+  rotate: -9deg;
+  pointer-events: none;
+  /* 잉크 얼룩: 노이즈로 군데군데 비게 */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='120'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.08' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+
+.postmark svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 아래 from. 칸 인쇄선 */
+.from {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid rgba(80, 70, 50, 0.24);
+}
+
+/* 좁은 화면: 사진을 위에 넓게, 글은 아래. 기울기도 절반으로 줄여 화면 밖으로 삐져나오지 않게 */
+@media (max-width: 480px) {
+  .postcard {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.85rem;
+    aspect-ratio: auto;
+    min-height: 0;
+    padding: 0.65rem 0.65rem 0.9rem;
+  }
+
+  .photo {
+    aspect-ratio: 16 / 10;
+  }
+
+  .content {
+    padding-inline: 0.35rem;
+  }
+
+  .from {
+    margin-top: 0.9rem;
+  }
+
+  .item[data-tilt="left"] .postcard {
+    --tilt: -1deg;
+  }
+
+  .item[data-tilt="right"] .postcard {
+    --tilt: 0.8deg;
+  }
+
+  .item[data-tilt="slight"] .postcard {
+    --tilt: -0.4deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard {
+    transition: none;
+  }
+
+  .item:hover .postcard {
+    translate: none;
+  }
+}

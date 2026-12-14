@@ -1,6 +1,7 @@
 import { HeroSection } from "@/features/home/components/organisms/HeroSection";
 import { PopularPrograms } from "@/features/home/components/organisms/PopularPrograms";
 import { RecommendedTemples } from "@/features/home/components/organisms/RecommendedTemples";
+import { CalmJourneyExperiences } from "@/features/home/components/organisms/CalmJourneyExperiences";
 import { CommunityStories } from "@/features/home/components/organisms/CommunityStories";
 import { GrainInterlude } from "@/features/home/components/organisms/SectionInterlude";
 import { NoticeEvents } from "@/features/home/components/organisms/NoticeEvents";
@@ -130,6 +131,7 @@ export default async function HomePage() {
           favorited: favoriteTempleUuids.includes(temple.templeUuid),
         }))}
       />
+      <CalmJourneyExperiences firstSceneThreshold={0.45} compactIntro />
       <PopularPrograms programs={programs} favoriteProgramUuids={favoriteProgramUuids} />
       <GrainInterlude compactCopy />
       <CommunityStories posts={stories} />
