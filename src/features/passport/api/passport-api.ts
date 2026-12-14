@@ -1,6 +1,7 @@
 import "server-only";
 
 import { serverApiData } from "@/lib/api/api-response";
+import { STAMP_DESIGN_MEDIA_BY_TEMPLE } from "@/features/passport/data/stamp-designs";
 import type {
   MyPassport,
   PassportTemple,
@@ -30,6 +31,12 @@ function toStampImageUrl(mediaUuid: string): string | null {
   return `${prefix}media/${encodeURIComponent(mediaUuid)}.png`;
 }
 
+/** 받지 않은 사찰의 도안 윤곽 그림 주소 [시연용 임시: data/stamp-designs.ts] */
+function toDesignImageUrl(templeUuid: string): string | null {
+  const mediaUuid = STAMP_DESIGN_MEDIA_BY_TEMPLE[templeUuid];
+  return mediaUuid ? toStampImageUrl(mediaUuid) : null;
+}
+
 function toPassportTemple(temple: PassportTempleSource): PassportTemple {
   return {
     templeUuid: temple.templeUuid,
@@ -37,8 +44,8 @@ function toPassportTemple(temple: PassportTempleSource): PassportTemple {
     regionCode: temple.region,
     latitude: temple.latitude ?? null,
     longitude: temple.longitude ?? null,
-    // 사찰별 도안·단서 API가 없어 받지 않은 곳은 공통 윤곽으로 보여 줍니다.
-    stampImageUrl: null,
+    // 공개 도안 API가 없어 시연용 정적 목록에서 찾습니다. 목록에 없으면 공통 윤곽으로 보여 줍니다.
+    stampImageUrl: toDesignImageUrl(temple.templeUuid),
     clue: null,
   };
 }
