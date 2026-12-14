@@ -9,7 +9,7 @@ import {
   type KoreaRegionGroup,
 } from "@/shared/data/korea-map";
 import { EASE_OUT } from "@/features/temple/utils/temple-detail-style";
-import { getRegionLabel } from "@/features/temple/utils/temple-explorer";
+import { useTranslations } from "next-intl";
 
 type TempleRegionMapProps = {
   selected: KoreaRegionGroup | null;
@@ -41,6 +41,8 @@ export default function TempleRegionMap({
   onToggle,
   onHover,
 }: TempleRegionMapProps) {
+  const t = useTranslations("Temples.map");
+  const tRegion = useTranslations("Common.regionGroups");
   const fillOf = (region: KoreaRegionGroup) => {
     if (selected === region) return MAP_COLORS.selected;
     if (hovered === region)
@@ -51,14 +53,14 @@ export default function TempleRegionMap({
   const opacityOf = (region: KoreaRegionGroup) =>
     selected && selected !== region && hovered !== region ? 0.45 : 1;
 
-  const selectedLabel = getRegionLabel(selected);
+  const selectedLabel = selected ? tRegion(selected) : undefined;
   // 지도 아래 안내: 마우스를 올린 지역 → 고른 지역 → 기본 안내
   const focus = hovered ?? selected;
   const caption = focus
     ? counts[focus] > 0
-      ? `${getRegionLabel(focus)} · 사찰 ${counts[focus]}곳`
-      : `${getRegionLabel(focus)} · 사찰 준비 중`
-    : "색칠된 지역을 누르면 그 지역 사찰만 보여요.";
+      ? t("captionCount", { region: tRegion(focus), count: counts[focus] })
+      : t("captionPreparing", { region: tRegion(focus) })
+    : t("captionHint");
 
   return (
     <section
@@ -66,17 +68,13 @@ export default function TempleRegionMap({
       className="hidden rounded-3xl bg-subtle p-6 lg:sticky lg:top-24 lg:block"
     >
       <h2 id="temple-map-title" className="font-section-title text-xl font-normal text-primary">
-        지도에서 고르기
+        {t("title")}
       </h2>
 
       <svg
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         role="img"
-        aria-label={
-          selectedLabel
-            ? `${selectedLabel} 지역을 고른 한국 지도`
-            : "사찰이 있는 지역을 표시한 한국 지도"
-        }
+        aria-label={selectedLabel ? t("labelSelected", { region: selectedLabel }) : t("label")}
         className="mx-auto mt-4 block w-full"
       >
         <g transform={mainlandTransform}>
@@ -166,15 +164,15 @@ export default function TempleRegionMap({
       <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted">
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="size-3 rounded-sm bg-action" />
-          사찰 있음
+          {t("legendAvailable")}
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="size-3 rounded-sm bg-primary" />
-          고른 지역
+          {t("legendSelected")}
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="size-3 rounded-sm bg-sage-04" />
-          준비 중
+          {t("legendEmpty")}
         </li>
       </ul>
     </section>

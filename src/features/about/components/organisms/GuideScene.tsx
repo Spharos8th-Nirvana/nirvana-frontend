@@ -1,24 +1,11 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import styles from "./GuideScene.module.css";
 
-type Step = { title: string; body: string };
-
-const steps: Step[] = [
-  {
-    title: "머물 곳을 찾아요",
-    body: "가고 싶은 지역과 사찰을 둘러보고, 원하는 분위기의 장소를 골라요.",
-  },
-  {
-    title: "보내고 싶은 하루를 골라요",
-    body: "프로그램 상세에서 체험 일정, 참가비, 참가 조건을 살펴봐요.",
-  },
-  {
-    title: "날짜를 정하고 예약해요",
-    body: "신청 가능한 일정을 선택하고, 방문 전 집결 시간과 준비물을 확인해요.",
-  },
-];
+/** 예약 순서 세 단계. 제목·설명은 messages의 About.steps.<key> */
+const stepKeys = ["find", "choose", "book"] as const;
 
 const petalPath = "M32 6C41 17 42 34 32 48C22 34 23 17 32 6Z";
 const petalAngles = [-42, 0, 42];
@@ -63,6 +50,11 @@ function StepTitle({ text }: { text: string }) {
  * 단계마다 오른쪽 아래에서 원이 퍼지며 배경색이 바뀌고, 큰 숫자가 굴러가며 카드가 교체돼요.
  */
 export function GuideScene({ title, description }: { title: string; description: string }) {
+  const t = useTranslations("About");
+  const steps = stepKeys.map((key) => ({
+    title: t(`steps.${key}.title`),
+    body: t(`steps.${key}.body`),
+  }));
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -78,7 +70,7 @@ export function GuideScene({ title, description }: { title: string; description:
       const bounds = element.getBoundingClientRect();
       const distance = bounds.height - window.innerHeight;
       const progress = distance > 0 ? clamp(-bounds.top / distance) : 0;
-      const position = progress * steps.length;
+      const position = progress * stepKeys.length;
 
       // 부모 CSS 변수 대신 원 요소에 바로 넣어서 스크롤마다 스타일 재계산이 번지지 않게 해요.
       fills.forEach((fill, index) => {
@@ -87,7 +79,7 @@ export function GuideScene({ title, description }: { title: string; description:
       });
       // 마지막 단계 끝무렵 종이색이 퍼져 다음 연꽃 장면으로 이어져요.
       if (exitFill) circle(exitFill, clamp((position - 2.45) / 0.45));
-      setActive(Math.min(steps.length - 1, Math.floor(position)));
+      setActive(Math.min(stepKeys.length - 1, Math.floor(position)));
     };
 
     const onScroll = () => {
@@ -132,7 +124,7 @@ export function GuideScene({ title, description }: { title: string; description:
             </span>
           </div>
 
-          <ol className={styles.cards} aria-label="템플스테이 예약 순서" role="list">
+          <ol className={styles.cards} aria-label={t("stepsLabel")} role="list">
             {steps.map((step, index) => (
               <li
                 key={step.title}

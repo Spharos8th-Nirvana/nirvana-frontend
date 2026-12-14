@@ -10,6 +10,16 @@ export const categoryOptions: Array<{ value: ProgramCategoryCode; label: string 
 
 export const regionGroupOptions = ["서울·경기", "강원", "충청", "전라", "경상", "제주"] as const;
 
+/** 지역 묶음 → 화면 글자 키 (messages의 Programs.regionGroups). 주소 값은 한국어 그대로 둡니다. */
+export const regionGroupMessageKeys = {
+  "서울·경기": "capital",
+  강원: "gangwon",
+  충청: "chung",
+  전라: "jeolla",
+  경상: "gyeongsang",
+  제주: "jeju",
+} as const satisfies Record<(typeof regionGroupOptions)[number], string>;
+
 export const regionNamesByGroup: Record<(typeof regionGroupOptions)[number], string[]> = {
   "서울·경기": ["서울", "서울특별시", "경기", "경기도", "인천", "인천광역시"],
   강원: ["강원", "강원도", "강원특별자치도"],
@@ -30,18 +40,22 @@ export const regionNamesByGroup: Record<(typeof regionGroupOptions)[number], str
   제주: ["제주", "제주특별자치도"],
 };
 
+/** 일정 조건. 글자는 messages의 Programs.filters.schedule.<key> (label, hint) */
 export const scheduleOptions = [
-  { value: "", label: "전체" },
-  { value: "0", label: "당일", hint: "하루 안에 마치는 체험" },
-  { value: "1", label: "1박 2일", hint: "산사에서 하루 머무는 체험" },
+  { value: "", key: "all" },
+  { value: "0", key: "dayTrip" },
+  { value: "1", key: "overnight" },
 ] as const;
 
 /** 가격 바 단위·끝값 (원). 끝값에 두면 "이상"(위 제한 없음) */
 export const PRICE_STEP = 5000;
 export const PRICE_MAX = 150000;
 
-/** 금액을 "1만 5천 원"처럼 읽기 쉽게 바꿉니다. 끝값이면 "15만 원 이상" */
-export function formatPrice(value: number): string {
+/** 금액을 "1만 5천 원"처럼 읽기 쉽게 바꿉니다. 끝값이면 "15만 원 이상". 영어는 "₩15,000", "₩150,000+" */
+export function formatPrice(value: number, language: string = "ko"): string {
+  if (language === "en") {
+    return `₩${Math.max(0, value).toLocaleString("en-US")}${value >= PRICE_MAX ? "+" : ""}`;
+  }
   if (value <= 0) return "0원";
   const man = Math.floor(value / 10000);
   const cheon = Math.floor((value % 10000) / 1000);
@@ -50,9 +64,13 @@ export function formatPrice(value: number): string {
 }
 
 /** 가격 조건이 걸려 있으면 "1만 원 ~ 5만 원" 같은 글자, 아니면 null */
-export function formatPriceRange(minPrice: number, maxPrice: number): string | null {
+export function formatPriceRange(
+  minPrice: number,
+  maxPrice: number,
+  language: string = "ko",
+): string | null {
   if (minPrice <= 0 && maxPrice >= PRICE_MAX) return null;
-  return `${formatPrice(minPrice)} ~ ${formatPrice(maxPrice)}`;
+  return `${formatPrice(minPrice, language)} ~ ${formatPrice(maxPrice, language)}`;
 }
 
 /** 가격 바 값을 백엔드 조건(minPrice·maxPrice)으로 바꿉니다. 끝에 있으면 조건 없음 */

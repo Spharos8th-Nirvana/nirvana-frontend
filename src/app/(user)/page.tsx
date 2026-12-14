@@ -21,6 +21,7 @@ import { toProgram } from "@/features/program/utils/program-mapper";
 import { getRegions, getTemples } from "@/features/temple/api/temple-api";
 import type { TempleSummaryResponse } from "@/features/temple/types/temple";
 import { isImageUrl } from "@/features/temple/utils/temple-images";
+import { getProvinceNameTranslator } from "@/i18n/province-names";
 import { getTempleProgramSummary } from "@/features/temple/utils/temple-program-summary";
 import { getKoreaRegionGroup } from "@/shared/data/korea-map";
 
@@ -37,14 +38,17 @@ const HOME_NOTICE_COUNT = 4;
 async function getHomeData() {
   try {
     // 사찰별 체험 수·종류, 지역 이름은 못 불러와도 홈은 보여 줍니다. (카드의 그 줄만 숨김)
-    const [programResponses, temples, programStats, regions] = await Promise.all([
+    const [programResponses, temples, programStats, regions, provinceName] = await Promise.all([
       getPrograms(),
       getTemples(),
       getProgramStatsByTemple().catch(() => null),
       getRegions().catch(() => []),
+      getProvinceNameTranslator(),
     ]);
     const templeByUuid = new Map(temples.map((temple) => [temple.templeUuid, temple]));
-    const regionNames = new Map(regions.map((region) => [region.code, region.name]));
+    const regionNames = new Map(
+      regions.map((region) => [region.code, provinceName(region.code, region.name)]),
+    );
 
     return {
       programs: programResponses

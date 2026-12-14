@@ -27,5 +27,310 @@
       "privacy": "Privacy Policy",
       "about": "About NIRVANA"
     }
+  },
+  "Home": {
+    "hero": {
+      "title": "A day at a quiet temple",
+      "description": "Step away from busy days and spend a special time meeting yourself.",
+      "pauseLabel": "Pause background slideshow",
+      "pause": "Pause",
+      "resume": "Play"
+    },
+    "interlude": {
+      "label": "A line from the mountain temple",
+      "line1": "When you pause for a moment,",
+      "line2": "you begin to see",
+      "caption": "A day at a mountain temple waits at your own pace"
+    },
+    "temples": {
+      "title": "Featured temples",
+      "description1": "Discover Korea's beautiful temples.",
+      "description2": "Explore special experiences, each shaped by its temple's story.",
+      "viewAll": "View all →"
+    },
+    "programs": {
+      "title": "Popular experiences now",
+      "description": "Discover the temple experiences many people are choosing.",
+      "viewAll": "View all →",
+      "all": "All",
+      "detailLabel": "Go to {name} details",
+      "perPerson": "/ person",
+      "emptyTitle": "Programs are being prepared.",
+      "emptyDescription": "New programs are on the way. Please check back soon."
+    },
+    "calm": {
+      "titleStart": "Scroll down",
+      "titleEnd": "and meet the calm",
+      "intro": "Moments of rest at a temple unfold one by one",
+      "teaAlt": "Green tea in a ceramic cup",
+      "teaCaption": "A sip of tea, slowly",
+      "moktakAlt": "A wooden moktak and its mallet",
+      "bowlAlt": "A bronze singing bowl and its mallet",
+      "soundLine1": "Dong! Until the echo",
+      "soundLine2": "fades away",
+      "mealAlt": "A temple meal of rice and side dishes",
+      "mealLine1": "A grateful meal,",
+      "mealLine2": "a moment of ease",
+      "dogAlt": "A dog lying comfortably",
+      "catAlt": "A cat asleep beside a dog",
+      "warmthLine1": "Leaning on",
+      "warmthLine2": "each other's warmth",
+      "cta": "Find a temple experience for me"
+    },
+    "news": {
+      "title": "News and special experiences",
+      "description": "See NIRVANA's latest news and special temple experiences.",
+      "notices": "Notices",
+      "viewAll": "See all →",
+      "noticesEmpty": "No notices yet.",
+      "noticesError": "We couldn't load notices. Please try again shortly.",
+      "noticeBadge": "Notice",
+      "events": "Featured events",
+      "more": "Learn more →",
+      "eventItems": {
+        "autumn": {
+          "title": "An autumn temple trip",
+          "description": "Find your own rest at a quiet temple."
+        },
+        "myDay": {
+          "title": "A day for myself",
+          "description": "Step away from routine and enjoy a special time."
+        }
+      }
+    },
+    "community": {
+      "title": "Stories people shared",
+      "description1": "Temple food, beautiful temples, experience reviews and more:",
+      "description2": "read the heartfelt stories shared in our community.",
+      "viewAll": "View all →",
+      "empty": "No stories yet.",
+      "error": "We couldn't load stories. Please try again shortly.",
+      "listLabel": "Popular community posts",
+      "storyFallback": "Story",
+      "postageCountry": "KOREA"
+    },
+    "passport": {
+      "open": "Open my passport, {count, plural, one {# stamp} other {# stamps}} collected",
+      "close": "Close passport",
+      "title": "Temple Passport",
+      "subtitle": "Your own temple travel log",
+      "stamps": "Stamps",
+      "regions": "Regions visited",
+      "ofPlaces": "/ {total}",
+      "recent": "Recently collected stamps",
+      "emptyLine1": "No stamps yet.",
+      "emptyLine2": "Stay at a temple to collect its stamp.",
+      "viewAll": "View full passport"
+    }
+  },
+  "Common": {
+    "programCategories": {
+      "TEMPLE_STAY": "Temple Stay",
+      "TEMPLE_FOOD": "Temple Food",
+      "MINDFULNESS": "Mindfulness",
+      "SEON_MUDO": "Seonmudo",
+      "OTHER": "Other Practices"
+    },
+    "regionGroups": {
+      "capital": "Seoul area",
+      "gangwon": "Gangwon",
+      "chung": "Chungcheong",
+      "jeolla": "Jeolla",
+      "gbuk": "Gyeongbuk",
+      "gnam": "Gyeongnam",
+      "jeju": "Jeju"
+    },
+    "provinces": {
+      "11": "Seoul",
+      "26": "Busan",
+      "27": "Daegu",
+      "28": "Incheon",
+      "29": "Gwangju",
+      "30": "Daejeon",
+      "31": "Ulsan",
+      "36": "Sejong",
+      "41": "Gyeonggi",
+      "43": "North Chungcheong",
+      "44": "South Chungcheong",
+      "46": "South Jeolla",
+      "47": "North Gyeongsang",
+      "48": "South Gyeongsang",
+      "50": "Jeju",
+      "51": "Gangwon",
+      "52": "Jeonbuk"
+    },
+    "favorite": {
+      "add": "Save {name}",
+      "remove": "Remove {name} from saved",
+      "saved": "Saved",
+      "save": "Save"
+    }
+  },
+  "About": {
+    "opening1": "Slow down",
+    "opening2": "the pace of daily life,",
+    "opening3": "and rest in stillness.",
+    "heroLine1": "NIRVANA connects everyday life and mountain temples,",
+    "heroLine2": "a platform for booking temple experience programs.",
+    "introTitle": "At NIRVANA",
+    "introBody1": "On days you want to take a break,\nit can be hard to know where to go and how to spend your time.\nNIRVANA is where you can find a mountain temple to stay on those days.",
+    "introBody2": "Browse temple scenery and stories, compare program schedules and experiences, and book a day that suits you. After your visit, share your experience in the community and read other people's stories.",
+    "templesLink": "Explore temples",
+    "guideTitle": "New to Temple Stay?",
+    "guideDescription": "Temple Stay is a program where you stay at a temple to meditate, share tea and conversation, or rest on a quiet walk. Activities and free time differ by temple and program.",
+    "closingTitle": "What kind of day would you like?",
+    "programsLink": "See temple programs",
+    "stepsLabel": "How to book a Temple Stay",
+    "steps": {
+      "find": {
+        "title": "Find a place to stay",
+        "body": "Browse regions and temples you'd like to visit, and pick a place with the mood you want."
+      },
+      "choose": {
+        "title": "Choose your day",
+        "body": "Check the schedule, fee, and requirements on the program page."
+      },
+      "book": {
+        "title": "Pick a date and book",
+        "body": "Select an available date, and check the meeting time and what to bring before your visit."
+      }
+    },
+    "gallery": {
+      "label": "Temple scenery",
+      "autumnCourtyard": "A temple courtyard with a stone pagoda below autumn-colored hills",
+      "gate": "A painted, tile-roofed temple gate and the path beyond it",
+      "teaTime": "Temple Stay participants sharing tea with a monk on a wooden floor",
+      "guidedTour": "Temple Stay participants in straw hats listening to a guide in the courtyard"
+    },
+    "metaTitle": "About NIRVANA",
+    "metaDescription": "Discover rest at a temple and a guide to your first Temple Stay, from NIRVANA."
+  },
+  "Temples": {
+    "heroTitle": "Find a Temple",
+    "heroDescription": "Pick a region on the map and find a temple you like.",
+    "listTitleAll": "All temples: <num>{count}</num>",
+    "listTitleRegion": "Temples in {region}: <num>{count}</num>",
+    "ofTotal": "Out of {total}",
+    "searchedFor": "Search: “{query}”",
+    "listHint": "Pick a region or search by name.",
+    "clear": "Clear filters",
+    "emptyRegion": "Temples in {region} are coming soon.",
+    "emptyFilter": "No temples match your filters.",
+    "emptyHint": "Try another region or a different search term.",
+    "showAll": "See all {total} temples",
+    "regionPicker": "Choose a region",
+    "all": "All",
+    "searchLabel": "Search by temple name or region",
+    "searchPlaceholder": "Temple name or region (e.g. Haeinsa, Gyeongbuk)…",
+    "map": {
+      "title": "Choose on the map",
+      "captionCount": "{region} · {count, plural, one {# temple} other {# temples}}",
+      "captionPreparing": "{region} · coming soon",
+      "captionHint": "Tap a colored region to see only its temples.",
+      "labelSelected": "Map of Korea with {region} selected",
+      "label": "Map of Korea showing regions with temples",
+      "legendAvailable": "Has temples",
+      "legendSelected": "Selected",
+      "legendEmpty": "Coming soon"
+    },
+    "card": {
+      "inactive": "Taking a break",
+      "programCount": "{count, plural, one {# experience} other {# experiences}}",
+      "categoriesLabel": "Experience types offered"
+    }
+  },
+  "Programs": {
+    "regionGroups": {
+      "capital": "Seoul & Gyeonggi",
+      "gangwon": "Gangwon",
+      "chung": "Chungcheong",
+      "jeolla": "Jeolla",
+      "gyeongsang": "Gyeongsang",
+      "jeju": "Jeju"
+    },
+    "search": {
+      "formLabel": "Search temple programs",
+      "where": "Where to?",
+      "wherePlaceholder": "Region or temple name",
+      "anywhere": "Anywhere",
+      "when": "When?",
+      "addDate": "Add a date",
+      "who": "Who's coming?",
+      "addPeople": "Add guests",
+      "submitLabel": "Search programs",
+      "submit": "Search",
+      "panelWhere": "Search by region",
+      "panelWhen": "Choose a date",
+      "panelWho": "Choose guests",
+      "clearRegions": "Clear",
+      "regionHint": "Pick one or more regions, with or without a search term.",
+      "peopleTitle": "Guests",
+      "peopleHint": "Number of people joining",
+      "decrease": "Remove a guest",
+      "increase": "Add a guest",
+      "openSummary": "Open search: {where}, {date}, {people}",
+      "monthDay": "{month}/{day}",
+      "people": "{count, plural, one {# guest} other {# guests}}",
+      "peopleMax": "{count}+ guests",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month"
+    },
+    "filters": {
+      "title": "Filters",
+      "reset": "Reset",
+      "category": "Experience type",
+      "schedule": "Schedule",
+      "price": "Price (per adult)",
+      "region": "Region",
+      "options": "Options",
+      "language": "Foreign-language guidance",
+      "showResults": "Show results",
+      "minPrice": "Minimum price",
+      "maxPrice": "Maximum price",
+      "scheduleOptions": {
+        "all": {
+          "label": "All"
+        },
+        "dayTrip": {
+          "label": "Day trip",
+          "hint": "Finishes within one day"
+        },
+        "overnight": {
+          "label": "1 night, 2 days",
+          "hint": "Stay one night at a mountain temple"
+        }
+      }
+    },
+    "list": {
+      "removeFilter": "Remove filter: {label}",
+      "selectedFilters": "Selected filters",
+      "hint": "Find the experience you want",
+      "title": "Matching experiences",
+      "peopleUnavailable": "We couldn't check remaining seats by group size, so the guest filter wasn't applied.",
+      "detailLabel": "See {name} details",
+      "stay": "{nights, plural, one {# night} other {# nights}}, {days} days",
+      "dayTrip": "Day trip",
+      "perPerson": "/ person",
+      "emptyTitle": "No matching experiences",
+      "emptyHint": "Adjust or reset your filters.",
+      "resetFilters": "Reset filters",
+      "loadingMore": "Loading more experiences…",
+      "retry": "Try again",
+      "allShown": "You've seen all matching experiences.",
+      "invalidFilters": "Please check your search filters.",
+      "loadError": "We couldn't load experiences. Please try again shortly."
+    },
+    "heroTitle": "Find a Program",
+    "heroDescription": "Search and book Temple Stays, meditation, yoga, temple food, and cultural activities."
+  },
+  "Passport": {
+    "stamp": {
+      "alt": "{temple} stamp",
+      "hiddenAlt": "Stamp not found yet",
+      "hiddenAltClue": "Stamp not found yet, clue: {clue}",
+      "collected": "Collected {date}",
+      "clue": "Clue · {clue}",
+      "notYet": "Not collected yet"
+    }
   }
 }

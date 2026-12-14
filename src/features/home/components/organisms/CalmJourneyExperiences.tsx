@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import localFont from "next/font/local";
 import { SparklesIcon } from "../atoms/SparklesIcon";
 import { CalmJourneyEntrances } from "./CalmJourneySoundEntrance";
@@ -23,6 +24,8 @@ export function CalmJourneyExperiences({
   firstSceneThreshold?: number;
   compactIntro?: boolean;
 }) {
+  const t = useTranslations("Home.calm");
+
   return (
     <section
       aria-labelledby="calm-journey-title"
@@ -34,9 +37,9 @@ export function CalmJourneyExperiences({
           id="calm-journey-title"
           className="font-section-title text-3xl font-normal leading-relaxed text-primary sm:text-4xl"
         >
-          페이지를 내리며, <span className={styles.experienceTitleEnd}>고요를 만나보세요</span>
+          {t("titleStart")} <span className={styles.experienceTitleEnd}>{t("titleEnd")}</span>
         </h2>
-        <p className={styles.intro}>사찰에서 만나는 쉼의 순간들이 하나씩 펼쳐집니다</p>
+        <p className={styles.intro}>{t("intro")}</p>
       </div>
 
       <CalmJourneyEntrances firstSceneThreshold={firstSceneThreshold}>
@@ -45,14 +48,14 @@ export function CalmJourneyExperiences({
             <div className={styles.teaArtwork}>
               <Image
                 src={`${imageDirectory}/tea.png`}
-                alt="도자기 잔에 담긴 녹차"
+                alt={t("teaAlt")}
                 fill
                 sizes="(max-width: 600px) 52vw, (max-width: 880px) 45vw, 384px"
                 className={styles.artwork}
               />
             </div>
           </div>
-          <figcaption className={styles.experienceCaption}>차 한 모금, 천천히</figcaption>
+          <figcaption className={styles.experienceCaption}>{t("teaCaption")}</figcaption>
         </figure>
 
         <figure className={styles.experienceMoment}>
@@ -60,7 +63,7 @@ export function CalmJourneyExperiences({
             <div className={styles.soundArtwork}>
               <Image
                 src={`${imageDirectory}/moktak.png`}
-                alt="나무 목탁과 채"
+                alt={t("moktakAlt")}
                 fill
                 sizes="(max-width: 880px) 29vw, 246px"
                 className={styles.artwork}
@@ -69,7 +72,7 @@ export function CalmJourneyExperiences({
             <div className={styles.soundArtwork}>
               <Image
                 src={`${imageDirectory}/singing-bowl.png`}
-                alt="청동 싱잉볼과 채"
+                alt={t("bowlAlt")}
                 fill
                 sizes="(max-width: 880px) 25vw, 215px"
                 className={styles.artwork}
@@ -77,9 +80,9 @@ export function CalmJourneyExperiences({
             </div>
           </div>
           <figcaption className={styles.experienceCaption}>
-            두-둥! 울림이
+            {t("soundLine1")}
             <br />
-            잦아들 때까지
+            {t("soundLine2")}
           </figcaption>
         </figure>
 
@@ -87,16 +90,16 @@ export function CalmJourneyExperiences({
           <div className={styles.experienceArtwork}>
             <Image
               src={`${imageDirectory}/temple-food.png`}
-              alt="밥과 반찬을 담은 사찰 음식 한 상"
+              alt={t("mealAlt")}
               fill
               sizes={artworkSizes}
               className={styles.artwork}
             />
           </div>
           <figcaption className={`${styles.experienceCaption} ${styles.foodExperienceCaption}`}>
-            감사한 한&nbsp;끼,
+            {t("mealLine1")}
             <br />
-            마음이 놓이는 시간
+            {t("mealLine2")}
           </figcaption>
         </figure>
 
@@ -105,7 +108,7 @@ export function CalmJourneyExperiences({
             <div className={styles.dogArtwork}>
               <Image
                 src={`${imageDirectory}/dog.png`}
-                alt="편안히 엎드린 강아지"
+                alt={t("dogAlt")}
                 fill
                 sizes="(max-width: 600px) 38vw, (max-width: 880px) 32vw, 269px"
                 className={styles.artwork}
@@ -114,7 +117,7 @@ export function CalmJourneyExperiences({
             <div className={styles.catArtwork}>
               <Image
                 src={`${imageDirectory}/cat.png`}
-                alt="강아지 곁에서 잠든 고양이"
+                alt={t("catAlt")}
                 fill
                 sizes="(max-width: 600px) 26vw, (max-width: 880px) 21vw, 181px"
                 className={styles.artwork}
@@ -122,9 +125,9 @@ export function CalmJourneyExperiences({
             </div>
           </div>
           <figcaption className={`${styles.experienceCaption} ${styles.petsCaption}`}>
-            서로의
+            {t("warmthLine1")}
             <br />
-            온기에 기대어
+            {t("warmthLine2")}
           </figcaption>
         </figure>
       </CalmJourneyEntrances>
@@ -133,7 +136,7 @@ export function CalmJourneyExperiences({
         <div className={styles.paintButton}>
           <Link href="/programs" className={styles.paintLink}>
             <SparklesIcon />
-            나에게 맞는 사찰 체험 찾기
+            {t("cta")}
             <svg
               aria-hidden="true"
               className={styles.arrow}

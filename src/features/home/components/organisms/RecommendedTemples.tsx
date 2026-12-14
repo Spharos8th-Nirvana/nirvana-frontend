@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import TempleListCard from "@/features/temple/components/molecules/TempleListCard";
 import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
 
@@ -8,6 +9,8 @@ type RecommendedTemplesProps = {
 };
 
 export function RecommendedTemples({ temples }: RecommendedTemplesProps) {
+  const t = useTranslations("Home.temples");
+
   return (
     <section className="bg-background px-4 py-14 sm:px-6 sm:py-16 md:px-10 md:py-20 lg:py-28">
       <div className="mx-auto max-w-6xl">
@@ -19,21 +22,22 @@ export function RecommendedTemples({ temples }: RecommendedTemplesProps) {
 
           <div className="mt-3 flex items-end justify-between text-left">
             <h2 className="font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
-              추천 사찰
+              {t("title")}
             </h2>
           </div>
 
           <div className="mt-3 flex items-end justify-between gap-4 sm:mt-4">
             <p className="font-section-description text-xs leading-6 break-keep text-muted sm:text-sm">
-              한국의 아름다운 사찰을 만나보세요.
-              <br />각 사찰이 이야기를 가진 특별한 체험을 확인하세요.
+              {t("description1")}
+              <br />
+              {t("description2")}
             </p>
 
             <Link
               href="/temples"
               className="shrink-0 text-sm font-medium text-primary transition-all duration-200 hover:font-bold sm:text-base"
             >
-              모두 둘러보기 →
+              {t("viewAll")}
             </Link>
           </div>
         </div>

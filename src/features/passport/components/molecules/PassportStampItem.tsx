@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import type { PassportNoteItem } from "@/features/passport/types/passport";
 
 type PassportStampItemProps = {
@@ -12,6 +13,7 @@ type PassportStampItemProps = {
  * 받지 않은 곳은 회색 윤곽(사찰별 도안이 없으면 공통 점선 원)과 단서 한 줄입니다. 노트와 홈 패스포트 카드가 함께 씁니다.
  */
 export default function PassportStampItem({ item, imageSize }: PassportStampItemProps) {
+  const t = useTranslations("Passport.stamp");
   const isCollected = item.collectedDate !== null;
 
   return (
@@ -25,8 +27,10 @@ export default function PassportStampItem({ item, imageSize }: PassportStampItem
             src={item.imageUrl}
             alt={
               isCollected
-                ? `${item.templeName} 스탬프`
-                : `아직 찾지 못한 스탬프${item.clue ? `, 단서: ${item.clue}` : ""}`
+                ? t("alt", { temple: item.templeName })
+                : item.clue
+                  ? t("hiddenAltClue", { clue: item.clue })
+                  : t("hiddenAlt")
             }
             width={imageSize}
             height={imageSize}
@@ -47,11 +51,11 @@ export default function PassportStampItem({ item, imageSize }: PassportStampItem
         </strong>
       )}
       <span className="text-[10px] leading-snug break-keep text-muted">
-        {isCollected
-          ? `${item.collectedDate} 받음`
+        {item.collectedDate !== null
+          ? t("collected", { date: item.collectedDate })
           : item.clue
-            ? `단서 · ${item.clue}`
-            : "아직 받지 않음"}
+            ? t("clue", { clue: item.clue })
+            : t("notYet")}
       </span>
     </>
   );

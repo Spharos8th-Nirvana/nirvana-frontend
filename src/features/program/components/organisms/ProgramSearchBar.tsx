@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import SearchDateCalendar from "@/features/program/components/molecules/SearchDateCalendar";
 import { buttonClassName, chipClassName, textButtonClassName } from "@/shared/components/ui/Button";
 import { SearchIcon } from "@/shared/components/ui/Icons";
@@ -9,6 +10,7 @@ import {
   MAX_PEOPLE,
   PRICE_MAX,
   parseProgramListFilters,
+  regionGroupMessageKeys,
   regionGroupOptions,
   type ProgramListFilters,
   type ProgramRegionGroup,
@@ -37,11 +39,12 @@ const segmentValueClassName =
   "mt-0.5 block w-full min-w-0 truncate bg-transparent text-sm text-ink outline-none placeholder:text-muted";
 /** 칸을 옮길 때 상자가 미끄러지는 속도. 눈으로 따라갈 수 있게 조금 여유 있게 둡니다. */
 const panelClassName = `absolute inset-x-0 top-full z-30 mt-3 rounded-3xl border border-border bg-white p-6 shadow-[0_16px_40px_rgba(23,63,53,0.16)] transition-[opacity,scale,translate] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] starting:scale-[0.97] starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:scale-100`;
-const panelLabels: Record<Segment, string> = {
-  where: "지역으로 찾기",
-  when: "날짜 선택",
-  who: "인원 선택",
-};
+/** 칸별 패널 이름 (messages의 Programs.search 키) */
+const panelLabelKeys = {
+  where: "panelWhere",
+  when: "panelWhen",
+  who: "panelWho",
+} as const satisfies Record<Segment, string>;
 /**
  * 넓은 화면에서 상자(24rem)를 고른 칸 아래로 옮깁니다. 100cqw = 검색 바 안쪽 폭.
  * 어디로: 왼쪽 끝, 언제: 두 번째 칸 시작(마지막 3.5rem은 버튼 열), 누구와: 오른쪽 끝
@@ -53,22 +56,13 @@ const panelPositionClassNames: Record<Segment, string> = {
 };
 const stepperButtonClassName = buttonClassName({ variant: "outline", size: "iconSm" });
 
-function formatDate(date: string): string | null {
-  if (!date) return null;
-  const [, month, day] = date.split("-").map(Number);
-  return `${month}월 ${day}일`;
-}
-
-function formatPeople(people: number): string | null {
-  if (people <= 0) return null;
-  return people >= MAX_PEOPLE ? `${MAX_PEOPLE}명 이상` : `${people}명`;
-}
-
 /** 홈과 프로그램 목록이 함께 쓰는 검색 바. 칸을 누르면 그 칸만 강조하고 아래에 패널을 엽니다. */
 export default function ProgramSearchBar({
   initialValues = EMPTY_FILTERS,
   collapsible = false,
 }: ProgramSearchBarProps) {
+  const t = useTranslations("Programs.search");
+  const tRegion = useTranslations("Programs.regionGroups");
   const router = useRouter();
   const baseId = useId();
   const [keyword, setKeyword] = useState(initialValues.keyword);
@@ -83,9 +77,17 @@ export default function ProgramSearchBar({
   const floatingKeywordRef = useRef<HTMLInputElement>(null);
 
   const livePlacement: Placement = isFloatingOpen ? "floating" : "inline";
-  const whereText = keyword.trim() || regions.join(" · ") || "어디든";
-  const dateText = formatDate(date);
-  const peopleText = formatPeople(people);
+  const regionLabel = (region: ProgramRegionGroup) => tRegion(regionGroupMessageKeys[region]);
+  const regionsText = regions.map(regionLabel).join(" · ");
+  const whereText = keyword.trim() || regionsText || t("anywhere");
+  const dateParts = date ? date.split("-").map(Number) : null;
+  const dateText = dateParts ? t("monthDay", { month: dateParts[1], day: dateParts[2] }) : null;
+  const peopleText =
+    people <= 0
+      ? null
+      : people >= MAX_PEOPLE
+        ? t("peopleMax", { count: MAX_PEOPLE })
+        : t("people", { count: people });
 
   // 기본 바가 화면 위로 지나가면 요약 바로 바꿉니다. 스크롤마다 계산하지 않도록 IntersectionObserver를 씁니다.
   useEffect(() => {
@@ -186,14 +188,14 @@ export default function ProgramSearchBar({
     return (
       <form
         role="search"
-        aria-label="체험 프로그램 검색"
+        aria-label={t("formLabel")}
         onSubmit={handleSearch}
         className={`@container relative grid grid-cols-1 gap-1 rounded-3xl border border-border p-1.5 shadow-[0_12px_35px_rgba(23,63,53,0.10)] transition-colors duration-200 md:grid-cols-[1fr_1fr_1fr_3.5rem] md:items-center md:gap-0 md:rounded-full ${
           current ? "bg-subtle" : "bg-white"
         }`}
       >
         <label htmlFor={id("keyword")} className={segmentClassName("where")}>
-          <span className={segmentLabelClassName}>어디로 떠날까요?</span>
+          <span className={segmentLabelClassName}>{t("where")}</span>
           <input
             ref={placement === "floating" ? floatingKeywordRef : undefined}
             id={id("keyword")}
@@ -202,7 +204,7 @@ export default function ProgramSearchBar({
             maxLength={50}
             onChange={(event) => setKeyword(event.target.value)}
             onFocus={() => setActive("where")}
-            placeholder={regions.length > 0 ? regions.join(" · ") : "지역 또는 사찰 이름"}
+            placeholder={regions.length > 0 ? regionsText : t("wherePlaceholder")}
             className={segmentValueClassName}
           />
         </label>
@@ -214,9 +216,9 @@ export default function ProgramSearchBar({
           aria-controls={id("panel")}
           className={`${segmentClassName("when")} ${dividerClassName} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
         >
-          <span className={segmentLabelClassName}>언제 떠날까요?</span>
+          <span className={segmentLabelClassName}>{t("when")}</span>
           <span className={`${segmentValueClassName} ${dateText ? "" : "text-muted"}`}>
-            {dateText ?? "날짜 추가"}
+            {dateText ?? t("addDate")}
           </span>
         </button>
 
@@ -227,9 +229,9 @@ export default function ProgramSearchBar({
           aria-controls={id("panel")}
           className={`${segmentClassName("who")} ${dividerClassName} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:col-span-2 md:pr-32`}
         >
-          <span className={segmentLabelClassName}>누구와 함께?</span>
+          <span className={segmentLabelClassName}>{t("who")}</span>
           <span className={`${segmentValueClassName} ${peopleText ? "" : "text-muted"}`}>
-            {peopleText ?? "인원 추가"}
+            {peopleText ?? t("addPeople")}
           </span>
         </button>
 
@@ -240,7 +242,7 @@ export default function ProgramSearchBar({
         <div className="p-1 md:absolute md:top-1/2 md:right-3 md:h-12 md:w-28 md:-translate-y-1/2 md:p-0">
           <button
             type="submit"
-            aria-label="프로그램 검색"
+            aria-label={t("submitLabel")}
             className={`flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-[15px] font-semibold text-white transition-[background-color,clip-path] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:absolute md:top-0 md:right-0 md:w-28 md:flex-row-reverse md:justify-start md:gap-0 md:px-0 ${
               current
                 ? "md:[clip-path:inset(0_round_9999px)]"
@@ -254,7 +256,7 @@ export default function ProgramSearchBar({
             <span
               className={`transition-opacity duration-200 ${current ? "opacity-100" : "md:opacity-0"}`}
             >
-              검색
+              {t("submit")}
             </span>
           </button>
         </div>
@@ -267,7 +269,7 @@ export default function ProgramSearchBar({
           <div
             id={id("panel")}
             role="group"
-            aria-label={panelLabels[current]}
+            aria-label={t(panelLabelKeys[current])}
             className={`${panelClassName} md:right-auto md:w-[24rem] ${
               panelPositionClassNames[current]
             }`}
@@ -276,14 +278,14 @@ export default function ProgramSearchBar({
               {current === "where" ? (
                 <>
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-ink">지역으로 찾기</p>
+                    <p className="text-sm font-semibold text-ink">{t("panelWhere")}</p>
                     {regions.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setRegions([])}
                         className={textButtonClassName({ small: true })}
                       >
-                        선택 지우기
+                        {t("clearRegions")}
                       </button>
                     )}
                   </div>
@@ -298,14 +300,12 @@ export default function ProgramSearchBar({
                           onClick={() => toggleRegion(region)}
                           className={chipClassName({ selected })}
                         >
-                          {region}
+                          {regionLabel(region)}
                         </button>
                       );
                     })}
                   </div>
-                  <p className="mt-4 text-xs text-muted">
-                    여러 지역을 고를 수 있고, 검색어와 함께 찾을 수 있어요.
-                  </p>
+                  <p className="mt-4 text-xs text-muted">{t("regionHint")}</p>
                 </>
               ) : current === "when" ? (
                 <SearchDateCalendar
@@ -319,15 +319,15 @@ export default function ProgramSearchBar({
               ) : (
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-ink">인원</p>
-                    <p className="mt-0.5 text-xs text-muted">함께 체험할 사람 수</p>
+                    <p className="text-sm font-semibold text-ink">{t("peopleTitle")}</p>
+                    <p className="mt-0.5 text-xs text-muted">{t("peopleHint")}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setPeople((count) => Math.max(count - 1, 0))}
                       disabled={people === 0}
-                      aria-label="인원 줄이기"
+                      aria-label={t("decrease")}
                       className={stepperButtonClassName}
                     >
                       −
@@ -336,13 +336,13 @@ export default function ProgramSearchBar({
                       aria-live="polite"
                       className="min-w-14 text-center text-sm font-semibold text-ink"
                     >
-                      {peopleText ?? "0명"}
+                      {peopleText ?? t("people", { count: 0 })}
                     </span>
                     <button
                       type="button"
                       onClick={() => setPeople((count) => Math.min(count + 1, MAX_PEOPLE))}
                       disabled={people >= MAX_PEOPLE}
-                      aria-label="인원 늘리기"
+                      aria-label={t("increase")}
                       className={stepperButtonClassName}
                     >
                       +
@@ -376,7 +376,11 @@ export default function ProgramSearchBar({
               setIsFloatingOpen(true);
               setActive("where");
             }}
-            aria-label={`검색 조건 열기: ${whereText}, ${dateText ?? "날짜 추가"}, ${peopleText ?? "인원 추가"}`}
+            aria-label={t("openSummary", {
+              where: whereText,
+              date: dateText ?? t("addDate"),
+              people: peopleText ?? t("addPeople"),
+            })}
             className={`flex max-w-full cursor-pointer items-center gap-1 rounded-full border border-border bg-white py-1.5 pr-1.5 pl-2 shadow-[0_8px_24px_rgba(23,63,53,0.14)] transition-[opacity,translate,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-[0_10px_28px_rgba(23,63,53,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-opacity ${
               isCompactVisible
                 ? "pointer-events-auto opacity-100"
@@ -386,9 +390,11 @@ export default function ProgramSearchBar({
             <span className="flex min-w-0 items-center divide-x divide-border text-sm">
               <span className="truncate px-3 font-semibold text-ink">{whereText}</span>
               <span className="hidden px-3 whitespace-nowrap text-ink sm:inline">
-                {dateText ?? "날짜 추가"}
+                {dateText ?? t("addDate")}
               </span>
-              <span className="px-3 whitespace-nowrap text-muted">{peopleText ?? "인원 추가"}</span>
+              <span className="px-3 whitespace-nowrap text-muted">
+                {peopleText ?? t("addPeople")}
+              </span>
             </span>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white">
               <SearchIcon size={14} />

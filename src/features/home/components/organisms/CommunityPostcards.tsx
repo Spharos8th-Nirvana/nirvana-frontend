@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { CommunityPostSummary } from "@/features/community/types/community";
 import { isMediaCdnImage } from "@/features/temple/utils/media-cdn";
 import { formatDate } from "@/shared/utils/format-date";
@@ -124,6 +125,8 @@ function Postmark({ year, date }: { year: string; date: string }) {
  * 엽서 전체가 글 상세 링크이고, 마우스를 올리면 반듯하게 펴지며 살짝 떠오릅니다.
  */
 export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
+  const t = useTranslations("Home.community");
+
   return (
     <section className="bg-background px-4 py-14 sm:px-6 sm:py-16 md:px-10 md:py-20 lg:py-28">
       <div className="mx-auto max-w-6xl">
@@ -134,21 +137,21 @@ export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
           </p>
 
           <h2 className="mt-3 font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
-            사람들이 남긴 이야기
+            {t("title")}
           </h2>
 
           <div className="mt-3 flex items-end justify-between gap-4 sm:mt-4">
             <p className="font-section-description text-xs leading-6 break-keep text-muted sm:text-sm">
-              사찰음식, 아름다운 사찰, 체험 후기 등
+              {t("description1")}
               <br />
-              커뮤니티에서 오간 깊은 이야기를 만나보세요.
+              {t("description2")}
             </p>
 
             <Link
               href="/community"
               className="shrink-0 text-sm font-medium text-primary transition-all duration-200 hover:font-bold sm:text-base"
             >
-              모두 둘러보기 →
+              {t("viewAll")}
             </Link>
           </div>
         </div>
@@ -156,20 +159,18 @@ export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
         {/* 글을 못 불러왔거나 아직 없을 때 */}
         {(!posts || posts.length === 0) && (
           <p className="mt-8 rounded-3xl bg-white px-5 py-10 text-center text-sm text-muted sm:mt-10 lg:mt-12">
-            {posts
-              ? "아직 남겨진 이야기가 없어요."
-              : "이야기를 불러오지 못했어요. 잠시 후 다시 확인해 주세요."}
+            {posts ? t("empty") : t("error")}
           </p>
         )}
 
         {/* 엽서 벽: 좋아요가 많은 글 */}
         {posts && posts.length > 0 && (
-          <ul aria-label="커뮤니티 인기 글" className={`${styles.wall} mt-6 sm:mt-12 lg:mt-14`}>
+          <ul aria-label={t("listLabel")} className={`${styles.wall} mt-6 sm:mt-12 lg:mt-14`}>
             {posts.map((post, index) => {
               const look = postcardLooks[index % postcardLooks.length];
               // 게시일(한국 시간) "2026.12.10" → 소인에는 연도와 "12.10"
               const [year, month, day] = formatDate(post.publishedAt).split(".");
-              const stampLabel = post.categoryName ?? "이야기";
+              const stampLabel = post.categoryName ?? t("storyFallback");
 
               return (
                 <li key={post.postUuid} className={styles.item} data-tilt={look.tilt}>
@@ -199,7 +200,7 @@ export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
                       <span className={styles.stampWrap}>
                         <span className={styles.stamp}>
                           <span className={styles.stampPrint} data-tone={look.tone}>
-                            <small>대한민국</small>
+                            <small>{t("postageCountry")}</small>
                             <StampIcon tone={look.tone} />
                             <strong data-length={getStampLabelLength(stampLabel)}>
                               {stampLabel}
