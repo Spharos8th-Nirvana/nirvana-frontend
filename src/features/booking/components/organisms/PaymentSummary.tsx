@@ -99,8 +99,10 @@ export default function PaymentSummary({
         </p>
       )}
 
-      <p className="mt-3 text-center text-xs text-muted">
-        결제하기를 누르면 결제를 기다리는 예약이 만들어지고, 결제창이 열려요.
+      <p className="mt-3 text-xs text-muted">
+        결제하기를 누르면
+        <br />
+        결제를 기다리는 예약이 만들어지고, 결제창이 열려요.
       </p>
     </section>
   );
