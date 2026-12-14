@@ -26,6 +26,11 @@ export default function PassportTemplate({ passport }: PassportTemplateProps) {
   return (
     <section>
       <h2 className="font-(family-name:--font-passport-title) text-2xl font-normal text-ink">패스포트</h2>
+      {passport.stamps.length === 0 && (
+        <p className="mt-2 text-sm text-muted">
+          아직 받은 스탬프가 없어요. 템플스테이 체험을 마치면 이곳에 사찰 스탬프가 모여요.
+        </p>
+      )}
 
       {/*
         넓은 화면: 지도 종이와 노트를 같은 너비·같은 높이로 나란히 두고,

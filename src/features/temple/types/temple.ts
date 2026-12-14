@@ -8,6 +8,9 @@ export type TempleSummaryResponse = {
   /** 지역 코드 (예: "11" 서울) */
   region: string;
   address: string;
+  /** 위도·경도. 없으면 null (패스포트 지도에서 씀) */
+  latitude?: number | null;
+  longitude?: number | null;
   status: TempleStatus;
   /** 대표 사진 주소. 사진이 없으면 null */
   thumbnailUrl?: string | null;
