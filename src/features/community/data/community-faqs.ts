@@ -7,7 +7,7 @@ export type CommunityFaq = {
   link?: { href: string; label: string }; // 관련 페이지 바로가기
 };
 
-// 자주 묻는 질문 테스트 데이터 (API 명세 확정 전 임시 데이터)
+// 자주 묻는 질문 내용 (API 없이 프론트에서 관리)
 export const communityFaqs: CommunityFaq[] = [
   {
     id: 1,
@@ -53,7 +53,7 @@ export const communityFaqs: CommunityFaq[] = [
     question: "외국인도 참여할 수 있나요?",
     summary: "외국어 안내가 가능한 사찰과 프로그램이 있어요.",
     detail: `프로그램 상세 페이지에서 지원 언어를 확인할 수 있습니다.
-화면 상단의 EN 버튼을 누르면 영어로 서비스를 이용할 수 있어요.`,
+크롬·사파리 같은 브라우저의 번역 기능을 쓰면 화면을 영어로 볼 수 있어요.`,
   },
   {
     id: 7,
