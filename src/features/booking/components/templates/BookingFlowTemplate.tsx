@@ -125,7 +125,6 @@ export default function BookingFlowTemplate({
   const [sameAsBooker, setSameAsBooker] = useState(true);
   const [agreedTermIds, setAgreedTermIds] = useState<string[]>([]);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [submitted, setSubmitted] = useState(false);
   const [currentStep, setCurrentStep] = useState<2 | 3>(2);
 
   // 사용자가 선택한 결제수단 관리
@@ -256,7 +255,6 @@ export default function BookingFlowTemplate({
 
   const handleBookerChange = <K extends keyof BookerInfo>(field: K, value: BookerInfo[K]) => {
     setBooker((prev) => ({ ...prev, [field]: value }));
-    setSubmitted(false);
   };
 
   // 체크하면 회원 정보로 채우고, 해제하면 채웠던 칸(이름·연락처·이메일·성별·국적)을 비웁니다.
@@ -267,7 +265,6 @@ export default function BookingFlowTemplate({
     }
     setBooker((prev) => ({ ...prev, ...(checked ? memberPrefill : emptyMemberPrefill) }));
     setUseMemberInfo(checked);
-    setSubmitted(false);
   };
 
   const handleParticipantChange = (index: number, field: ParticipantInputField, value: string) => {
@@ -276,7 +273,6 @@ export default function BookingFlowTemplate({
         i === index ? { ...participant, [field]: value } : participant,
       ),
     );
-    setSubmitted(false);
   };
 
   const handleSameAsBookerChange = (checked: boolean) => {
@@ -285,12 +281,10 @@ export default function BookingFlowTemplate({
       setParticipants(effectiveParticipants);
     }
     setSameAsBooker(checked);
-    setSubmitted(false);
   };
 
   const handleTermToggle = (termId: string, checked: boolean) => {
     setAgreedTermIds((prev) => (checked ? [...prev, termId] : prev.filter((id) => id !== termId)));
-    setSubmitted(false);
   };
 
   const handleSubmit = () => {
@@ -298,7 +292,6 @@ export default function BookingFlowTemplate({
       return;
     }
     // 개인정보가 포함되므로 콘솔이나 주소(URL)에 남기지 않습니다. 예약 신청은 3단계 결제하기에서 합니다.
-    setSubmitted(true);
     shouldFocusStepRef.current = true;
     setCurrentStep(3);
   };
@@ -308,7 +301,6 @@ export default function BookingFlowTemplate({
     if (bookingUuid) {
       return;
     }
-    setSubmitted(false);
     shouldFocusStepRef.current = true;
     setCurrentStep(2);
   };
@@ -466,7 +458,6 @@ export default function BookingFlowTemplate({
               selection={selection}
               canSubmit={canSubmit}
               missingItems={missingItems}
-              submitted={submitted}
               onSubmit={handleSubmit}
             />
 
