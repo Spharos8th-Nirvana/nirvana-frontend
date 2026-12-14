@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CommentIcon, HeartIcon } from "@/features/community/components/atoms/CommunityIcons";
 import type { CommunityPostSummary } from "@/features/community/types/community";
 import { isMediaCdnImage } from "@/features/temple/utils/media-cdn";
 import { formatDate } from "@/shared/utils/format-date";
@@ -12,6 +11,13 @@ const postcardLooks = [
   { tilt: "right", tone: "sky" },
   { tilt: "slight", tone: "ochre" },
 ] as const;
+
+/** 우표 카테고리 글자 길이 구분. 우표가 좁아 길수록 글자를 줄여 한 줄에 넣습니다. */
+function getStampLabelLength(label: string) {
+  if (label.length >= 7) return "longer";
+  if (label.length >= 5) return "long";
+  return undefined;
+}
 
 type CommunityPostcardsProps = {
   /** 좋아요순 커뮤니티 글. null이면 불러오지 못한 것 */
@@ -150,7 +156,9 @@ export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
         {/* 글을 못 불러왔거나 아직 없을 때 */}
         {(!posts || posts.length === 0) && (
           <p className="mt-8 rounded-3xl bg-white px-5 py-10 text-center text-sm text-muted sm:mt-10 lg:mt-12">
-            {posts ? "아직 남겨진 이야기가 없어요." : "이야기를 불러오지 못했어요. 잠시 후 다시 확인해 주세요."}
+            {posts
+              ? "아직 남겨진 이야기가 없어요."
+              : "이야기를 불러오지 못했어요. 잠시 후 다시 확인해 주세요."}
           </p>
         )}
 
@@ -161,6 +169,7 @@ export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
               const look = postcardLooks[index % postcardLooks.length];
               // 게시일(한국 시간) "2026.12.10" → 소인에는 연도와 "12.10"
               const [year, month, day] = formatDate(post.publishedAt).split(".");
+              const stampLabel = post.categoryName ?? "이야기";
 
               return (
                 <li key={post.postUuid} className={styles.item} data-tilt={look.tilt}>
@@ -192,7 +201,9 @@ export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
                           <span className={styles.stampPrint} data-tone={look.tone}>
                             <small>대한민국</small>
                             <StampIcon tone={look.tone} />
-                            <strong>{post.categoryName ?? "이야기"}</strong>
+                            <strong data-length={getStampLabelLength(stampLabel)}>
+                              {stampLabel}
+                            </strong>
                           </span>
                         </span>
                       </span>
@@ -201,33 +212,34 @@ export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
                       <p aria-hidden="true" className={styles.printed}>
                         POST CARD
                       </p>
-                      <h3 className="mt-[3.1rem] line-clamp-3 font-section-title text-base leading-6 break-keep text-primary sm:text-[1.0625rem]">
-                        <Link
-                          href={`/community/${encodeURIComponent(post.postUuid)}`}
-                          className="outline-none after:absolute after:inset-0"
+                      {/* 제목·날짜: 우표 아래부터 from. 줄 위까지의 칸에서 세로 가운데.
+                          제목 칸은 늘 두 줄 높이라, 한 줄 제목이어도 날짜 위치는 같습니다. */}
+                      <div className="flex flex-1 flex-col justify-center pt-[3.35rem]">
+                        <h3 className="line-clamp-2 min-h-[2.9em] font-section-title text-sm leading-[1.45] break-keep text-primary sm:text-[0.9375rem]">
+                          <Link
+                            href={`/community/${encodeURIComponent(post.postUuid)}`}
+                            className="outline-none after:absolute after:inset-0"
+                          >
+                            {post.title}
+                          </Link>
+                        </h3>
+                        {/* 게시일: 제목 오른쪽 아래 */}
+                        <time
+                          dateTime={post.publishedAt}
+                          className="mt-1 self-end text-[11px] leading-4 text-muted tabular-nums"
                         >
-                          {post.title}
-                        </Link>
-                      </h3>
-                      {/* 목록 API에는 본문 요약이 없어서, 게시일과 댓글·좋아요 수를 적습니다. */}
-                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs leading-5 text-ink-nav tabular-nums">
-                        <time dateTime={post.publishedAt}>{`${year}.${month}.${day}`}</time>
-                        <span className="inline-flex items-center gap-1">
-                          <CommentIcon size={13} />
-                          <span className="sr-only">댓글</span>
-                          {post.commentCount}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <HeartIcon size={13} />
-                          <span className="sr-only">좋아요</span>
-                          {post.likeCount}
-                        </span>
-                      </p>
-
-                      <p className={styles.from}>
-                        <span className="text-[10px] text-muted">from.</span>
-                        <span className="truncate text-xs font-medium text-ink-control">{post.authorName}</span>
-                      </p>
+                          {`${year}.${month}.${day}`}
+                        </time>
+                      </div>
+                      {/* 작성자: 제목 길이와 상관없이 엽서마다 같은 높이(아래쪽)에 놓입니다. */}
+                      <div className="pt-3">
+                        <p className={styles.from}>
+                          <span className="text-[10px] text-muted">from.</span>
+                          <span className="truncate text-xs font-medium text-ink-control">
+                            {post.authorName}
+                          </span>
+                        </p>
+                      </div>
                     </div>
                   </article>
                 </li>
