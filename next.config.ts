@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+/** next-intl: 언어 설정 파일(src/i18n/request.ts)을 연결합니다. */
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 type RemotePattern = { protocol: "https"; hostname: string; pathname?: string };
 
@@ -27,4 +31,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

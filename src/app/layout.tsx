@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -50,7 +51,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
       data-scroll-behavior="smooth"
       className={`${pretendard.variable} ${cafe24Dangdanghae.variable} ${aritaDotum.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {/* 헤더(Client Component)가 고른 언어의 글자를 쓸 수 있게 넘깁니다. */}
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

@@ -1,17 +1,68 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { logoutAction } from "@/actions/auth";
+import { setSiteLanguageAction } from "@/actions/site-language";
 import { usePathname, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { buildLoginHref } from "@/shared/utils/login-href";
+import type { SiteLanguage } from "@/shared/utils/site-language";
 
 const navItems = [
-  { label: "사찰", href: "/temples" },
-  { label: "프로그램 예약", href: "/programs" },
-  { label: "커뮤니티", href: "/community" },
-  { label: "ABOUT", href: "/about" },
-];
+  { key: "temples", href: "/temples" },
+  { key: "programs", href: "/programs" },
+  { key: "community", href: "/community" },
+  { key: "about", href: "/about" },
+] as const;
+
+const languageOptions = [
+  { value: "ko", label: "KR" },
+  { value: "en", label: "EN" },
+] as const;
+
+type LanguageSwitchProps = {
+  language: SiteLanguage;
+  /** 모음 이름 (화면 읽기용) */
+  groupLabel: string;
+  className: string;
+  separatorClassName: string;
+  /** 고르지 않은 언어 글자 색 */
+  inactiveClassName: string;
+};
+
+/** KR | EN 버튼. 누르면 서버가 언어 쿠키를 저장하고 화면을 다시 그립니다. */
+function LanguageSwitch({
+  language,
+  groupLabel,
+  className,
+  separatorClassName,
+  inactiveClassName,
+}: LanguageSwitchProps) {
+  return (
+    <form action={setSiteLanguageAction} aria-label={groupLabel} className={className}>
+      {languageOptions.map((option, index) => (
+        <Fragment key={option.value}>
+          {index > 0 && (
+            <span aria-hidden="true" className={separatorClassName}>
+              |
+            </span>
+          )}
+          <button
+            type="submit"
+            name="language"
+            value={option.value}
+            lang={option.value}
+            aria-pressed={language === option.value}
+            className={`cursor-pointer ${language === option.value ? "font-semibold" : inactiveClassName}`}
+          >
+            {option.label}
+          </button>
+        </Fragment>
+      ))}
+    </form>
+  );
+}
 
 type SiteHeaderProps = {
   /** 로그인 상태. 서버(layout)가 내 계정 API로 확인해서 넘깁니다. */
@@ -21,6 +72,8 @@ type SiteHeaderProps = {
 };
 
 export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
+  const language = useLocale();
+  const t = useTranslations("SiteLayout");
   const pathname = usePathname();
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -87,7 +140,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
         ? "location"
         : undefined;
 
-    return { ...item, current } as const;
+    return { ...item, label: t(`nav.${item.key}`), current } as const;
   });
 
   /**
@@ -104,6 +157,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
 
   return (
     <header
+      lang={language === "en" ? "en" : undefined}
       data-site-header
       data-scrolled={isScrolled}
       data-visible={isHeaderVisible}
@@ -134,32 +188,35 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
         {/* 오른쪽 메뉴 */}
         <div className="flex items-center gap-3">
           {/* 언어 선택 */}
-          <div className={`hidden items-center gap-2 text-xs sm:flex ${textColor}`}>
-            <button type="button" className="font-semibold">
-              KR
-            </button>
-            <span className={separatorColor}>|</span>
-            <button type="button" className={subTextColor}>
-              EN
-            </button>
-          </div>
+          <LanguageSwitch
+            language={language}
+            groupLabel={t("language")}
+            className={`hidden items-center gap-2 text-xs sm:flex ${textColor}`}
+            separatorClassName={separatorColor}
+            inactiveClassName={subTextColor}
+          />
 
           {/* 로그인 전: 로그인 / 로그인 후: 마이페이지·로그아웃 */}
           {isLoggedIn ? (
             <>
-              {notificationSlot && <div className={textColor}>{notificationSlot}</div>}
+              {/* 알림 버튼 안 문구는 아직 한국어만 있습니다. */}
+              {notificationSlot && (
+                <div lang="ko" className={textColor}>
+                  {notificationSlot}
+                </div>
+              )}
               <Link
                 href="/mypage"
                 className={`hidden text-xs font-semibold sm:inline ${textColor}`}
               >
-                마이페이지
+                {t("myPage")}
               </Link>
               <form action={logoutAction}>
                 <button
                   type="submit"
                   className={`cursor-pointer rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
                 >
-                  로그아웃
+                  {t("logout")}
                 </button>
               </form>
             </>
@@ -169,7 +226,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
               onClick={handleLoginClick}
               className={`rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
             >
-              로그인
+              {t("login")}
             </Link>
           )}
 
@@ -177,7 +234,7 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label={isMenuOpen ? "메뉴 닫기" : "메뉴 열기"}
+            aria-label={isMenuOpen ? t("closeMenu") : t("openMenu")}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
             className={`flex h-9 w-9 items-center justify-center text-2xl md:hidden ${textColor}`}
@@ -203,6 +260,15 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
               </Link>
             ))}
           </div>
+
+          {/* 모바일 언어 선택 (넓은 화면에서는 헤더 오른쪽에 있음) */}
+          <LanguageSwitch
+            language={language}
+            groupLabel={t("language")}
+            className={`mt-4 flex items-center gap-2 border-t border-border pt-4 text-xs sm:hidden ${textColor}`}
+            separatorClassName={separatorColor}
+            inactiveClassName={subTextColor}
+          />
         </nav>
       )}
     </header>

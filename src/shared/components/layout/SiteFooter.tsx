@@ -1,32 +1,37 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 
-const footerMenus = [
-  {
-    title: "탐색",
-    links: [
-      { label: "사찰", href: "/temples" },
-      { label: "프로그램", href: "/programs" },
-      { label: "커뮤니티", href: "/community" },
-      { label: "공지사항", href: "/community/notices" },
-    ],
-  },
-  {
-    title: "지원",
-    links: [
-      { label: "자주 묻는 질문", href: "/community/faq" },
-      { label: "이용약관", href: "/terms" },
-      { label: "개인정보처리방침", href: "/privacy" },
-    ],
-  },
-  {
-    title: "회사",
-    links: [{ label: "너바나 소개", href: "/about" }],
-  },
-];
+export async function SiteFooter() {
+  const [language, t] = await Promise.all([getLocale(), getTranslations("SiteLayout.footer")]);
+  const footerMenus = [
+    {
+      title: t("explore"),
+      links: [
+        { label: t("temples"), href: "/temples" },
+        { label: t("programs"), href: "/programs" },
+        { label: t("community"), href: "/community" },
+        { label: t("notices"), href: "/community/notices" },
+      ],
+    },
+    {
+      title: t("support"),
+      links: [
+        { label: t("faq"), href: "/community/faq" },
+        { label: t("terms"), href: "/terms" },
+        { label: t("privacy"), href: "/privacy" },
+      ],
+    },
+    {
+      title: t("company"),
+      links: [{ label: t("about"), href: "/about" }],
+    },
+  ];
 
-export function SiteFooter() {
   return (
-    <footer className="bg-background px-4 pb-6 pt-12 sm:px-6 sm:pb-8 sm:pt-14 md:px-10 md:pt-16">
+    <footer
+      lang={language === "en" ? "en" : undefined}
+      className="bg-background px-4 pb-6 pt-12 sm:px-6 sm:pb-8 sm:pt-14 md:px-10 md:pt-16"
+    >
       <div className="mx-auto max-w-6xl">
         {/* 푸터 상단 */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-border pb-8 sm:grid-cols-4 sm:gap-8 sm:pb-10 md:pb-12">
@@ -37,9 +42,9 @@ export function SiteFooter() {
             </Link>
 
             <p className="mt-3 text-xs leading-6 text-muted sm:mt-4">
-              일상과 산사 사이,
+              {t("taglineLine1")}
               <br />
-              나를 위한 작은 여행.
+              {t("taglineLine2")}
             </p>
           </div>
 

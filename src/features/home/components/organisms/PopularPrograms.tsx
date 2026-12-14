@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Program } from "@/features/program/types/program";
+import { useLocale, useTranslations } from "next-intl";
+import type { Program, ProgramCategoryCode } from "@/features/program/types/program";
 import { buttonClassName, chipClassName } from "@/shared/components/ui/Button";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
 import { imageHoverZoomClassName } from "@/shared/components/ui/image-hover";
@@ -18,15 +19,20 @@ type PopularProgramsProps = {
 export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgramsProps) {
   // 분류를 바꿔 카드가 다시 그려져도 하트 상태가 유지되도록 여기서 기억합니다.
   const [favoriteUuids, setFavoriteUuids] = useState(() => new Set(favoriteProgramUuids));
-  const [selectedCategory, setSelectedCategory] = useState("전체");
+  const t = useTranslations("Home.programs");
+  const language = useLocale();
+  const tCategory = useTranslations("Common.programCategories");
+  const [selectedCategory, setSelectedCategory] = useState<ProgramCategoryCode | "ALL">("ALL");
 
-  // 분류 버튼은 받은 프로그램에 실제로 있는 분류만 보여 줍니다.
-  const categories = ["전체", ...new Set(programs.map((program) => program.category))];
+  // 분류 버튼은 받은 프로그램에 실제로 있는 분류만 보여 줍니다. (값은 분류 코드, 글자는 언어별)
+  const categories = ["ALL" as const, ...new Set(programs.map((program) => program.categoryCode))];
+  const categoryLabel = (code: ProgramCategoryCode | "ALL") =>
+    code === "ALL" ? t("all") : tCategory(code);
 
   const filteredPrograms =
-    selectedCategory === "전체"
+    selectedCategory === "ALL"
       ? programs
-      : programs.filter((program) => program.category === selectedCategory);
+      : programs.filter((program) => program.categoryCode === selectedCategory);
 
   return (
     <section className="bg-background px-4 py-14 sm:px-6 sm:py-16 md:px-10 md:py-20 lg:py-28">
@@ -39,19 +45,19 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
 
           <div className="mt-3 flex items-end justify-between gap-4">
             <h2 className="font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
-              지금 인기 있는 체험
+              {t("title")}
             </h2>
 
             <Link
               href="/programs"
               className="shrink-0 text-sm font-medium text-primary transition-all duration-200 hover:font-bold sm:text-base"
             >
-              모두 둘러보기 →
+              {t("viewAll")}
             </Link>
           </div>
 
           <p className="font-section-description mt-3 text-xs leading-6 text-muted sm:text-sm">
-            많은 이들이 찾는 특별한 사찰 체험을 만나보세요.
+            {t("description")}
           </p>
         </div>
 
@@ -65,7 +71,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
                 onClick={() => setSelectedCategory(category)}
                 className={chipClassName({ selected: selectedCategory === category })}
               >
-                {category}
+                {categoryLabel(category)}
               </button>
             ))}
           </div>
@@ -81,7 +87,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
               >
                 <Link
                   href={`/programs/${program.id}`}
-                  aria-label={`${program.name} 상세 페이지로 이동`}
+                  aria-label={t("detailLabel", { name: program.name })}
                   className="absolute inset-0 z-10"
                 />
                 {/* 프로그램 이미지 */}
@@ -108,7 +114,7 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
                   />
 
                   <span className="absolute left-3 top-3 rounded-full bg-background px-3 py-1 text-xs text-primary">
-                    {program.category}
+                    {categoryLabel(program.categoryCode)}
                   </span>
                 </div>
 
@@ -122,13 +128,13 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
 
                   <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                     <p className="font-semibold text-primary">
-                      {formatWon(program.adultPrice)}
-                      <span className="ml-1 text-xs font-normal text-muted">/ 1인</span>
+                      {formatWon(program.adultPrice, language)}
+                      <span className="ml-1 text-xs font-normal text-muted">{t("perPerson")}</span>
                     </p>
 
                     <Link
                       href={`/programs/${program.id}`}
-                      aria-label={`${program.name} 상세 페이지로 이동`}
+                      aria-label={t("detailLabel", { name: program.name })}
                       className={buttonClassName({ variant: "outline", size: "iconSm" })}
                     >
                       →
@@ -139,10 +145,8 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
             ))
           ) : (
             <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
-              <p className="text-lg font-semibold text-primary">준비 중인 프로그램입니다.</p>
-              <p className="mt-2 text-sm text-muted">
-                새로운 프로그램을 준비하고 있어요. 조금만 기다려 주세요.
-              </p>
+              <p className="text-lg font-semibold text-primary">{t("emptyTitle")}</p>
+              <p className="mt-2 text-sm text-muted">{t("emptyDescription")}</p>
             </div>
           )}
         </div>
