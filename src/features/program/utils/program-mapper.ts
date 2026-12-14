@@ -5,6 +5,7 @@ import type {
   ProgramSchedule,
   ProgramScheduleResponse,
   ProgramSummaryResponse,
+  ProgramTimetableItem,
   ScheduleAvailabilityResponse,
 } from "@/features/program/types/program";
 
@@ -29,6 +30,18 @@ function toGallery(detail?: ProgramDetailResponse): string[] {
   const representative = images.filter((image) => image.thumbnailed === true);
   const others = images.filter((image) => image.thumbnailed !== true);
   return [...representative, ...others].map((image) => image.mediaUrl);
+}
+
+/** 상세 일정표 → 화면 모양. 같은 날 안의 순서는 백엔드가 보낸 순서(시작 시각 순) 그대로 */
+function toTimetable(detail?: ProgramDetailResponse): ProgramTimetableItem[] {
+  const rows = (detail?.timetables ?? []).filter((row) => row?.title?.trim());
+  return rows.map((row, index) => ({
+    dayNo: row.dayNo,
+    sortOrder: index,
+    startTime: row.startTime ?? undefined,
+    endTime: row.endTime ?? undefined,
+    activity: row.title.trim(),
+  }));
 }
 
 /** 프로그램 화면에 쓰는 사찰 정보 (사찰 목록·상세 응답 모두 넣을 수 있음) */
@@ -72,8 +85,8 @@ export function toProgram(
     templePhone: temple?.contactNumber ?? "",
     description: detail?.description ?? "",
     rules: detail?.rules ?? "",
-    preparation: "",
-    timetable: [],
+    preparation: detail?.preparation?.trim() ?? "",
+    timetable: toTimetable(detail),
   };
 }
 

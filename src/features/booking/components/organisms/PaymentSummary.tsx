@@ -18,7 +18,7 @@ type PaymentSummaryProps = {
 /**
  * 결제 금액 및 결제 버튼 Organism
  * - 인원별 금액과 최종 결제 금액을 표시합니다.
- * - 카드 결제를 선택한 경우에만 버튼을 활성화합니다. (가상계좌는 준비 중)
+ * - 카드 결제를 선택한 경우에만 버튼을 활성화합니다.
  * - 예약 신청·결제 요청은 상위 Template이 합니다. 이 영역은 보여 주기만 합니다.
  */
 export default function PaymentSummary({
@@ -99,8 +99,10 @@ export default function PaymentSummary({
         </p>
       )}
 
-      <p className="mt-3 text-center text-xs text-muted">
-        결제하기를 누르면 결제를 기다리는 예약이 만들어지고, 결제창이 열려요.
+      <p className="mt-3 text-xs text-muted">
+        결제하기를 누르면
+        <br />
+        결제를 기다리는 예약이 만들어지고, 결제창이 열려요.
       </p>
     </section>
   );

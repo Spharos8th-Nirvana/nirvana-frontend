@@ -1,3 +1,5 @@
+import PageHeroBackground from "./PageHeroBackground";
+
 type PageHeroProps = {
   title: string;
   description: string;
@@ -17,9 +19,11 @@ export default function PageHero({
   return (
     <section
       data-page-hero
-      className="relative flex min-h-[400px] items-center justify-center bg-cover bg-center px-4"
-      style={{ backgroundImage: `url(${image})` }}
+      className="relative flex min-h-[400px] items-center justify-center overflow-hidden px-4"
     >
+      {/* 배경 사진: 스크롤하면 글자보다 천천히 움직임 (시차 스크롤) */}
+      <PageHeroBackground image={image} />
+
       {/* 배경 이미지 어둡게 처리 */}
       <div className="absolute inset-0 bg-black/40" />
 

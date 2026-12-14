@@ -38,7 +38,7 @@ function PostMessage({ message }: { message: string }) {
         editorialTypography
         title="커뮤니티"
         description="너바나에서 다양한 경험과 이야기를 나눠보세요."
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image="/images/hero/community.jpg"
       />
       <CommunityNavigation activePage="community" />
       <div className="mx-auto max-w-5xl px-6 py-20 text-center">
@@ -102,7 +102,7 @@ export default async function CommunityPostDetailPage({ params }: CommunityPostD
         editorialTypography
         title="커뮤니티"
         description="너바나에서 다양한 경험과 이야기를 나눠보세요."
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image="/images/hero/community.jpg"
       />
       <CommunityNavigation activePage="community" />
 

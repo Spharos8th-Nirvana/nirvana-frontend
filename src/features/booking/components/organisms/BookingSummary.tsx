@@ -8,7 +8,6 @@ type BookingSummaryProps = {
   canSubmit: boolean;
   /** 아직 채우지 않은 필수 항목 이름 */
   missingItems: string[];
-  submitted: boolean;
   onSubmit: () => void;
 };
 
@@ -17,7 +16,6 @@ export default function BookingSummary({
   selection,
   canSubmit,
   missingItems,
-  submitted,
   onSubmit,
 }: BookingSummaryProps) {
   const headcount = [
@@ -90,11 +88,7 @@ export default function BookingSummary({
         결제 정보 확인
       </Button>
       <div className="mt-3 text-xs" aria-live="polite">
-        {submitted ? (
-          <p className="rounded-md bg-subtle px-3 py-2 text-ink">
-            결제 확인 단계는 준비 중이에요. 입력한 정보는 저장되지 않았어요.
-          </p>
-        ) : canSubmit ? (
+        {canSubmit ? (
           <p className="text-muted">다음 단계에서 결제 내용을 확인합니다.</p>
         ) : (
           <p className="text-muted">

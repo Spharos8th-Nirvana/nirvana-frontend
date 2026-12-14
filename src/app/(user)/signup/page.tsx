@@ -13,7 +13,7 @@ export default function SignupPage() {
       <PageHero
         title="회원가입"
         description="NIRVANA 회원이 되어 고요한 사찰 체험을 예약해 보세요."
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image="/images/hero/auth.jpg"
       />
 
       <div className="mx-auto max-w-[560px] px-6 py-16 md:py-24">

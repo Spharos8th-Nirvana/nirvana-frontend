@@ -11,7 +11,7 @@ export default function TemplesTemplate(props: TemplesTemplateProps) {
       <PageHero
         title="사찰 찾기"
         description="지도에서 지역을 고르고, 마음에 드는 사찰을 찾아보세요."
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image="/images/hero/temple.jpg"
       />
 
       <div className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-10">

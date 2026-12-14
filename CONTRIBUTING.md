@@ -20,15 +20,15 @@
 
 ### 화면 영역과 폴더
 
-| 영역          | 주소            | 라우트 폴더                    | 기능 폴더                 |
-| ------------- | --------------- | ------------------------------ | ------------------------- |
-| 사용자        | `/...`          | `src/app/(user)/`              | `src/features/<feature>/` |
-| 플랫폼 관리자 | `/admin/...`    | `src/app/(admin)/admin/`       | `src/features/admin/`     |
-| 사찰 운영자   | `/operator/...` | `src/app/(operator)/operator/` | `src/features/operator/`  |
+| 영역   | 주소   | 라우트 폴더       | 기능 폴더                 |
+| ------ | ------ | ----------------- | ------------------------- |
+| 사용자 | `/...` | `src/app/(user)/` | `src/features/<feature>/` |
+
+- 플랫폼 관리자 화면은 `nirvana-frontend-admin`, 사찰 운영자 화면은 `nirvana-frontend-operator` 저장소에서 개발합니다.
 
 - 이름은 DB의 계정 구분(`USER` / `ADMIN` / `OPERATOR`)을 따릅니다.
 - 루트 레이아웃(`src/app/layout.tsx`)에는 모든 영역이 함께 쓰는 것(html·body·글꼴·전역 CSS)만 둡니다. 헤더·푸터 같은 영역별 화면은 각 영역의 `layout.tsx`에 둡니다.
-- 영역별 세부 규칙은 각 기능 폴더의 `README.md`를 확인합니다. 예: `src/features/admin/README.md`
+- 영역별 세부 규칙은 각 기능 폴더의 `README.md`를 확인합니다. 예: `src/features/booking/README.md`
 
 ### 커밋
 
@@ -43,7 +43,7 @@
 - 커밋할 파일은 하나씩 지정합니다. `git add .`은 사용하지 않습니다.
 
   ```bash
-  git add src/features/admin/components/organisms/AdminSidebar.tsx
+  git add src/features/booking/components/organisms/PaymentSummary.tsx
   git status   # 커밋할 파일만 올라갔는지 확인
   ```
 
