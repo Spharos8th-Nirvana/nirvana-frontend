@@ -7,23 +7,16 @@ type PaymentMethodSelectorProps = {
   onChange: (method: BookingPaymentMethod) => void;
 };
 
-// DDL에 정의된 결제수단만 제공합니다. 가상계좌는 결제 연결 전이라 고를 수 없게 둡니다.
+// 서비스에서 제공하는 결제수단은 카드뿐입니다.
 const paymentMethods: {
   value: BookingPaymentMethod;
   label: string;
   description: string;
-  disabled?: boolean;
 }[] = [
   {
     value: "CARD",
     label: "신용·체크카드",
     description: "토스페이먼츠 결제창에서 카드로 결제해요.",
-  },
-  {
-    value: "VIRTUAL_ACCOUNT",
-    label: "가상계좌 (준비 중)",
-    description: "가상계좌 결제는 준비 중이에요.",
-    disabled: true,
   },
 ];
 
@@ -52,12 +45,10 @@ export default function PaymentMethodSelector({ value, onChange }: PaymentMethod
           return (
             <label
               key={method.value}
-              className={`flex items-start gap-4 rounded-lg border p-5 transition-colors ${
-                method.disabled
-                  ? "cursor-not-allowed border-border bg-white opacity-60"
-                  : isSelected
-                    ? "cursor-pointer border-primary bg-subtle"
-                    : "cursor-pointer border-border bg-white hover:border-primary"
+              className={`flex cursor-pointer items-start gap-4 rounded-lg border p-5 transition-colors ${
+                isSelected
+                  ? "border-primary bg-subtle"
+                  : "border-border bg-white hover:border-primary"
               }`}
             >
               <input
@@ -65,7 +56,6 @@ export default function PaymentMethodSelector({ value, onChange }: PaymentMethod
                 name="booking-payment-method"
                 value={method.value}
                 checked={isSelected}
-                disabled={method.disabled}
                 onChange={() => onChange(method.value)}
                 className="mt-1 h-4 w-4 accent-primary"
               />
