@@ -9,7 +9,7 @@ type PassportStampItemProps = {
 
 /**
  * 스탬프 한 칸: 도장 그림(모양 그대로) + 사찰 이름 + 받은 날짜.
- * 받지 않은 곳은 회색 윤곽과 단서 한 줄입니다. 노트와 홈 패스포트 카드가 함께 씁니다.
+ * 받지 않은 곳은 회색 윤곽(사찰별 도안이 없으면 공통 점선 원)과 단서 한 줄입니다. 노트와 홈 패스포트 카드가 함께 씁니다.
  */
 export default function PassportStampItem({ item, imageSize }: PassportStampItemProps) {
   const isCollected = item.collectedDate !== null;
@@ -31,6 +31,13 @@ export default function PassportStampItem({ item, imageSize }: PassportStampItem
             width={imageSize}
             height={imageSize}
             className={`h-full w-full object-contain ${isCollected ? "" : "opacity-[0.16] brightness-0"}`}
+          />
+        )}
+        {/* 사찰별 도안이 없는 받지 않은 곳: 공통 회색 윤곽 */}
+        {!item.imageUrl && !isCollected && (
+          <span
+            aria-hidden="true"
+            className="h-[78%] w-[78%] rounded-full border-2 border-dashed border-ink/15"
           />
         )}
       </span>

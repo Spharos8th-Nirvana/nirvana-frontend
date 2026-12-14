@@ -4,27 +4,44 @@ import type { KoreaRegionGroup } from "@/shared/data/korea-map";
 /** 패스포트 지역 묶음 (공통 지도 데이터의 7개 묶음과 같음) */
 export type PassportRegionGroup = KoreaRegionGroup;
 
-/**
- * 받은 스탬프 한 장. DB nirvana_passport_query.stampCards 모양을 따릅니다.
- * 응답 모양은 API 연결 때 다시 확인합니다.
- */
+/** 받은 스탬프 한 장 API 응답. GET /api/v1/passports/me/stamps (program-temple). 이름·그림은 발급 당시 도안 그대로 */
+export type StampResponse = {
+  stampUuid: string;
+  templeUuid: string;
+  /** 발급 당시 도안 이름 */
+  templateName: string;
+  /** 도안 그림 파일 (media 서비스) */
+  mediaUuid: string;
+  /** 받은 순간. UTC + 오프셋(Z) 형식 */
+  issuedAt: string;
+};
+
+/** 화면에서 쓰는 받은 스탬프 한 장 (API 응답 + 사찰 이름·그림 주소) */
 export type StampCard = {
   stampUuid: string;
   templeUuid: string;
   templeName: string;
   /** 발급 당시 도안 이름 */
   templateName: string;
-  /** 도안 이미지. 없으면 null */
+  /** 도안 그림 주소. 만들 수 없으면 null */
   thumbnailUrl: string | null;
-  /** 스탬프를 받은 예약. 없으면 null */
-  bookingUuid: string | null;
   /** 받은 순간. UTC + 오프셋(Z) 형식 (팀 시간 기준) */
   issuedAt: string;
 };
 
+/** 패스포트를 만들 때 페이지가 넘겨 주는 사찰 정보 (공개 사찰 목록 GET /api/v1/temples 의 일부) */
+export type PassportTempleSource = {
+  templeUuid: string;
+  name: string;
+  /** 시·도 코드 (regions.code) */
+  region: string;
+  latitude?: number | null;
+  longitude?: number | null;
+};
+
 /**
  * 패스포트에 보이는 사찰 한 곳 (받지 않은 사찰 포함).
- * DB catalog_query.temples의 일부. stampCards에는 지역이 없어서 사찰 정보와 함께 받는다고 봅니다. [백엔드 확인]
+ * 스탬프 응답에는 지역·위치가 없어서 공개 사찰 목록과 합칩니다.
  */
 export type PassportTemple = {
   templeUuid: string;
@@ -33,9 +50,9 @@ export type PassportTemple = {
   regionCode: string;
   latitude: number | null;
   longitude: number | null;
-  /** 이 사찰의 지금 스탬프 도안 그림. 받지 않은 곳은 회색 윤곽으로 보여 줍니다. 없으면 null [백엔드 확인] */
+  /** 받지 않은 곳에 보여 줄 사찰별 도안 그림. 사찰별 도안 API가 없어 지금은 null (공통 윤곽) [백엔드 확인] */
   stampImageUrl: string | null;
-  /** 아직 받지 않은 곳에 보여 줄 단서 한 줄. DB에 칸이 없어 임시입니다. 없으면 null [기획·백엔드 확인] */
+  /** 아직 받지 않은 곳에 보여 줄 단서 한 줄. DB에 칸이 없어 지금은 null [기획·백엔드 확인] */
   clue: string | null;
 };
 
