@@ -2,7 +2,7 @@ import { HeroSection } from "@/features/home/components/organisms/HeroSection";
 import { PopularPrograms } from "@/features/home/components/organisms/PopularPrograms";
 import { RecommendedTemples } from "@/features/home/components/organisms/RecommendedTemples";
 import { CalmJourneyExperiences } from "@/features/home/components/organisms/CalmJourneyExperiences";
-import { CommunityStories } from "@/features/home/components/organisms/CommunityStories";
+import { CommunityPostcards } from "@/features/home/components/organisms/CommunityPostcards";
 import { GrainInterlude } from "@/features/home/components/organisms/SectionInterlude";
 import { NoticeEvents } from "@/features/home/components/organisms/NoticeEvents";
 import { getMyAccount } from "@/features/auth/api/login-api";
@@ -134,7 +134,7 @@ export default async function HomePage() {
       <CalmJourneyExperiences firstSceneThreshold={0.45} compactIntro />
       <PopularPrograms programs={programs} favoriteProgramUuids={favoriteProgramUuids} />
       <GrainInterlude compactCopy />
-      <CommunityStories posts={stories} />
+      <CommunityPostcards posts={stories} />
       <NoticeEvents notices={notices} />
       {passportPeek && <HomePassportPeek peek={passportPeek} />}
     </main>

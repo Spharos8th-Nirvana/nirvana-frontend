@@ -1,43 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CommentIcon, HeartIcon } from "@/features/community/components/atoms/CommunityIcons";
+import type { CommunityPostSummary } from "@/features/community/types/community";
+import { isMediaCdnImage } from "@/features/temple/utils/media-cdn";
+import { formatDate } from "@/shared/utils/format-date";
 import styles from "./CommunityPostcards.module.css";
 
-/** 예시 글. 커뮤니티 API를 붙이면 최근 글로 바꿉니다. */
-const stories = [
-  {
-    id: 1,
-    category: "사찰음식",
-    date: "12.10",
-    author: "산들바람",
-    title: "스님이 차려 주신 아침, 동도사 사찰음식",
-    description: "정갈하고 담백한 음식과 함께 마음까지 편안해지는 아침을 경험했어요.",
-    photo: "/images/home/calm-journey/temple-food.png",
-    tilt: "left",
-    tone: "green",
-  },
-  {
-    id: 2,
-    category: "여행 후기",
-    date: "12.09",
-    author: "새벽길",
-    title: "새벽 예불이 있는 불국사",
-    description: "고요한 새벽 사찰에서 예불에 참여하며 특별한 시간을 보냈습니다.",
-    photo: "/images/home/hero/autumn-temple.jpg",
-    tilt: "right",
-    tone: "sky",
-  },
-  {
-    id: 3,
-    category: "체험 후기",
-    date: "12.08",
-    author: "솔향기",
-    title: "해인사 템플스테이에서의 하루",
-    description: "가야산의 자연 속에서 온전히 나에게 집중할 수 있었던 시간이었어요.",
-    photo: "/images/home/hero/temple-stay.webp",
-    tilt: "slight",
-    tone: "ochre",
-  },
+/** 엽서 꾸밈: 놓인 순서대로 기울기와 우표 색을 돌려 씁니다. (글 내용과는 상관없는 장식) */
+const postcardLooks = [
+  { tilt: "left", tone: "green" },
+  { tilt: "right", tone: "sky" },
+  { tilt: "slight", tone: "ochre" },
 ] as const;
+
+type CommunityPostcardsProps = {
+  /** 좋아요순 커뮤니티 글. null이면 불러오지 못한 것 */
+  posts: CommunityPostSummary[] | null;
+};
 
 /** 우표에 인쇄할 분류 아이콘 (선 그림) */
 function StampIcon({ tone }: { tone: "green" | "sky" | "ochre" }) {
@@ -81,8 +60,8 @@ function StampIcon({ tone }: { tone: "green" | "sky" | "ochre" }) {
   );
 }
 
-/** 소인: 원 안에 날짜, 오른쪽으로 물결 줄 */
-function Postmark({ date }: { date: string }) {
+/** 소인: 원 안에 날짜(월.일)와 연도, 오른쪽으로 물결 줄 */
+function Postmark({ year, date }: { year: string; date: string }) {
   return (
     <span aria-hidden="true" className={styles.postmark}>
       <svg viewBox="0 0 100 58" fill="none" stroke="currentColor">
@@ -119,7 +98,7 @@ function Postmark({ date }: { date: string }) {
           stroke="none"
           letterSpacing="0.6"
         >
-          2026
+          {year}
         </text>
         {[14, 22, 30, 38, 46].map((y) => (
           <path
@@ -138,7 +117,7 @@ function Postmark({ date }: { date: string }) {
  * 홈 커뮤니티 '엽서 벽': 사진엽서처럼 왼쪽엔 글의 사진, 오른쪽엔 우표·소인과 글.
  * 엽서 전체가 글 상세 링크이고, 마우스를 올리면 반듯하게 펴지며 살짝 떠오릅니다.
  */
-export function CommunityPostcards() {
+export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
   return (
     <section className="bg-background px-4 py-14 sm:px-6 sm:py-16 md:px-10 md:py-20 lg:py-28">
       <div className="mx-auto max-w-6xl">
@@ -168,62 +147,94 @@ export function CommunityPostcards() {
           </div>
         </div>
 
-        {/* 엽서 벽 */}
-        <ul aria-label="커뮤니티 최근 글" className={`${styles.wall} mt-6 sm:mt-12 lg:mt-14`}>
-          {stories.map((story) => (
-            <li key={story.id} className={styles.item} data-tilt={story.tilt}>
-              <span aria-hidden="true" className={styles.lift} />
-              <article className={styles.postcard}>
-                <span aria-hidden="true" className={styles.tape} />
+        {/* 글을 못 불러왔거나 아직 없을 때 */}
+        {(!posts || posts.length === 0) && (
+          <p className="mt-8 rounded-3xl bg-white px-5 py-10 text-center text-sm text-muted sm:mt-10 lg:mt-12">
+            {posts ? "아직 남겨진 이야기가 없어요." : "이야기를 불러오지 못했어요. 잠시 후 다시 확인해 주세요."}
+          </p>
+        )}
 
-                {/* 왼쪽: 글의 사진 (종이에 인쇄된 느낌) */}
-                <div className={styles.photo}>
-                  <Image
-                    src={story.photo}
-                    alt=""
-                    fill
-                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
-                    className="object-cover"
-                  />
-                </div>
+        {/* 엽서 벽: 좋아요가 많은 글 */}
+        {posts && posts.length > 0 && (
+          <ul aria-label="커뮤니티 인기 글" className={`${styles.wall} mt-6 sm:mt-12 lg:mt-14`}>
+            {posts.map((post, index) => {
+              const look = postcardLooks[index % postcardLooks.length];
+              // 게시일(한국 시간) "2026.12.10" → 소인에는 연도와 "12.10"
+              const [year, month, day] = formatDate(post.publishedAt).split(".");
 
-                {/* 오른쪽: 우표 · 소인 · 글 */}
-                <div className={styles.content}>
-                  <span className={styles.stampWrap}>
-                    <span className={styles.stamp}>
-                      <span className={styles.stampPrint} data-tone={story.tone}>
-                        <small>대한민국</small>
-                        <StampIcon tone={story.tone} />
-                        <strong>{story.category}</strong>
+              return (
+                <li key={post.postUuid} className={styles.item} data-tilt={look.tilt}>
+                  <span aria-hidden="true" className={styles.lift} />
+                  <article className={styles.postcard}>
+                    <span aria-hidden="true" className={styles.tape} />
+
+                    {/* 왼쪽: 글의 대표 사진 (종이에 인쇄된 느낌). 없으면 빈 종이 */}
+                    <div className={styles.photo}>
+                      {post.thumbnailUrl && isMediaCdnImage(post.thumbnailUrl) ? (
+                        <Image
+                          src={post.thumbnailUrl}
+                          alt=""
+                          fill
+                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-full items-center justify-center bg-subtle font-serif text-[10px] tracking-[0.2em] text-muted">
+                          NIRVANA
+                        </span>
+                      )}
+                    </div>
+
+                    {/* 오른쪽: 우표 · 소인 · 글 */}
+                    <div className={styles.content}>
+                      <span className={styles.stampWrap}>
+                        <span className={styles.stamp}>
+                          <span className={styles.stampPrint} data-tone={look.tone}>
+                            <small>대한민국</small>
+                            <StampIcon tone={look.tone} />
+                            <strong>{post.categoryName ?? "이야기"}</strong>
+                          </span>
+                        </span>
                       </span>
-                    </span>
-                  </span>
-                  <Postmark date={story.date} />
+                      <Postmark year={year} date={`${month}.${day}`} />
 
-                  <p aria-hidden="true" className={styles.printed}>
-                    POST CARD
-                  </p>
-                  <h3 className="mt-[3.1rem] font-section-title text-base leading-6 break-keep text-primary sm:text-[1.0625rem]">
-                    <Link
-                      href={`/community/${story.id}`}
-                      className="outline-none after:absolute after:inset-0"
-                    >
-                      {story.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-1.5 line-clamp-3 font-section-description text-xs leading-5 break-keep text-ink-nav">
-                    {story.description}
-                  </p>
+                      <p aria-hidden="true" className={styles.printed}>
+                        POST CARD
+                      </p>
+                      <h3 className="mt-[3.1rem] line-clamp-3 font-section-title text-base leading-6 break-keep text-primary sm:text-[1.0625rem]">
+                        <Link
+                          href={`/community/${encodeURIComponent(post.postUuid)}`}
+                          className="outline-none after:absolute after:inset-0"
+                        >
+                          {post.title}
+                        </Link>
+                      </h3>
+                      {/* 목록 API에는 본문 요약이 없어서, 게시일과 댓글·좋아요 수를 적습니다. */}
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs leading-5 text-ink-nav tabular-nums">
+                        <time dateTime={post.publishedAt}>{`${year}.${month}.${day}`}</time>
+                        <span className="inline-flex items-center gap-1">
+                          <CommentIcon size={13} />
+                          <span className="sr-only">댓글</span>
+                          {post.commentCount}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <HeartIcon size={13} />
+                          <span className="sr-only">좋아요</span>
+                          {post.likeCount}
+                        </span>
+                      </p>
 
-                  <p className={styles.from}>
-                    <span className="text-[10px] text-muted">from.</span>
-                    <span className="text-xs font-medium text-ink-control">{story.author}</span>
-                  </p>
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
+                      <p className={styles.from}>
+                        <span className="text-[10px] text-muted">from.</span>
+                        <span className="truncate text-xs font-medium text-ink-control">{post.authorName}</span>
+                      </p>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </section>
   );
