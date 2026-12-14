@@ -56,7 +56,7 @@ function NoticeHero({ activePage }: { activePage: NoticeOrigin["activePage"] }) 
         editorialTypography
         title="공지사항"
         description="너바나의 새로운 소식과 중요한 안내를 확인하세요."
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image="/images/hero/community.jpg"
       />
       <CommunityNavigation activePage={activePage} />
     </>

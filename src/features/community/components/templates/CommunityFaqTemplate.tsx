@@ -14,7 +14,7 @@ export default function CommunityFaqTemplate({ faqs }: CommunityFaqTemplateProps
       <PageHero
         title="자주 묻는 질문"
         description="템플스테이를 준비하며 궁금한 점을 모았어요."
-        image="https://www.bulkwang.co.kr/news/photo/202209/37881_20706_4159.jpg"
+        image="/images/hero/community.jpg"
       />
 
       <CommunityNavigation activePage="faq" />
