@@ -263,6 +263,7 @@
       "panelWhen": "날짜 선택",
       "panelWho": "인원 선택",
       "clearRegions": "선택 지우기",
+      "clearDate": "날짜 지우기",
       "regionHint": "여러 지역을 고를 수 있고, 검색어와 함께 찾을 수 있어요.",
       "peopleTitle": "인원",
       "peopleHint": "함께 체험할 사람 수",

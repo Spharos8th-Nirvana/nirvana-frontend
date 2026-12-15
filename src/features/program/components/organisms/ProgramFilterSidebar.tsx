@@ -27,8 +27,8 @@ function toggleValue<T extends string>(values: T[], value: T): T[] {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 }
 
-const groupClassName = "border-b border-primary/10 pb-6 last:border-b-0 last:pb-0";
-const groupTitleClassName = "mb-4 font-section-description text-sm font-semibold text-primary";
+const groupClassName = "border-b border-primary/10 pb-5 last:border-b-0 last:pb-0 md:pb-6";
+const groupTitleClassName = "mb-3 font-section-description text-sm font-semibold text-primary";
 const optionClassName =
   "flex cursor-pointer items-center gap-2.5 text-[15px] text-ink transition-colors hover:text-primary";
 const checkboxClassName = "size-4 shrink-0 cursor-pointer accent-primary";
@@ -119,11 +119,12 @@ export default function ProgramFilterSidebar({ filters: initial }: ProgramFilter
 
       <div
         id={panelId}
-        className={`${mobileOpen ? "mt-2 flex" : "hidden"} flex-col gap-6 rounded-2xl bg-subtle p-6 md:mt-0 md:flex`}
+        className={`${mobileOpen ? "mt-2 flex" : "hidden"} flex-col gap-5 rounded-2xl bg-subtle p-5 md:mt-0 md:flex md:gap-6 md:p-6`}
       >
         <fieldset className={groupClassName}>
           <legend className={groupTitleClassName}>{t("category")}</legend>
-          <div className="flex flex-col gap-3.5">
+          {/* 모바일은 2열로 줄여 필터 패널이 너무 길어지지 않게 합니다. */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 md:flex md:flex-col md:gap-3.5">
             {categoryOptions.map((option) => (
               <label key={option.value} className={optionClassName}>
                 <input
@@ -142,7 +143,7 @@ export default function ProgramFilterSidebar({ filters: initial }: ProgramFilter
 
         <fieldset className={groupClassName}>
           <legend className={groupTitleClassName}>{t("schedule")}</legend>
-          <div className="flex flex-col gap-3.5">
+          <div className="flex flex-wrap gap-x-5 gap-y-3 md:flex-col md:gap-3.5">
             {scheduleOptions.map((option) => (
               <label key={option.value} className={`${optionClassName} items-start`}>
                 <input
@@ -156,7 +157,7 @@ export default function ProgramFilterSidebar({ filters: initial }: ProgramFilter
                 <span>
                   <span className="block">{t(`scheduleOptions.${option.key}.label`)}</span>
                   {option.key !== "all" && (
-                    <span className="mt-0.5 block text-xs leading-5 text-muted">
+                    <span className="mt-0.5 hidden text-xs leading-5 text-muted md:block">
                       {t(`scheduleOptions.${option.key}.hint`)}
                     </span>
                   )}
@@ -177,7 +178,7 @@ export default function ProgramFilterSidebar({ filters: initial }: ProgramFilter
 
         <fieldset className={groupClassName}>
           <legend className={groupTitleClassName}>{t("region")}</legend>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3.5">
+          <div className="grid grid-cols-3 gap-x-3 gap-y-3 md:grid-cols-2 md:gap-x-4 md:gap-y-3.5">
             {regionGroupOptions.map((region) => (
               <label key={region} className={optionClassName}>
                 <input

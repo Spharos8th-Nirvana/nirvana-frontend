@@ -263,6 +263,7 @@
       "panelWhen": "Choose a date",
       "panelWho": "Choose guests",
       "clearRegions": "Clear",
+      "clearDate": "Clear date",
       "regionHint": "Pick one or more regions, with or without a search term.",
       "peopleTitle": "Guests",
       "peopleHint": "Number of people joining",

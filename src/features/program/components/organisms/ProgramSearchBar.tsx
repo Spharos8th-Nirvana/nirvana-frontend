@@ -38,7 +38,15 @@ const segmentLabelClassName = "block text-[11px] font-semibold tracking-wide tex
 const segmentValueClassName =
   "mt-0.5 block w-full min-w-0 truncate bg-transparent text-sm text-ink outline-none placeholder:text-muted";
 /** 칸을 옮길 때 상자가 미끄러지는 속도. 눈으로 따라갈 수 있게 조금 여유 있게 둡니다. */
-const panelClassName = `absolute inset-x-0 top-full z-30 mt-3 rounded-3xl border border-border bg-white p-6 shadow-[0_16px_40px_rgba(23,63,53,0.16)] transition-[opacity,scale,translate] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] starting:scale-[0.97] starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:scale-100`;
+const panelClassName = `relative z-30 mt-1 rounded-3xl border border-border bg-white p-6 shadow-[0_16px_40px_rgba(23,63,53,0.16)] transition-[opacity,scale,translate] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] starting:scale-[0.97] starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:scale-100 md:absolute md:inset-x-0 md:top-full md:mt-3`;
+/**
+ * 휴대폰(한 줄에 한 칸)에서는 패널을 누른 칸 바로 아래에 끼워 넣습니다(order). 넓은 화면은 원래 순서 그대로.
+ */
+const mobileOrderClassNames = {
+  where: { segment: "order-1", panel: "order-2" },
+  when: { segment: "order-3", panel: "order-4" },
+  who: { segment: "order-5", panel: "order-6" },
+} as const satisfies Record<Segment, { segment: string; panel: string }>;
 /** 칸별 패널 이름 (messages의 Programs.search 키) */
 const panelLabelKeys = {
   where: "panelWhere",
@@ -194,7 +202,10 @@ export default function ProgramSearchBar({
           current ? "bg-subtle" : "bg-white"
         }`}
       >
-        <label htmlFor={id("keyword")} className={segmentClassName("where")}>
+        <label
+          htmlFor={id("keyword")}
+          className={`${segmentClassName("where")} ${mobileOrderClassNames.where.segment} md:order-none`}
+        >
           <span className={segmentLabelClassName}>{t("where")}</span>
           <input
             ref={placement === "floating" ? floatingKeywordRef : undefined}
@@ -214,7 +225,7 @@ export default function ProgramSearchBar({
           onClick={() => setActive(current === "when" ? null : "when")}
           aria-expanded={current === "when"}
           aria-controls={id("panel")}
-          className={`${segmentClassName("when")} ${dividerClassName} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+          className={`${segmentClassName("when")} ${dividerClassName} ${mobileOrderClassNames.when.segment} md:order-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
         >
           <span className={segmentLabelClassName}>{t("when")}</span>
           <span className={`${segmentValueClassName} ${dateText ? "" : "text-muted"}`}>
@@ -227,7 +238,7 @@ export default function ProgramSearchBar({
           onClick={() => setActive(current === "who" ? null : "who")}
           aria-expanded={current === "who"}
           aria-controls={id("panel")}
-          className={`${segmentClassName("who")} ${dividerClassName} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:col-span-2 md:pr-32`}
+          className={`${segmentClassName("who")} ${dividerClassName} ${mobileOrderClassNames.who.segment} md:order-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:col-span-2 md:pr-32`}
         >
           <span className={segmentLabelClassName}>{t("who")}</span>
           <span className={`${segmentValueClassName} ${peopleText ? "" : "text-muted"}`}>
@@ -239,7 +250,7 @@ export default function ProgramSearchBar({
           넓은 화면: 버튼은 누구와 칸 오른쪽 안에 올립니다(칸을 고르면 흰 박스가 버튼까지 감쌈).
           버튼 폭은 늘 같게 두고 clip-path로 둥근 돋보기만 보이다가, 칸을 고르면 왼쪽으로 펼쳐지며 "검색" 글자가 나타납니다.
         */}
-        <div className="p-1 md:absolute md:top-1/2 md:right-3 md:h-12 md:w-28 md:-translate-y-1/2 md:p-0">
+        <div className="order-7 p-1 md:absolute md:top-1/2 md:order-none md:right-3 md:h-12 md:w-28 md:-translate-y-1/2 md:p-0">
           <button
             type="submit"
             aria-label={t("submitLabel")}
@@ -270,7 +281,7 @@ export default function ProgramSearchBar({
             id={id("panel")}
             role="group"
             aria-label={t(panelLabelKeys[current])}
-            className={`${panelClassName} md:right-auto md:w-[24rem] ${
+            className={`${panelClassName} ${mobileOrderClassNames[current].panel} md:order-none md:right-auto md:w-[24rem] ${
               panelPositionClassNames[current]
             }`}
           >
@@ -308,14 +319,27 @@ export default function ProgramSearchBar({
                   <p className="mt-4 text-xs text-muted">{t("regionHint")}</p>
                 </>
               ) : current === "when" ? (
-                <SearchDateCalendar
-                  value={date}
-                  onChange={(nextDate) => {
-                    // 날짜를 고르면 다음 칸(누구와)으로 넘어갑니다.
-                    setDate(nextDate);
-                    setActive("who");
-                  }}
-                />
+                <>
+                  {date && (
+                    <div className="mb-3 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setDate("")}
+                        className={textButtonClassName({ small: true })}
+                      >
+                        {t("clearDate")}
+                      </button>
+                    </div>
+                  )}
+                  <SearchDateCalendar
+                    value={date}
+                    onChange={(nextDate) => {
+                      // 날짜를 고르면 다음 칸(누구와)으로 넘어갑니다.
+                      setDate(nextDate);
+                      setActive("who");
+                    }}
+                  />
+                </>
               ) : (
                 <div className="flex items-center justify-between gap-4">
                   <div>
