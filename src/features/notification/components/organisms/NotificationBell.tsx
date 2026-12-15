@@ -5,12 +5,10 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { buttonClassName, textButtonClassName } from "@/shared/components/ui/Button";
-import {
-  getRecentNotificationsAction,
-  getUnreadNotificationCountAction,
-} from "@/actions/notification";
+import { getRecentNotificationsAction } from "@/actions/notification";
 import NotificationRow from "@/features/notification/components/molecules/NotificationRow";
 import { useNotificationActions } from "@/features/notification/hooks/useNotificationActions";
+import { useUnreadNotificationCount } from "@/features/notification/hooks/useUnreadNotificationCount";
 import {
   NOTIFICATIONS_CHANGED_EVENT,
   type NotificationItem,
@@ -19,7 +17,7 @@ import {
 /**
  * 헤더 알림 버튼: 안 읽은 수 + 누르면 최근 알림 창 (페이지 이동 없음).
  * 창은 헤더 밖(body)에 그려서, 휴대폰에서는 아래에서 올라온 창으로, 넓은 화면에서는 헤더 오른쪽 아래에 붙여 보여 줍니다.
- * 숫자는 페이지를 옮기거나 알림을 읽으면 다시 불러옵니다. (실시간은 아님)
+ * 숫자는 NotificationCountProvider가 불러온 값을 함께 씁니다. (휴대폰 메뉴 숫자와 같은 값)
  */
 export default function NotificationBell() {
   const pathname = usePathname();
@@ -27,7 +25,7 @@ export default function NotificationBell() {
   const titleId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [unreadCount, setUnreadCount] = useState<number | null>(null);
+  const { unreadCount } = useUnreadNotificationCount();
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   // 창을 연 주소. 다른 주소로 옮기면 저절로 닫힌 것으로 봅니다.
@@ -40,9 +38,6 @@ export default function NotificationBell() {
   }, []);
   const { open, readAll, message, openingUuid, isPending } = useNotificationActions(() => close());
 
-  const loadCount = useCallback(() => {
-    void getUnreadNotificationCountAction().then(setUnreadCount);
-  }, []);
   const loadList = useCallback(() => {
     void getRecentNotificationsAction().then((items) => {
       setNotifications(items ?? []);
@@ -50,20 +45,14 @@ export default function NotificationBell() {
     });
   }, []);
 
-  // 페이지를 옮길 때마다 숫자를 다시 불러옵니다.
-  useEffect(() => {
-    loadCount();
-  }, [loadCount, pathname]);
-
-  // 알림을 읽으면 숫자와 (열려 있으면) 목록을 다시 불러옵니다.
+  // 알림을 읽으면 (열려 있을 때) 목록을 다시 불러옵니다. 숫자는 NotificationCountProvider가 다시 불러옵니다.
   useEffect(() => {
     const reload = () => {
-      loadCount();
       if (isOpen) loadList();
     };
     window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, reload);
     return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, reload);
-  }, [isOpen, loadCount, loadList]);
+  }, [isOpen, loadList]);
 
   // 열려 있을 때: 창 밖을 누르거나 Esc를 누르면 닫습니다. 열리면 창으로 초점을 옮깁니다.
   useEffect(() => {

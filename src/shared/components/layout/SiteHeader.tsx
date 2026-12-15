@@ -69,9 +69,18 @@ type SiteHeaderProps = {
   isLoggedIn: boolean;
   /** 로그인했을 때 마이페이지 왼쪽에 넣을 알림 버튼. 레이아웃(app)이 넘깁니다. */
   notificationSlot?: ReactNode;
+  /** 휴대폰 메뉴(☰) 버튼 위에 붙일 안 읽은 알림 수. 레이아웃(app)이 넘깁니다. */
+  notificationMenuBadgeSlot?: ReactNode;
+  /** 휴대폰 메뉴 안에 넣을 '알림' 항목. 레이아웃(app)이 넘깁니다. */
+  notificationMenuItemSlot?: ReactNode;
 };
 
-export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
+export function SiteHeader({
+  isLoggedIn,
+  notificationSlot,
+  notificationMenuBadgeSlot,
+  notificationMenuItemSlot,
+}: SiteHeaderProps) {
   const language = useLocale();
   const t = useTranslations("SiteLayout");
   const pathname = usePathname();
@@ -199,9 +208,10 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
           {/* 로그인 전: 로그인 / 로그인 후: 마이페이지·로그아웃 */}
           {isLoggedIn ? (
             <>
-              {/* 알림 버튼 안 문구는 아직 한국어만 있습니다. */}
+              {/* 알림 버튼 안 문구는 아직 한국어만 있습니다.
+                  휴대폰(sm 미만)에서는 숨기고, 메뉴(☰) 위 숫자와 메뉴 안 '알림'으로 보여 줍니다. */}
               {notificationSlot && (
-                <div lang="ko" className={textColor}>
+                <div lang="ko" className={`hidden sm:block ${textColor}`}>
                   {notificationSlot}
                 </div>
               )}
@@ -238,9 +248,13 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
             aria-label={isMenuOpen ? t("closeMenu") : t("openMenu")}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
-            className={`flex h-9 w-9 items-center justify-center text-2xl md:hidden ${textColor}`}
+            className={`relative flex h-9 w-9 items-center justify-center text-2xl md:hidden ${textColor}`}
           >
             {isMenuOpen ? "×" : "☰"}
+            {/* 휴대폰에서 메뉴가 닫혀 있을 때 안 읽은 알림 수 */}
+            {isLoggedIn && !isMenuOpen && (
+              <span className="sm:hidden">{notificationMenuBadgeSlot}</span>
+            )}
           </button>
         </div>
       </div>
@@ -261,37 +275,46 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
               </Link>
             ))}
 
-            {/* 휴대폰(sm 미만)에서는 헤더의 마이페이지·로그아웃이 숨겨지므로 메뉴에 넣습니다. */}
+            {/* 휴대폰(sm 미만)에서는 헤더의 알림 버튼이 숨겨지므로 메뉴에 넣습니다. */}
+            {isLoggedIn && notificationMenuItemSlot && (
+              <div lang="ko" onClick={() => setIsMenuOpen(false)} className="sm:hidden">
+                {notificationMenuItemSlot}
+              </div>
+            )}
+
+            {/* 휴대폰(sm 미만)에서는 헤더의 마이페이지가 숨겨지므로 메뉴에 넣습니다. */}
             {isLoggedIn && (
-              <>
-                <Link
-                  href="/mypage"
-                  aria-current={pathname.startsWith("/mypage") ? "page" : undefined}
-                  onClick={() => setIsMenuOpen(false)}
-                  className={`text-sm font-medium transition-all hover:font-bold sm:hidden ${pathname.startsWith("/mypage") ? "underline underline-offset-4" : ""} ${textColor}`}
-                >
-                  {t("myPage")}
-                </Link>
-                <form action={logoutAction} className="sm:hidden">
-                  <button
-                    type="submit"
-                    className={`cursor-pointer text-sm font-medium transition-all hover:font-bold ${subTextColor}`}
-                  >
-                    {t("logout")}
-                  </button>
-                </form>
-              </>
+              <Link
+                href="/mypage"
+                aria-current={pathname.startsWith("/mypage") ? "page" : undefined}
+                onClick={() => setIsMenuOpen(false)}
+                className={`text-sm font-medium transition-all hover:font-bold sm:hidden ${pathname.startsWith("/mypage") ? "underline underline-offset-4" : ""} ${textColor}`}
+              >
+                {t("myPage")}
+              </Link>
             )}
           </div>
 
-          {/* 모바일 언어 선택 (넓은 화면에서는 헤더 오른쪽에 있음) */}
-          <LanguageSwitch
-            language={language}
-            groupLabel={t("language")}
-            className={`mt-4 flex items-center gap-2 border-t border-border pt-4 text-xs sm:hidden ${textColor}`}
-            separatorClassName={separatorColor}
-            inactiveClassName={subTextColor}
-          />
+          {/* 모바일 맨 아래 줄: 왼쪽 언어 선택, 오른쪽 로그아웃 (넓은 화면에서는 둘 다 헤더 오른쪽에 있음) */}
+          <div className="mt-4 flex items-center justify-between border-t border-border pt-4 sm:hidden">
+            <LanguageSwitch
+              language={language}
+              groupLabel={t("language")}
+              className={`flex items-center gap-2 text-xs ${textColor}`}
+              separatorClassName={separatorColor}
+              inactiveClassName={subTextColor}
+            />
+            {isLoggedIn && (
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className={`cursor-pointer text-xs transition-all hover:font-bold ${subTextColor}`}
+                >
+                  {t("logout")}
+                </button>
+              </form>
+            )}
+          </div>
         </nav>
       )}
     </header>
