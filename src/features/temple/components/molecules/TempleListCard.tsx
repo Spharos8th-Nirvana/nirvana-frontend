@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import FavoriteButton from "@/shared/components/ui/FavoriteButton";
@@ -24,10 +25,13 @@ export default function TempleListCard({ temple }: TempleListCardProps) {
       <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-transparent bg-white transition-[box-shadow,border-color] duration-200 ease-out group-hover:border-border group-hover:shadow-[0_14px_36px_rgba(23,45,34,0.10)] group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:outline-offset-2 group-has-[a:focus-visible]:outline-primary motion-reduce:transition-none">
         <div className="relative aspect-[3/2] overflow-hidden bg-subtle">
           {temple.thumbnailUrl ? (
-            <div
-              aria-hidden="true"
-              className={`absolute inset-0 bg-cover bg-center ${imageHoverZoomClassName}`}
-              style={{ backgroundImage: `url("${temple.thumbnailUrl}")` }}
+            // 원본 사진 대신 카드 크기에 맞게 줄인 사진을 받고, 화면에 가까워질 때 불러옵니다.
+            <Image
+              src={temple.thumbnailUrl}
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw"
+              className={`object-cover ${imageHoverZoomClassName}`}
             />
           ) : (
             <span

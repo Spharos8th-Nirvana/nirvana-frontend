@@ -37,6 +37,7 @@ export async function serverApiCursorAll<T>(
   path: string,
   query: URLSearchParams,
   maxRequests: number,
+  options: ServerApiDataOptions = {},
 ): Promise<{ items: T[]; complete: boolean }> {
   const items: T[] = [];
   let cursor: string | null = null;
@@ -46,7 +47,10 @@ export async function serverApiCursorAll<T>(
     if (cursor) {
       requestQuery.set("cursor", cursor);
     }
-    const page = await serverApiData<CursorOrPageResponse<T>>(`${path}?${requestQuery.toString()}`);
+    const page = await serverApiData<CursorOrPageResponse<T>>(
+      `${path}?${requestQuery.toString()}`,
+      options,
+    );
     items.push(...page.content);
 
     if (page.hasNext === undefined) {
@@ -61,9 +65,20 @@ export async function serverApiCursorAll<T>(
   return { items, complete: false };
 }
 
+type ServerApiDataOptions = {
+  /**
+   * false면 로그인 토큰을 붙이지 않고 쿠키도 읽지 않습니다. (기본 true)
+   * 로그인과 상관없는 공개 목록을 서버에 잠깐 저장(캐시)해 둘 때 씁니다.
+   */
+  auth?: boolean;
+};
+
 /** 백엔드에 요청하고 응답 껍데기를 벗겨 data만 돌려줍니다. */
-export async function serverApiData<T>(path: string): Promise<T> {
-  const body = await serverApiRequest<ApiResponse<T>>(path);
+export async function serverApiData<T>(
+  path: string,
+  { auth = true }: ServerApiDataOptions = {},
+): Promise<T> {
+  const body = await serverApiRequest<ApiResponse<T>>(path, {}, { auth });
 
   if (!body.success || body.data === null) {
     throw new ApiError("Backend API returned no data.", 502);
