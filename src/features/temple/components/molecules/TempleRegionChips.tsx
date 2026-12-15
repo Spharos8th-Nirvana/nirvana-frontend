@@ -1,4 +1,8 @@
+"use client";
+
 import { koreaRegions, type KoreaRegionGroup } from "@/shared/data/korea-map";
+import { useDragScroll } from "@/shared/hooks/useDragScroll";
+import { useRef } from "react";
 import { chipClassName } from "@/shared/components/ui/Button";
 import { useTranslations } from "next-intl";
 
@@ -28,9 +32,14 @@ export default function TempleRegionChips({
 }: TempleRegionChipsProps) {
   const t = useTranslations("Temples");
   const tRegion = useTranslations("Common.regionGroups");
+  // 좁은 화면의 한 줄 칩을 마우스로도 끌어 옮길 수 있게 합니다. (손가락은 브라우저가 원래 밀어 줌)
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const dragHandlers = useDragScroll(chipsRef);
 
   return (
     <div
+      ref={chipsRef}
+      {...dragHandlers}
       role="group"
       aria-label={t("regionPicker")}
       className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0"

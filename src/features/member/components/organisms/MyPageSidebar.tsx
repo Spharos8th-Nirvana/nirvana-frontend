@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { useDragScroll } from "@/shared/hooks/useDragScroll";
 
 /**
  * 마이페이지 메뉴 (와이어프레임 순서).
@@ -103,7 +104,9 @@ function isMenuActive(pathname: string, href: string): boolean {
 
 export default function MyPageSidebar() {
   const pathname = usePathname();
+  // 휴대폰 가로 목록을 마우스로도 끌어 옮길 수 있게 합니다. (손가락은 브라우저가 원래 밀어 줌)
   const listRef = useRef<HTMLUListElement>(null);
+  const dragHandlers = useDragScroll(listRef);
 
   // 휴대폰 가로 목록: 지금 메뉴가 화면 밖에 있으면 가운데로 밀어 보여 줍니다. (페이지 세로 스크롤은 건드리지 않음)
   useEffect(() => {
@@ -113,43 +116,6 @@ export default function MyPageSidebar() {
     list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
   }, [pathname]);
 
-  // 마우스로도 가로 목록을 끌어 옮길 수 있게 합니다. (손가락 터치는 브라우저가 원래 밀어 줌)
-  // 조금이라도 끌었으면 손을 뗄 때 메뉴가 눌리지 않게 막습니다.
-  const drag = useRef({ active: false, moved: false, startX: 0, startScroll: 0 });
-
-  const handlePointerDown = (event: PointerEvent<HTMLUListElement>) => {
-    const list = listRef.current;
-    if (event.pointerType !== "mouse" || event.button !== 0 || !list) return;
-    if (list.scrollWidth <= list.clientWidth) return;
-    drag.current = {
-      active: true,
-      moved: false,
-      startX: event.clientX,
-      startScroll: list.scrollLeft,
-    };
-  };
-
-  const handlePointerMove = (event: PointerEvent<HTMLUListElement>) => {
-    const list = listRef.current;
-    const state = drag.current;
-    if (!state.active || !list) return;
-    const distance = event.clientX - state.startX;
-    if (!state.moved && Math.abs(distance) < 5) return;
-    if (!state.moved) {
-      state.moved = true;
-      list.setPointerCapture(event.pointerId);
-    }
-    list.scrollLeft = state.startScroll - distance;
-  };
-
-  const endDrag = (event: PointerEvent<HTMLUListElement>) => {
-    if (!drag.current.active) return;
-    drag.current.active = false;
-    if (listRef.current?.hasPointerCapture(event.pointerId)) {
-      listRef.current.releasePointerCapture(event.pointerId);
-    }
-  };
-
   return (
     <nav
       aria-label="마이페이지 메뉴"
@@ -158,17 +124,7 @@ export default function MyPageSidebar() {
       {/* 휴대폰: 위쪽 가로 목록(옆으로 밀기, 오른쪽 끝을 흐리게 해 더 있다는 걸 알림) / 넓은 화면: 왼쪽 세로 목록 */}
       <ul
         ref={listRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onClickCapture={(event) => {
-          if (!drag.current.moved) return;
-          drag.current.moved = false;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
-        onDragStart={(event) => event.preventDefault()}
+        {...dragHandlers}
         className="relative -mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)] [scrollbar-width:none] md:mx-0 md:[mask-image:none] md:flex-col md:gap-0 md:divide-y md:divide-border md:overflow-visible md:px-0 md:pb-0"
       >
         {myPageMenus.map((menu) => {
