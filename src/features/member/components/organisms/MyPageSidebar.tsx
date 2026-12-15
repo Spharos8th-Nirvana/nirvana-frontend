@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { useDragScroll } from "@/shared/hooks/useDragScroll";
 
 /**
  * 마이페이지 메뉴 (와이어프레임 순서).
@@ -103,14 +104,29 @@ function isMenuActive(pathname: string, href: string): boolean {
 
 export default function MyPageSidebar() {
   const pathname = usePathname();
+  // 휴대폰 가로 목록을 마우스로도 끌어 옮길 수 있게 합니다. (손가락은 브라우저가 원래 밀어 줌)
+  const listRef = useRef<HTMLUListElement>(null);
+  const dragHandlers = useDragScroll(listRef);
+
+  // 휴대폰 가로 목록: 지금 메뉴가 화면 밖에 있으면 가운데로 밀어 보여 줍니다. (페이지 세로 스크롤은 건드리지 않음)
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !active || list.scrollWidth <= list.clientWidth) return;
+    list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+  }, [pathname]);
 
   return (
     <nav
       aria-label="마이페이지 메뉴"
       className="md:overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface"
     >
-      {/* 휴대폰: 위쪽 가로 목록(옆으로 밀기) / 넓은 화면: 왼쪽 세로 목록 */}
-      <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 md:mx-0 md:flex-col md:gap-0 md:divide-y md:divide-border md:overflow-visible md:px-0 md:pb-0">
+      {/* 휴대폰: 위쪽 가로 목록(옆으로 밀기, 오른쪽 끝을 흐리게 해 더 있다는 걸 알림) / 넓은 화면: 왼쪽 세로 목록 */}
+      <ul
+        ref={listRef}
+        {...dragHandlers}
+        className="relative -mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)] [scrollbar-width:none] md:mx-0 md:[mask-image:none] md:flex-col md:gap-0 md:divide-y md:divide-border md:overflow-visible md:px-0 md:pb-0"
+      >
         {myPageMenus.map((menu) => {
           const isActive = isMenuActive(pathname, menu.href);
 

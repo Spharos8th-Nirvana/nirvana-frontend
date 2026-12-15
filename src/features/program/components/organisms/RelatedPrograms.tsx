@@ -43,7 +43,9 @@ export default function RelatedPrograms({ programs }: RelatedProgramsProps) {
                 <p className="text-xs text-muted">
                   {program.temple} · {program.category} · {formatStay(program.nights)}
                 </p>
-                <h3 className="mt-3 line-clamp-2 font-bold leading-6 text-ink">{program.name}</h3>
+                <h3 className="mt-3 line-clamp-2 font-bold leading-6 break-keep text-ink">
+                  {program.name}
+                </h3>
 
                 <div className="mt-auto flex items-center justify-between pt-5">
                   <p className="text-lg font-bold text-ink">{formatWon(program.adultPrice)}</p>
