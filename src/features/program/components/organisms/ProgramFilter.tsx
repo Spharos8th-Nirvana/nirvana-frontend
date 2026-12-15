@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -238,11 +239,14 @@ export default function ProgramFilter({ initialResult, filters, regions }: Progr
                     aria-label={`${program.temple} ${program.name}`}
                     className="relative aspect-[1.38] overflow-hidden rounded-2xl bg-subtle"
                   >
-                    {/* 마우스를 올리면 사진이 살짝 커져 지금 고른 카드임을 보여 줍니다. (마우스 기기만) */}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-0 bg-cover bg-center ${imageHoverZoomClassName}`}
-                      style={{ backgroundImage: `url("${program.image}")` }}
+                    {/* 마우스를 올리면 사진이 살짝 커져 지금 고른 카드임을 보여 줍니다. (마우스 기기만)
+                        원본 사진 대신 카드 크기에 맞게 줄인 사진을 받고, 화면에 가까워질 때 불러옵니다. */}
+                    <Image
+                      src={program.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw"
+                      className={`object-cover ${imageHoverZoomClassName}`}
                     />
                     <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-primary shadow-sm">
                       {program.nights > 0
