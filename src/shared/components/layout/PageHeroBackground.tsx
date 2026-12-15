@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 
@@ -13,6 +14,7 @@ type PageHeroBackgroundProps = {
  * - 사진 층을 위아래로 10%씩 크게 두어, 움직여도 hero 안에 빈 곳이 보이지 않습니다.
  * - transform 만 바꾸므로 레이아웃을 다시 계산하지 않습니다.
  * - 움직임 줄이기 설정을 켠 사용자에게는 사진을 고정해서 보여 줍니다.
+ * - 원본 사진 대신 화면 너비에 맞게 줄인 사진을 받고, 첫 화면에 바로 보이는 사진이라 먼저 불러옵니다.
  */
 export default function PageHeroBackground({ image }: PageHeroBackgroundProps) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -27,9 +29,11 @@ export default function PageHeroBackground({ image }: PageHeroBackgroundProps) {
   return (
     <div ref={frameRef} aria-hidden="true" className="absolute inset-0 overflow-hidden">
       <motion.div
-        className="absolute inset-x-0 -top-[10%] h-[120%] bg-cover bg-center will-change-transform"
-        style={{ backgroundImage: `url(${image})`, y }}
-      />
+        className="absolute inset-x-0 -top-[10%] h-[120%] will-change-transform"
+        style={{ y }}
+      >
+        <Image src={image} alt="" fill preload sizes="100vw" className="object-cover" />
+      </motion.div>
     </div>
   );
 }

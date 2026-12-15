@@ -68,6 +68,9 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
   const { id } = await params;
   const query = await searchParams;
 
+  // 후기 목록은 프로그램 번호만 있으면 되므로 상세 조회와 동시에 시작합니다.
+  // (화면을 만드는 서버가 백엔드와 멀리 있으면 조회를 하나씩 기다릴 때마다 시간이 쌓입니다.)
+  const reviewListPromise = getReviewListState({ programUuid: id });
   const detail = await getProgramDetail(id);
 
   if (!detail) {
@@ -113,10 +116,13 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
       })
     : Promise.resolve([]);
 
-  // 하단 "이런 쉼도 만나보세요.": 같은 사찰 프로그램 목록에서 이전·다음 프로그램 (처음·끝은 순환)
-  const programs = (await getPrograms(program.templeId)).map((item) =>
-    toProgram(item, { name: program.temple }),
-  );
+  // 하단 "이런 쉼도 만나보세요."용 같은 사찰 프로그램 목록과 후기 목록을 함께 기다립니다.
+  const [templePrograms, reviewList] = await Promise.all([
+    getPrograms(program.templeId),
+    reviewListPromise,
+  ]);
+  // 같은 사찰 프로그램 목록에서 이전·다음 프로그램 (처음·끝은 순환)
+  const programs = templePrograms.map((item) => toProgram(item, { name: program.temple }));
   const currentIndex = programs.findIndex((item) => item.id === program.id);
   const previousProgram = programs[(currentIndex - 1 + programs.length) % programs.length];
   const nextProgram = programs[(currentIndex + 1) % programs.length];
@@ -127,7 +133,6 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
   );
 
   // 후기: 최신 공개 순서로 앞의 일부만 받아 옵니다. (개수는 전체 후기 수)
-  const reviewList = await getReviewListState({ programUuid: program.id });
   const reviewCount = reviewList.totalCount;
   const reviews = reviewList.reviews.map((review) => ({
     id: review.postUuid,

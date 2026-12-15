@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { isNotFoundError, serverApiCursorAll, serverApiData, type CursorResponse, type PageResponse } from "@/lib/api/api-response";
 import { getTemple } from "@/features/temple/api/temple-api";
 import type {
@@ -37,25 +38,43 @@ const PROGRAM_PAGE_SIZE = 100;
 const PROGRAM_MAX_REQUESTS = 10;
 
 /**
+ * 판매 중 프로그램 전체 목록을 서버에 저장해 두는 시간(초).
+ * 전체 목록은 100개씩 차례로 이어 받아야 해서(앞 묶음을 받아야 다음을 요청) 여러 번 기다립니다.
+ * 이 시간 동안은 저장해 둔 목록을 다시 쓰므로, 운영자가 프로그램을 바꾸면 홈·사찰 찾기의
+ * 체험 수·인기 체험에 최대 이 시간만큼 늦게 반영됩니다. (프로그램 찾기·상세는 바로 반영)
+ */
+const PROGRAM_LIST_CACHE_SECONDS = 60;
+
+/**
  * 판매 중 프로그램을 nextCursor로 끝까지 이어 받아 중복 없이 합칩니다. (받은 순서 유지)
  * complete: 한도 안에서 목록 끝까지 받았을 때 true
+ * 로그인과 상관없는 공개 목록이라 토큰 없이 받아 저장해 둡니다. (사람마다 다른 값이 섞이지 않음)
  */
-async function getAllProgramPages(
-  templeUuid?: string,
-): Promise<{ programs: ProgramSummaryResponse[]; complete: boolean }> {
-  const query = new URLSearchParams({ size: String(PROGRAM_PAGE_SIZE) });
-  if (templeUuid) {
-    query.set("templeUuid", templeUuid);
-  }
-  const { items, complete } = await serverApiCursorAll<ProgramSummaryResponse>("/api/v1/programs", query, PROGRAM_MAX_REQUESTS);
+const getAllProgramPages = unstable_cache(
+  async (
+    templeUuid?: string,
+  ): Promise<{ programs: ProgramSummaryResponse[]; complete: boolean }> => {
+    const query = new URLSearchParams({ size: String(PROGRAM_PAGE_SIZE) });
+    if (templeUuid) {
+      query.set("templeUuid", templeUuid);
+    }
+    const { items, complete } = await serverApiCursorAll<ProgramSummaryResponse>(
+      "/api/v1/programs",
+      query,
+      PROGRAM_MAX_REQUESTS,
+      { auth: false },
+    );
 
-  // 묶음 사이에 같은 프로그램이 겹쳐 와도 한 번만 넣습니다.
-  const programs = new Map<string, ProgramSummaryResponse>();
-  for (const program of items) {
-    programs.set(program.programUuid, program);
-  }
-  return { programs: [...programs.values()], complete };
-}
+    // 묶음 사이에 같은 프로그램이 겹쳐 와도 한 번만 넣습니다.
+    const programs = new Map<string, ProgramSummaryResponse>();
+    for (const program of items) {
+      programs.set(program.programUuid, program);
+    }
+    return { programs: [...programs.values()], complete };
+  },
+  ["program-all-pages"],
+  { revalidate: PROGRAM_LIST_CACHE_SECONDS },
+);
 
 /** 무한 스크롤 목록에서 백엔드가 거르는 조건 (값이 없으면 조건 없음) */
 export type ProgramBatchConditions = {
