@@ -211,7 +211,8 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
               >
                 {t("myPage")}
               </Link>
-              <form action={logoutAction}>
+              {/* 휴대폰(sm 미만)에서는 메뉴(☰) 옆에서 잘못 누르기 쉬워 메뉴 안으로 옮깁니다. */}
+              <form action={logoutAction} className="hidden sm:block">
                 <button
                   type="submit"
                   className={`cursor-pointer rounded-full border px-4 py-2 text-xs transition-[color,border-color,background-color] duration-1000 ease-in-out ${textColor} ${loginTone}`}
@@ -260,16 +261,26 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
               </Link>
             ))}
 
-            {/* 휴대폰(sm 미만)에서는 헤더의 마이페이지 링크가 숨겨지므로 메뉴에 넣습니다. */}
+            {/* 휴대폰(sm 미만)에서는 헤더의 마이페이지·로그아웃이 숨겨지므로 메뉴에 넣습니다. */}
             {isLoggedIn && (
-              <Link
-                href="/mypage"
-                aria-current={pathname.startsWith("/mypage") ? "page" : undefined}
-                onClick={() => setIsMenuOpen(false)}
-                className={`text-sm font-medium transition-all hover:font-bold sm:hidden ${pathname.startsWith("/mypage") ? "underline underline-offset-4" : ""} ${textColor}`}
-              >
-                {t("myPage")}
-              </Link>
+              <>
+                <Link
+                  href="/mypage"
+                  aria-current={pathname.startsWith("/mypage") ? "page" : undefined}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={`text-sm font-medium transition-all hover:font-bold sm:hidden ${pathname.startsWith("/mypage") ? "underline underline-offset-4" : ""} ${textColor}`}
+                >
+                  {t("myPage")}
+                </Link>
+                <form action={logoutAction} className="sm:hidden">
+                  <button
+                    type="submit"
+                    className={`cursor-pointer text-sm font-medium transition-all hover:font-bold ${subTextColor}`}
+                  >
+                    {t("logout")}
+                  </button>
+                </form>
+              </>
             )}
           </div>
 
