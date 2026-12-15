@@ -11,6 +11,9 @@ import type { ExplorerTemple } from "@/features/temple/types/temple-explorer";
 import { buttonClassName } from "@/shared/components/ui/Button";
 import { countTemplesByRegion, filterTemples } from "@/features/temple/utils/temple-explorer";
 
+/** 한 번에 보여 줄 사찰 수. 150곳을 한꺼번에 그리면 휴대폰에서 화면이 지나치게 길어집니다. */
+const PAGE_SIZE = 20;
+
 type TempleExplorerProps = {
   temples: ExplorerTemple[];
   initialRegion: KoreaRegionGroup | null;
@@ -44,25 +47,30 @@ export default function TempleExplorer({
   const [selected, setSelected] = useState<KoreaRegionGroup | null>(initialRegion);
   const [hovered, setHovered] = useState<KoreaRegionGroup | null>(null);
   const [keyword, setKeyword] = useState(initialKeyword);
+  const [shownCount, setShownCount] = useState(PAGE_SIZE);
 
   const counts = countTemplesByRegion(temples);
   const visible = filterTemples(temples, selected, keyword);
+  const shown = visible.slice(0, shownCount);
   const query = keyword.trim();
   const selectedLabel = selected ? tRegion(selected) : undefined;
 
   const selectRegion = (region: KoreaRegionGroup | null) => {
     setSelected(region);
+    setShownCount(PAGE_SIZE);
     syncUrl(region, query);
   };
   const toggleRegion = (region: KoreaRegionGroup) =>
     selectRegion(selected === region ? null : region);
   const changeKeyword = (value: string) => {
     setKeyword(value);
+    setShownCount(PAGE_SIZE);
     syncUrl(selected, value.trim());
   };
   const resetAll = () => {
     setSelected(null);
     setKeyword("");
+    setShownCount(PAGE_SIZE);
     syncUrl(null, "");
   };
 
@@ -119,18 +127,34 @@ export default function TempleExplorer({
         </div>
 
         {visible.length > 0 ? (
-          // 카드 열 수: 모바일 1 · 태블릿(지도 없음) 2 · 작은 노트북(지도 옆이 좁음) 1 · 넓은 화면 2
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {visible.map((temple) => (
-              <li
-                key={temple.templeUuid}
-                onMouseEnter={() => setHovered(temple.regionGroup)}
-                onMouseLeave={() => setHovered(null)}
-              >
-                <TempleListCard temple={temple} />
-              </li>
-            ))}
-          </ul>
+          <>
+            {/* 카드 열 수: 모바일 1 · 태블릿(지도 없음) 2 · 작은 노트북(지도 옆이 좁음) 1 · 넓은 화면 2 */}
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {shown.map((temple) => (
+                <li
+                  key={temple.templeUuid}
+                  onMouseEnter={() => setHovered(temple.regionGroup)}
+                  onMouseLeave={() => setHovered(null)}
+                >
+                  <TempleListCard temple={temple} />
+                </li>
+              ))}
+            </ul>
+            {shown.length < visible.length && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShownCount((count) => count + PAGE_SIZE)}
+                  className={buttonClassName({ variant: "outline" })}
+                >
+                  {t("showMore")}{" "}
+                  <span className="text-muted tabular-nums">
+                    ({shown.length}/{visible.length})
+                  </span>
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="mt-5 rounded-3xl bg-subtle px-6 py-14 text-center">
             <p className="font-semibold text-ink">

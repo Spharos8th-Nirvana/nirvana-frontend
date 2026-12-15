@@ -218,6 +218,7 @@
     "emptyFilter": "No temples match your filters.",
     "emptyHint": "Try another region or a different search term.",
     "showAll": "See all {total} temples",
+    "showMore": "Show more",
     "regionPicker": "Choose a region",
     "all": "All",
     "searchLabel": "Search by temple name or region",

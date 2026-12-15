@@ -218,6 +218,7 @@
     "emptyFilter": "조건에 맞는 사찰이 없어요.",
     "emptyHint": "다른 지역을 고르거나 검색어를 바꿔 보세요.",
     "showAll": "전체 사찰 {total}곳 보기",
+    "showMore": "더 보기",
     "regionPicker": "지역 고르기",
     "all": "전국",
     "searchLabel": "사찰 이름이나 지역 검색",
