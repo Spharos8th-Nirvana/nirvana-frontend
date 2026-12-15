@@ -185,7 +185,7 @@ export function CommunityPostcards({ posts }: CommunityPostcardsProps) {
                           src={post.thumbnailUrl}
                           alt=""
                           fill
-                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
+                          sizes="(max-width: 480px) 100vw, (max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
                           className="object-cover"
                         />
                       ) : (

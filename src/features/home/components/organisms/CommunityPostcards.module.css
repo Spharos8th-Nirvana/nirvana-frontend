@@ -5,48 +5,20 @@
  */
 
 /*
- * 모바일: 엽서를 가로로 넘깁니다. 다음 엽서가 오른쪽에 살짝 보여 넘길 수 있다는 걸 알려 줍니다.
- * 화면 끝까지 닿도록 섹션 좌우 여백(1rem)만큼 바깥으로 넓히고, 테이프·그림자가 잘리지 않게 위아래 여유를 둡니다.
+ * 모바일: 엽서를 한 줄에 한 장씩 위에서 아래로 쌓습니다.
+ * 테이프가 엽서 위로 삐져나오므로 위쪽과 엽서 사이에 여유를 둡니다.
  */
 .wall {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(82%, 22rem);
-  gap: 1.25rem;
-  margin-inline: -1rem;
-  padding: 1.25rem 1rem 2rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 1rem;
-  scrollbar-width: none;
-}
-
-.wall::-webkit-scrollbar {
-  display: none;
-}
-
-.wall > li {
-  scroll-snap-align: start;
-}
-
-/* 넘기는 줄에서 엽서 높이를 맞춥니다. */
-@media (max-width: 639px) {
-  .wall .postcard {
-    height: 100%;
-  }
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  padding: 1rem 0 0;
 }
 
 @media (min-width: 640px) {
   .wall {
-    grid-auto-flow: row;
-    grid-auto-columns: auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 3rem 2rem;
-    margin-inline: 0;
-    padding: 1rem 0 0;
-    overflow: visible;
-    scroll-snap-type: none;
   }
 }
 
@@ -427,7 +399,6 @@
 @media (max-width: 480px) {
   .postcard {
     grid-template-columns: minmax(0, 1fr);
-    /* 넘기는 줄에서 엽서가 늘어나도 남는 높이는 글 칸에만: 사진·POST CARD·우표 위치는 고정 */
     grid-template-rows: auto 1fr;
     row-gap: 0.85rem;
     aspect-ratio: auto;
