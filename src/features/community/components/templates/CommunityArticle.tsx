@@ -77,7 +77,7 @@ export default function CommunityArticle({
             <span aria-hidden="true">·</span>
             <span>{dateText}</span>
             <span aria-hidden="true">·</span>
-            <span>조회수 {viewCount}</span>
+            <span>조회수 {viewCount.toLocaleString("ko-KR")}</span>
             {actions && <div className="ml-auto flex items-center gap-1">{actions}</div>}
           </div>
         </header>

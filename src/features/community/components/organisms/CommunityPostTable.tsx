@@ -52,7 +52,7 @@ function PostMetadata({ post }: { post: CommunityPostSummary }) {
         </span>
         <span>
           <span className="lg:hidden">조회 </span>
-          {post.viewCount}
+          {post.viewCount.toLocaleString("ko-KR")}
         </span>
       </span>
     </>
