@@ -274,26 +274,42 @@ export function SiteHeader({
                 {item.label}
               </Link>
             ))}
+          </div>
 
-            {/* 휴대폰(sm 미만)에서는 헤더의 알림 버튼이 숨겨지므로 메뉴에 넣습니다. */}
-            {isLoggedIn && notificationMenuItemSlot && (
-              <div lang="ko" onClick={() => setIsMenuOpen(false)} className="sm:hidden">
-                {notificationMenuItemSlot}
-              </div>
-            )}
-
-            {/* 휴대폰(sm 미만)에서는 헤더의 마이페이지가 숨겨지므로 메뉴에 넣습니다. */}
-            {isLoggedIn && (
+          {/* 휴대폰(sm 미만) '내 메뉴' 줄: 사이트 메뉴와 나눠 알림 · 마이페이지를 아이콘과 함께 묶습니다.
+              (넓은 화면에서는 둘 다 헤더 오른쪽에 있음) */}
+          {isLoggedIn && (
+            <div className="mt-4 flex items-center gap-6 border-t border-border pt-4 sm:hidden">
+              {notificationMenuItemSlot && (
+                <div lang="ko" onClick={() => setIsMenuOpen(false)}>
+                  {notificationMenuItemSlot}
+                </div>
+              )}
               <Link
                 href="/mypage"
                 aria-current={pathname.startsWith("/mypage") ? "page" : undefined}
                 onClick={() => setIsMenuOpen(false)}
-                className={`text-sm font-medium transition-all hover:font-bold sm:hidden ${pathname.startsWith("/mypage") ? "underline underline-offset-4" : ""} ${textColor}`}
+                className={`flex items-center gap-2 text-sm font-medium transition-all hover:font-bold ${pathname.startsWith("/mypage") ? "underline underline-offset-4" : ""} ${textColor}`}
               >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
                 {t("myPage")}
               </Link>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* 모바일 맨 아래 줄: 왼쪽 언어 선택, 오른쪽 로그아웃 (넓은 화면에서는 둘 다 헤더 오른쪽에 있음) */}
           <div className="mt-4 flex items-center justify-between border-t border-border pt-4 sm:hidden">
