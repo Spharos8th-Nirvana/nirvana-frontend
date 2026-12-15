@@ -88,13 +88,13 @@
       "events": "Featured events",
       "more": "Learn more →",
       "eventItems": {
-        "autumn": {
-          "title": "An autumn temple trip",
-          "description": "Find your own rest at a quiet temple."
+        "jeolro": {
+          "title": "Meet at the Temple",
+          "description": "A connection that begins over a cup of tea"
         },
-        "myDay": {
-          "title": "A day for myself",
-          "description": "Step away from routine and enjoy a special time."
+        "christmas": {
+          "title": "Merry Namu Amitabha Christmas",
+          "description": "A quiet Christmas at a snowy mountain temple"
         }
       }
     },
