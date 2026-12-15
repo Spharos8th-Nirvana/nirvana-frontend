@@ -16,7 +16,7 @@ export default function NotificationMenuLink() {
     <Link
       href={NOTIFICATIONS_HREF}
       aria-current={isCurrent ? "page" : undefined}
-      className={`flex items-center gap-2 text-sm font-medium text-primary transition-all hover:font-bold ${isCurrent ? "underline underline-offset-4" : ""}`}
+      className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-150 hover:bg-subtle active:bg-subtle text-primary ${isCurrent ? "underline underline-offset-4" : ""}`}
     >
       <svg
         width="18"
