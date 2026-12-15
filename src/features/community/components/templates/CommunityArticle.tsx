@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { sanitizeContentHtml } from "@/lib/sanitize-html";
 import BackArrowLink from "@/features/community/components/atoms/BackArrowLink";
+import { formatViewCount } from "@/features/community/utils/format-view-count";
 
 type CommunityArticleProps = {
   /** 위치 표시의 분류가 가는 목록 주소. 뒤로 갈 이전 페이지가 없을 때 화살표도 이 주소로 갑니다. */
@@ -77,7 +78,7 @@ export default function CommunityArticle({
             <span aria-hidden="true">·</span>
             <span>{dateText}</span>
             <span aria-hidden="true">·</span>
-            <span>조회수 {viewCount.toLocaleString("ko-KR")}</span>
+            <span>조회수 {formatViewCount(viewCount)}</span>
             {actions && <div className="ml-auto flex items-center gap-1">{actions}</div>}
           </div>
         </header>

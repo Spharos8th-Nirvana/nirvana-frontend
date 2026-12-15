@@ -7,6 +7,7 @@ import { getMyPostContentAction } from "@/actions/my-post";
 import DeletePostButton from "@/features/community/components/molecules/DeletePostButton";
 import type { MyPost, MyPostContentResult } from "@/features/community/types/my-post";
 import { canOpenInCommunity, getPostBadges, getPostDate } from "@/features/community/utils/my-post";
+import { formatViewCount } from "@/features/community/utils/format-view-count";
 import { buttonClassName } from "@/shared/components/ui/Button";
 
 type MyPostDetailPanelProps = {
@@ -138,7 +139,7 @@ export default function MyPostDetailPanel({ post, onClose }: MyPostDetailPanelPr
             </h2>
             <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
               <span>{getPostDate(post)}</span>
-              <span>조회 {post.viewCount.toLocaleString("ko-KR")}</span>
+              <span>조회 {formatViewCount(post.viewCount)}</span>
               <span>좋아요 {post.likeCount.toLocaleString("ko-KR")}</span>
               <span>댓글 {post.commentCount.toLocaleString("ko-KR")}</span>
             </p>

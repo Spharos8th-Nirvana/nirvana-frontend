@@ -1,5 +1,6 @@
 import type { MyPost } from "@/features/community/types/my-post";
 import { getPostBadges, getPostDate } from "@/features/community/utils/my-post";
+import { formatViewCount } from "@/features/community/utils/format-view-count";
 
 type MyPostListProps = {
   posts: MyPost[];
@@ -69,10 +70,10 @@ export default function MyPostList({ posts, onSelect }: MyPostListProps) {
               {/* 휴대폰: 날짜·조회를 한 줄로 / 넓은 화면: 각자 칸에 */}
               <span className="text-xs text-muted md:text-center md:text-sm">
                 {getPostDate(post)}
-                <span className="md:hidden"> · 조회 {post.viewCount.toLocaleString("ko-KR")}</span>
+                <span className="md:hidden"> · 조회 {formatViewCount(post.viewCount)}</span>
               </span>
               <span className="hidden text-center text-muted md:block">
-                {post.viewCount.toLocaleString("ko-KR")}
+                {formatViewCount(post.viewCount)}
               </span>
             </li>
           );

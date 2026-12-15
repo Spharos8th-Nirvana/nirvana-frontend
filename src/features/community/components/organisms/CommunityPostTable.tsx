@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CommentIcon, HeartIcon } from "@/features/community/components/atoms/CommunityIcons";
 import type { CommunityPostSummary } from "@/features/community/types/community";
+import { formatViewCount } from "@/features/community/utils/format-view-count";
 import { formatDate } from "@/shared/utils/format-date";
 
 type CommunityPostTableProps = {
@@ -52,7 +53,7 @@ function PostMetadata({ post }: { post: CommunityPostSummary }) {
         </span>
         <span>
           <span className="lg:hidden">조회 </span>
-          {post.viewCount.toLocaleString("ko-KR")}
+          {formatViewCount(post.viewCount)}
         </span>
       </span>
     </>
