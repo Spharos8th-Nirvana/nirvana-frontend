@@ -259,6 +259,18 @@ export function SiteHeader({ isLoggedIn, notificationSlot }: SiteHeaderProps) {
                 {item.label}
               </Link>
             ))}
+
+            {/* 휴대폰(sm 미만)에서는 헤더의 마이페이지 링크가 숨겨지므로 메뉴에 넣습니다. */}
+            {isLoggedIn && (
+              <Link
+                href="/mypage"
+                aria-current={pathname.startsWith("/mypage") ? "page" : undefined}
+                onClick={() => setIsMenuOpen(false)}
+                className={`text-sm font-medium transition-all hover:font-bold sm:hidden ${pathname.startsWith("/mypage") ? "underline underline-offset-4" : ""} ${textColor}`}
+              >
+                {t("myPage")}
+              </Link>
+            )}
           </div>
 
           {/* 모바일 언어 선택 (넓은 화면에서는 헤더 오른쪽에 있음) */}
