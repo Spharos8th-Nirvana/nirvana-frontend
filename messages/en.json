@@ -93,8 +93,8 @@
           "description": "A connection that begins over a cup of tea"
         },
         "christmas": {
-          "title": "Merry Namu Amitabha Christmas",
-          "description": "A quiet Christmas at a snowy mountain temple"
+          "title": "Merry Namu Amitabha",
+          "description": "Christmas at a snowy temple"
         }
       }
     },
@@ -218,6 +218,7 @@
     "emptyFilter": "No temples match your filters.",
     "emptyHint": "Try another region or a different search term.",
     "showAll": "See all {total} temples",
+    "showMore": "Show more",
     "regionPicker": "Choose a region",
     "all": "All",
     "searchLabel": "Search by temple name or region",
@@ -263,6 +264,7 @@
       "panelWhen": "Choose a date",
       "panelWho": "Choose guests",
       "clearRegions": "Clear",
+      "clearDate": "Clear date",
       "regionHint": "Pick one or more regions, with or without a search term.",
       "peopleTitle": "Guests",
       "peopleHint": "Number of people joining",

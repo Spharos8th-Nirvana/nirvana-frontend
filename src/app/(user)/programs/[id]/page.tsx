@@ -229,10 +229,11 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
               title="프로그램 일정"
               description="프로그램 진행 순서와 상세 시간을 확인해 주세요."
             >
-              {/* 하루 일정표 (운영자 입력). 같은 날의 두 번째 줄부터는 날짜를 비워 묶음으로 보이게 합니다. */}
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[480px] border-collapse text-left text-sm">
-                  <thead className="bg-subtle">
+              {/* 하루 일정표 (운영자 입력). 같은 날의 두 번째 줄부터는 날짜를 비워 묶음으로 보이게 합니다.
+                  모바일은 표가 잘리지 않도록 한 줄마다 시간 → 함께하는 일 순서로 위아래로 쌓습니다. */}
+              <div className="sm:overflow-x-auto">
+                <table className="block w-full border-collapse text-left text-sm sm:table sm:min-w-[480px]">
+                  <thead className="hidden bg-subtle sm:table-header-group">
                     <tr className="border-y border-ink/40">
                       <th className="w-[20%] px-4 py-3.5 font-bold text-ink">일정</th>
                       {/* 시각으로 적힌 일정은 "시간", 걸리는 시간으로 적힌 일정(하루 여러 회차)은 "소요 시간" */}
@@ -242,23 +243,35 @@ export default async function ProgramDetailPage({ params, searchParams }: Progra
                       <th className="px-4 py-3.5 font-bold text-ink">함께하는 일</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border border-b border-ink/40 bg-white">
+                  <tbody className="block divide-y divide-border border-y border-ink/40 bg-white sm:table-row-group sm:border-t-0">
                     {timetable.length > 0 ? (
                       timetable.map((item, index) => {
                         const isFirstOfDay = timetable[index - 1]?.dayNo !== item.dayNo;
                         return (
-                          <tr key={`${item.dayNo}-${item.sortOrder}`}>
-                            <td className="px-4 py-4 font-bold text-ink">
+                          <tr
+                            key={`${item.dayNo}-${item.sortOrder}`}
+                            className="block px-4 py-3.5 sm:table-row sm:p-0"
+                          >
+                            <td
+                              className={`${isFirstOfDay ? "block pb-1.5" : "hidden"} font-bold text-ink sm:table-cell sm:px-4 sm:py-4`}
+                            >
                               {isFirstOfDay ? formatDayLabel(item.dayNo, program.nights) : ""}
                             </td>
-                            <td className="px-4 py-4 text-ink/80">{formatTimetableTime(item)}</td>
-                            <td className="px-4 py-4 text-ink">{item.activity}</td>
+                            <td className="block text-xs text-ink/70 tabular-nums sm:table-cell sm:px-4 sm:py-4 sm:text-sm sm:text-ink/80">
+                              {formatTimetableTime(item)}
+                            </td>
+                            <td className="mt-0.5 block break-keep text-ink sm:mt-0 sm:table-cell sm:px-4 sm:py-4">
+                              {item.activity}
+                            </td>
                           </tr>
                         );
                       })
                     ) : (
-                      <tr>
-                        <td colSpan={3} className="px-4 py-10 text-center text-muted">
+                      <tr className="block sm:table-row">
+                        <td
+                          colSpan={3}
+                          className="block px-4 py-10 text-center text-muted sm:table-cell"
+                        >
                           일정 정보가 아직 등록되지 않았어요.
                         </td>
                       </tr>

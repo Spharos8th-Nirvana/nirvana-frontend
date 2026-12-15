@@ -92,7 +92,7 @@ export default function CommunityPostTable({
             </span>
             <Link
               href={`/community/notices/${notice.postUuid}?from=community`}
-              className="min-w-0 wrap-anywhere hover:underline"
+              className="min-w-0 break-keep wrap-anywhere hover:underline"
             >
               {notice.title}
             </Link>
@@ -114,7 +114,7 @@ export default function CommunityPostTable({
           <span className={`${titleClassName} font-medium text-ink`}>
             <Link
               href={postHrefOf(post.postUuid)}
-              className="min-w-0 wrap-anywhere hover:text-primary"
+              className="min-w-0 break-keep wrap-anywhere hover:text-primary"
             >
               {post.title}
             </Link>

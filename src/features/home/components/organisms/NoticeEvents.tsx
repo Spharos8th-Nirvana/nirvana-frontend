@@ -131,20 +131,20 @@ export function NoticeEvents({ notices }: NoticeEventsProps) {
                     {/* 눈 덮인 사진처럼 밝은 사진에서도 글자가 읽히도록 아래쪽을 조금 더 어둡게 */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
 
-                    <div className="absolute bottom-0 left-0 p-3 sm:p-4">
+                    <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
                       <p className="text-[9px] font-semibold tracking-wider text-[#E7B84B] sm:text-[10px]">
                         {event.category}
                       </p>
 
-                      <h4 className="mt-2 font-serif text-base font-semibold text-white sm:text-lg">
+                      <h4 className="mt-2 font-serif text-base font-semibold break-keep text-white sm:text-lg">
                         {t(`eventItems.${event.key}.title`)}
                       </h4>
 
-                      <p className="mt-2 text-[10px] leading-5 text-white/80 sm:text-xs">
+                      <p className="mt-2 text-[10px] leading-5 break-keep text-white/80 sm:text-xs">
                         {t(`eventItems.${event.key}.description`)}
                       </p>
 
-                      <span className="mt-3 inline-block text-[10px] text-white sm:text-xs">
+                      <span className="mt-3 block text-right text-[10px] text-white sm:text-xs">
                         {t("more")}
                       </span>
                     </div>

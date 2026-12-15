@@ -43,10 +43,15 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
             CURATED FOR YOU
           </p>
 
-          <div className="mt-3 flex items-end justify-between gap-4">
-            <h2 className="font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
-              {t("title")}
-            </h2>
+          <h2 className="mt-3 font-section-title text-2xl font-normal text-primary sm:text-3xl md:text-4xl">
+            {t("title")}
+          </h2>
+
+          {/* 다른 섹션처럼 '모두 둘러보기'는 설명글 아래쪽 줄과 나란히 오른쪽에 둡니다. */}
+          <div className="mt-3 flex items-end justify-between gap-4 sm:mt-4">
+            <p className="font-section-description text-xs leading-6 break-keep text-muted sm:text-sm">
+              {t("description")}
+            </p>
 
             <Link
               href="/programs"
@@ -55,10 +60,6 @@ export function PopularPrograms({ programs, favoriteProgramUuids }: PopularProgr
               {t("viewAll")}
             </Link>
           </div>
-
-          <p className="font-section-description mt-3 text-xs leading-6 text-muted sm:text-sm">
-            {t("description")}
-          </p>
         </div>
 
         {/* 카테고리 */}
