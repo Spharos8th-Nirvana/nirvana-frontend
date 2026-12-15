@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
+// 기본 글꼴 프리텐다드: 공식 다이나믹 서브셋입니다. 글꼴을 작은 조각으로 나눠 두고,
+// 페이지에 실제로 쓰인 글자가 든 조각만 받습니다. (전체 파일 2MB를 매번 받지 않음)
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
 const cafe24Dangdanghae = localFont({
@@ -19,15 +22,6 @@ const aritaDotum = localFont({
   preload: false,
   fallback: ["Apple SD Gothic Neo", "Malgun Gothic", "sans-serif"],
   variable: "--font-arita-dotum",
-});
-
-const pretendard = localFont({
-  src: "./fonts/PretendardVariable.woff2",
-  weight: "45 920",
-  display: "swap",
-  preload: false,
-  fallback: ["Apple SD Gothic Neo", "Malgun Gothic", "sans-serif"],
-  variable: "--font-pretendard",
 });
 
 export const metadata: Metadata = {
@@ -49,7 +43,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html
       lang="ko"
       data-scroll-behavior="smooth"
-      className={`${pretendard.variable} ${cafe24Dangdanghae.variable} ${aritaDotum.variable}`}
+      className={`${cafe24Dangdanghae.variable} ${aritaDotum.variable}`}
     >
       <body>
         {/* 헤더(Client Component)가 고른 언어의 글자를 쓸 수 있게 넘깁니다. */}
