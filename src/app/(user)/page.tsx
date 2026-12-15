@@ -107,22 +107,25 @@ async function getHomePassportPeek(temples: TempleSummaryResponse[]) {
 }
 
 export default async function HomePage() {
+  // 커뮤니티·공지 글과 내 계정 확인은 사찰·프로그램 목록이 필요 없어 처음부터 함께 시작합니다.
+  // (화면을 만드는 서버가 백엔드와 멀리 있으면 조회를 하나씩 기다릴 때마다 시간이 쌓입니다.)
+  const boardPostsPromise = getHomeBoardPosts();
+  void getMyAccount();
   const { programs, temples, allTemples } = await getHomeData();
-  // 로그인했으면 인기 체험·추천 사찰의 하트 상태를 불러옵니다. (못 불러오면 모두 빈 하트)
-  const [favoriteProgramUuids, favoriteTempleUuids] = await Promise.all([
-    getFavoritedUuids(
-      "PROGRAM",
-      programs.map((program) => program.id),
-    ),
-    getFavoritedUuids(
-      "TEMPLE",
-      temples.map((temple) => temple.templeUuid),
-    ),
-  ]);
-  const [passportPeek, { stories, notices }] = await Promise.all([
-    getHomePassportPeek(allTemples),
-    getHomeBoardPosts(),
-  ]);
+  // 로그인했으면 인기 체험·추천 사찰의 하트 상태와 패스포트를 함께 불러옵니다. (못 불러오면 빈 하트·버튼 숨김)
+  const [favoriteProgramUuids, favoriteTempleUuids, passportPeek, { stories, notices }] =
+    await Promise.all([
+      getFavoritedUuids(
+        "PROGRAM",
+        programs.map((program) => program.id),
+      ),
+      getFavoritedUuids(
+        "TEMPLE",
+        temples.map((temple) => temple.templeUuid),
+      ),
+      getHomePassportPeek(allTemples),
+      boardPostsPromise,
+    ]);
 
   return (
     <main>
