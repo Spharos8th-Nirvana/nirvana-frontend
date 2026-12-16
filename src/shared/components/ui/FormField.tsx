@@ -36,7 +36,7 @@ export default function FormField({
             *
           </span>
         ) : (
-          <span className="ml-1 text-xs font-normal text-muted/70">(선택)</span>
+          <span className="ml-1 text-xs font-normal text-muted">(선택)</span>
         )}
       </label>
 
@@ -47,7 +47,7 @@ export default function FormField({
           {error}
         </p>
       ) : (
-        hint && <p className="mt-2 text-xs text-muted/70">{hint}</p>
+        hint && <p className="mt-2 text-xs text-muted">{hint}</p>
       )}
     </div>
   );

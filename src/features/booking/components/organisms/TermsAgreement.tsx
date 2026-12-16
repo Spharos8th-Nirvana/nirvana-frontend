@@ -50,7 +50,7 @@ export default function TermsAgreement({
         ) : (
           <p className="mt-3 text-sm text-muted">사찰의 환불 규정을 불러오지 못했어요.</p>
         )}
-        <p className="mt-3 text-xs text-muted/70">
+        <p className="mt-3 text-xs text-muted">
           예약 시점의 규정이 적용되며, 자세한 내용은 사찰에 문의해 주세요.
         </p>
       </div>

@@ -23,7 +23,7 @@ export default function TempleSearchBox({ keyword, onChange }: TempleSearchBoxPr
         onChange={(event) => onChange(event.target.value)}
         placeholder={t("searchPlaceholder")}
         // 16px 미만이면 아이폰이 입력할 때 화면을 확대해서 모바일은 text-base
-        className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted/70 sm:text-sm"
+        className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted sm:text-sm"
       />
     </label>
   );
