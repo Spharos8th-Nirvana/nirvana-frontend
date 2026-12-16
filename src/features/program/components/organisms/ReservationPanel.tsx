@@ -49,7 +49,7 @@ function CountStepper({
     <div className="flex items-center justify-between py-3">
       <div>
         <p className="font-medium text-ink">{label}</p>
-        <p className="mt-1 text-xs text-muted/70">{description}</p>
+        <p className="mt-1 text-xs text-muted">{description}</p>
       </div>
 
       <div className="flex items-center gap-3">
@@ -214,7 +214,7 @@ export default function ReservationPanel({
             </p>
           </>
         ) : (
-          <p className="text-muted">
+          <p className="text-ink-nav">
             {selectedDate ? "시간을 선택해 주세요." : "입실일을 선택해 주세요."}
           </p>
         )}
@@ -266,7 +266,7 @@ export default function ReservationPanel({
         <span aria-hidden="true">→</span>
       </Button>
 
-      <p className="mt-3 text-right text-xs text-muted/70">
+      <p className="mt-3 text-right text-xs text-muted">
         예약 전 취소·환불 규정을 확인해 주세요.
       </p>
     </div>

@@ -95,7 +95,7 @@ export default function ReservationCalendar({
       {/* 요일 */}
       <div className="mt-4 grid grid-cols-7 text-center">
         {weekDays.map((day) => (
-          <div key={day} className="py-2 text-xs font-medium text-muted/70">
+          <div key={day} className="py-2 text-xs font-medium text-muted">
             {day}
           </div>
         ))}
@@ -146,14 +146,14 @@ export default function ReservationCalendar({
                 {day}
               </button>
               {soldOut && (
-                <span className="mt-0.5 text-[10px] leading-none text-muted/70">마감</span>
+                <span className="mt-0.5 text-[10px] leading-none text-muted">마감</span>
               )}
             </div>
           );
         })}
       </div>
 
-      <p className="mt-3 text-right text-xs text-muted/70">
+      <p className="mt-3 text-right text-xs text-muted">
         테두리가 있는 날짜를 눌러 입실일을 선택해 주세요.
       </p>
     </section>

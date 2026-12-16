@@ -158,7 +158,7 @@ export default function PasswordResetForm() {
                 {passwordRules.map((rule) => {
                   const passed = rule.test(form.newPassword);
                   return (
-                    <li key={rule.id} className={passed ? "text-primary" : "text-muted/70"}>
+                    <li key={rule.id} className={passed ? "text-primary" : "text-muted"}>
                       <span aria-hidden="true">✓ </span>
                       {rule.label}
                       <span className="sr-only">{passed ? " 충족" : " 미충족"}</span>
@@ -233,7 +233,7 @@ export default function PasswordResetForm() {
             </button>
           </div>
           {form.resendWaitSeconds > 0 && (
-            <p className="mt-2 text-xs text-muted/70">
+            <p className="mt-2 text-xs text-muted">
               {form.resendWaitSeconds}초 후 다시 받을 수 있어요.
             </p>
           )}

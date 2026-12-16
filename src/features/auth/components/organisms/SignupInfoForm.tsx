@@ -198,7 +198,7 @@ export default function SignupInfoForm({
             {passwordRules.map((rule) => {
               const passed = rule.test(values.password);
               return (
-                <li key={rule.id} className={passed ? "text-primary" : "text-muted/70"}>
+                <li key={rule.id} className={passed ? "text-primary" : "text-muted"}>
                   <span aria-hidden="true">✓ </span>
                   {rule.label}
                   <span className="sr-only">{passed ? " 충족" : " 미충족"}</span>
@@ -239,7 +239,7 @@ export default function SignupInfoForm({
         <fieldset>
           <legend className="text-label-13 font-medium text-ink">
             템플스테이 주요 사업안내, 행사일정 등 알림 수신여부
-            <span className="ml-1 text-xs font-normal text-muted/70">(선택)</span>
+            <span className="ml-1 text-xs font-normal text-muted">(선택)</span>
           </legend>
 
           <div className="mt-4 space-y-4">

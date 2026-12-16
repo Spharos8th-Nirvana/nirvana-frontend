@@ -148,7 +148,7 @@ export default function MyPageSidebar() {
           if (!menu.ready) {
             return (
               <li key={menu.href} className="shrink-0">
-                <span className="flex items-center gap-3.5 md:gap-4 rounded-full px-4 py-2 text-sm text-muted/70 md:rounded-xl md:px-4 md:py-3">
+                <span className="flex items-center gap-3.5 md:gap-4 rounded-full px-4 py-2 text-sm text-muted md:rounded-xl md:px-4 md:py-3">
                   <MenuIcon>{menu.icon}</MenuIcon>
                   {menu.label}
                   <span className="rounded-full bg-subtle px-2 py-0.5 text-[11px] text-muted">

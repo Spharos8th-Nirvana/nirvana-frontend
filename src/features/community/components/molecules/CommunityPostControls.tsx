@@ -68,7 +68,7 @@ export default function CommunityPostControls({ categories, query }: CommunityPo
             defaultValue={query.keyword}
             maxLength={KEYWORD_MAX_LENGTH}
             placeholder="게시글 제목을 검색하세요."
-            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted/70 sm:w-72"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted sm:w-72"
           />
           <Button type="submit" variant="secondary" className="shrink-0">
             검색

@@ -80,7 +80,7 @@ export default function SearchDateCalendar({ value, onChange }: SearchDateCalend
 
       <div className="mt-3 grid grid-cols-7 text-center">
         {weekDays.map((day) => (
-          <div key={day} className="py-1.5 text-xs font-medium text-muted/70">
+          <div key={day} className="py-1.5 text-xs font-medium text-muted">
             {day}
           </div>
         ))}

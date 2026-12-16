@@ -40,7 +40,7 @@ export default function RelatedPrograms({ programs }: RelatedProgramsProps) {
               </div>
 
               <div className="flex flex-1 flex-col p-5 md:p-6">
-                <p className="text-xs text-muted">
+                <p className="text-xs text-ink-nav">
                   {program.temple} · {program.category} · {formatStay(program.nights)}
                 </p>
                 <h3 className="mt-3 line-clamp-2 font-bold leading-6 break-keep text-ink">
