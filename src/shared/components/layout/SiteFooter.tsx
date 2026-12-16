@@ -73,7 +73,7 @@ export async function SiteFooter() {
 
         {/* 저작권 */}
         <div className="pt-5 sm:pt-6">
-          <p className="text-[10px] text-muted/70">© 2026 NIRVANA. All rights reserved.</p>
+          <p className="text-[10px] text-muted">© 2026 NIRVANA. All rights reserved.</p>
         </div>
       </div>
     </footer>

@@ -83,7 +83,7 @@ export function NoticeEvents({ notices }: NoticeEventsProps) {
                     className="flex min-h-12 items-center justify-between gap-2 border-b border-border py-3 transition-colors hover:text-sage-07 sm:gap-3"
                   >
                     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                      <span className="shrink-0 bg-sage-05 px-2 py-1 text-xs text-muted">
+                      <span className="shrink-0 bg-sage-05 px-2 py-1 text-xs text-ink-nav">
                         {t("noticeBadge")}
                       </span>
 
@@ -94,7 +94,7 @@ export function NoticeEvents({ notices }: NoticeEventsProps) {
 
                     <time
                       dateTime={notice.publishedAt}
-                      className="shrink-0 text-[10px] text-muted/70 sm:text-xs"
+                      className="shrink-0 text-[10px] text-muted sm:text-xs"
                     >
                       {formatDate(notice.publishedAt)}
                     </time>

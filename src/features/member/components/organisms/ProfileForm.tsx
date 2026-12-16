@@ -134,7 +134,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
             <dd className="flex min-h-12 items-center rounded-md bg-subtle px-3 text-sm wrap-anywhere text-muted">
               {profile.email}
             </dd>
-            <dd className="mt-2 text-xs text-muted/70">이메일은 로그인 아이디라 바꿀 수 없어요.</dd>
+            <dd className="mt-2 text-xs text-muted">이메일은 로그인 아이디라 바꿀 수 없어요.</dd>
           </dl>
         </div>
 

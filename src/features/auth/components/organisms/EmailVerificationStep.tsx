@@ -187,7 +187,7 @@ export default function EmailVerificationStep({
           </div>
 
           {verification.resendWaitSeconds > 0 && (
-            <p className="mt-2 text-xs text-muted/70">
+            <p className="mt-2 text-xs text-muted">
               {verification.resendWaitSeconds}초 후 다시 받을 수 있어요.
             </p>
           )}
